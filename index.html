@@ -367,20 +367,29 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .editinfo{ display:flex; gap:8px; align-items:center; background:var(--brandsoft); color:var(--onbrandsoft); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:13px; }
 
   /* Statistik */
+  #hf{ flex-wrap:nowrap; gap:6px; }
+  #hf .fchip.on{ flex:0 1 auto; min-width:56px; }   /* chip aktif boleh menyusut (nama terpotong …) supaya semua muat satu layar */
+  .fchip{ display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 8px 0 14px; border:1px solid var(--outline); border-radius:18px; background:transparent; color:var(--on); font-family:inherit; font-weight:500; font-size:14px; flex:none; cursor:pointer; max-width:150px; }
+  .fchip .ms{ font-size:18px; color:var(--on2); flex:none; } .fchip .fv{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fchip.on{ background:var(--brandsoft); color:var(--onbrandsoft); border-color:transparent; font-weight:600; padding-left:10px; } .fchip.on .ms{ color:var(--onbrandsoft); }
+  .fchip .fx{ padding:4px; margin:-4px -4px -4px 0; }
+  .fclr{ flex:none; width:36px; height:36px; border-radius:18px; border:1px solid var(--outline); background:transparent; color:var(--on2); display:grid; place-items:center; cursor:pointer; } .fclr .ms{ font-size:18px; }
+  .fopt{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; border:0; border-bottom:1px solid var(--line); background:none; font-family:inherit; font-weight:400; font-size:16px; color:var(--on); text-align:left; padding:0 4px; cursor:pointer; }
+  .fopt:last-child{ border-bottom:0; } .fopt .ck{ margin-left:auto; color:var(--brand); font-size:22px; } .fopt .cic{ width:36px; height:36px; } .fsp{ width:36px; flex:none; }
   .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:8px; }
   .stickhd .topbar{ position:static; }
   .pbar{ display:flex; align-items:center; justify-content:space-between; padding:0 8px; }
   .pbar .ib{ width:44px; height:44px; } .pbar .ib:disabled{ opacity:.3; }
-  .pbtn{ display:flex; align-items:center; gap:4px; height:40px; padding:0 10px 0 14px; border:0; border-radius:20px; background:var(--tile); color:var(--on); font:600 15px/1 inherit; cursor:pointer; }
+  .pbtn{ display:flex; align-items:center; gap:4px; height:40px; padding:0 10px 0 14px; border:0; border-radius:20px; background:var(--tile); color:var(--on); font-family:inherit; font-weight:600; font-size:15px; cursor:pointer; }
   .pbtn .ms{ font-size:20px; color:var(--on2); }
   .pyear{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
   .pyear b{ font:700 20px/1 var(--display); } .pyear .ib:disabled{ opacity:.3; }
   .pgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .pgrid button{ height:48px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font:500 15px inherit; cursor:pointer; }
+  .pgrid button{ height:48px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-weight:500; font-size:15px; cursor:pointer; }
   .pgrid button.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); font-weight:700; }
   .pgrid button.now:not(.on){ border-color:var(--brand); color:var(--brand); font-weight:600; }
   .pgrid button:disabled{ opacity:.3; cursor:default; }
-  .pall{ width:100%; height:48px; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font:600 15px inherit; cursor:pointer; }
+  .pall{ width:100%; height:48px; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-weight:600; font-size:15px; cursor:pointer; }
   .pall.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); }
   .bdet{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:24px; margin-top:8px; font-size:13px; }
   .bdet b{ font-weight:600; } .bdet .pp{ display:flex; align-items:center; gap:6px; }
@@ -833,6 +842,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     <b id="pyT" class="n"></b><button class="ib" id="pyNext" aria-label="Tahun berikutnya"><span class="ms" aria-hidden="true">chevron_right</span></button></div>
   <div class="pgrid" id="pGrid" role="group" aria-label="Bulan"></div>
   <button class="pall" id="pAll">Semua waktu</button>
+</div></div>
+
+<!-- Sheet pilihan filter Riwayat -->
+<div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fsT"><div class="in" tabindex="-1">
+  <div class="grab"></div>
+  <div class="ch" style="margin:6px 0 6px"><h2 id="fsT" style="font-size:18px"></h2></div>
+  <div id="fsList"></div>
 </div></div>
 
 <!-- Sheet tambah -->
@@ -1736,15 +1752,34 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // ---------- Riwayat ----------
   const HS = { all: [], q: '', st: '', by: '', cat: '', shown: 0, list: [] };
-  const HF = [['st','open','Belum lunas'],['st','paid','Lunas'],['by','A','A bayar'],['by','B','B bayar'],
-              ['cat','Makan & minum','Makan'],['cat','Transport','Transport'],['cat','Belanja','Belanja'],['cat','Hiburan','Hiburan'],['cat','Olahraga','Olahraga'],['cat','Kesehatan','Kesehatan'],['cat','Lainnya','Lainnya'],['cat','Pelunasan','Pelunasan']];
+  // Filter: satu chip per jenis (Status · Dibayar · Kategori). Ketuk → pilihan dari bawah; aktif → chip berisi nilainya + ×.
+  // Ada filter aktif → tombol × "hapus semua" di awal baris.
+  const HG = {
+    st: { title: 'Status', all: 'Semua status', opts: () => [['open', 'Belum lunas', 'schedule', 'k-other'], ['paid', 'Lunas', 'check_circle', 'k-sport']] },
+    by: { title: 'Dibayar', all: 'Semua', opts: () => (ME === 'B' ? ['B', 'A'] : ['A', 'B']).map(k => [k, NAME(k), null, null]) },
+    cat: { title: 'Kategori', all: 'Semua kategori', opts: () => CATS.map(c => [c[0], c[0], c[1], c[2]]).concat([['Pelunasan', 'Pelunasan', 'handshake', 'k-other']]) }
+  };
   function initHF(){
-    const list = HF.map(([g,v,l]) => [g, v, l]);
-    if (ME === 'B') { const a = list[2]; list[2] = list[3]; list[3] = a; }   // avatar sendiri duluan
-    $('hf').innerHTML = list.map(([g,v,l]) => g === 'by'
-      ? `<button class="chip avc ${HS[g]===v?'on':''}" data-g="${g}" data-v="${v}" aria-label="${esc(NAME(v))} bayar">${av(v, 24)}<span class="ms" aria-hidden="true" style="font-size:18px">payments</span></button>`
-      : `<button class="chip ${HS[g]===v?'on':''}" data-g="${g}" data-v="${v}">${l}</button>`).join('');
-    $('hf').querySelectorAll('.chip').forEach(b => b.onclick = () => { const g = b.dataset.g; HS[g] = HS[g] === b.dataset.v ? '' : b.dataset.v; filterHist(); });
+    const any = HS.st || HS.by || HS.cat;
+    const val = g => { const o = HG[g].opts().find(x => x[0] === HS[g]); return o ? o[1] : ''; };
+    $('hf').innerHTML = (any ? `<button class="fclr" id="hfClr" aria-label="Hapus semua filter"><span class="ms" aria-hidden="true">close</span></button>` : '') +
+      ['st', 'by', 'cat'].map(g => HS[g]
+        ? `<button class="fchip on" data-g="${g}" aria-label="${HG[g].title}: ${esc(val(g))}">${g === 'by' ? av(HS.by, 24) : `<span class="fv">${esc(val(g))}</span>`}<span class="ms fx" data-x="${g}" aria-label="Hapus filter ${HG[g].title}">close</span></button>`
+        : `<button class="fchip" data-g="${g}">${HG[g].title}<span class="ms" aria-hidden="true">expand_more</span></button>`).join('');
+    $('hf').querySelectorAll('.fchip').forEach(b => b.onclick = e => {
+      const x = e.target.closest('[data-x]');
+      if (x) { HS[x.dataset.x] = ''; filterHist(); return; }
+      openHF(b.dataset.g);
+    });
+    const c = $('hfClr'); if (c) c.onclick = () => { HS.st = HS.by = HS.cat = ''; filterHist(); };
+  }
+  function openHF(g){
+    const G = HG[g], cur = HS[g];
+    $('fsT').textContent = G.title;
+    $('fsList').innerHTML = [['', G.all, g === 'cat' ? 'apps' : null, 'k-other']].concat(G.opts()).map(([v, l, ic, k]) =>
+      `<button class="fopt" data-v="${esc(v)}" aria-pressed="${cur === v}">${g === 'by' && v ? av(v, 36) : ic ? `<span class="cic ${k}"><span class="ms" aria-hidden="true">${ic}</span></span>` : '<span class="fsp"></span>'}<span>${esc(l)}</span>${cur === v ? '<span class="ms ck" aria-hidden="true">check</span>' : ''}</button>`).join('');
+    $('fsList').querySelectorAll('.fopt').forEach(b => b.onclick = () => { HS[g] = b.dataset.v; closeSheet(); filterHist(); });
+    showSheet('fSheet');
   }
   initHF();
   $('hq').oninput = () => { clearTimeout(HS.t); HS.t = setTimeout(() => { HS.q = $('hq').value.trim().toLowerCase(); filterHist(); }, 200); };
@@ -1756,7 +1791,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       .getHistory();
   }
   function filterHist(){
-    $('hf').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', HS[b.dataset.g] === b.dataset.v));
+    initHF();
     HS.list = HS.all.filter(r => (!HS.q || r.desc.toLowerCase().includes(HS.q))
       && (!HS.st || (HS.st === 'paid') === r.paid)
       && (!HS.by || r.by === HS.by)
@@ -1834,7 +1869,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function closeSheet(){
     const was = !!document.querySelector('.sheet.show');
-    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet'].forEach(id => $(id).classList.remove('show'));
+    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet'].forEach(id => $(id).classList.remove('show'));
     document.body.classList.remove('sheeton');
     if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
     if (was) sheetFocus = null;

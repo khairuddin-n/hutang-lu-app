@@ -54,3 +54,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Tap/drag a chart to read a value; the reading replaces the legend line under the chart. No hint text.
 - Perjalanan saldo: the "lunas" line is always exactly in the middle (symmetric scale). Above = A owes B, below = B owes A, each half labeled in words with the person's name and color ("Dimbo utang ↑" / "Delpus utang ↓"). The line and its faint area take the debtor's color and switch where the direction flips. Drag to read a date ("12 Nov · Delpus utang Rp308.000").
 - No sentences that restate what a chart already shows (no "paling sering …").
+
+## Riwayat
+
+- Search on top, then one chip per filter type: Status ▾ · Dibayar ▾ · Kategori ▾. Tapping a chip opens a bottom sheet of options (icon + label, ✓ on the current one, first option = "Semua …").
+- An active chip shows its value with × (Dibayar shows only the person's avatar); active chips may shrink with an ellipsis so the row never needs horizontal scrolling. With any filter active a round × at the start clears all.
+
