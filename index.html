@@ -242,7 +242,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #formTitle.sw{ cursor:pointer; display:flex; align-items:center; gap:2px; }
   #formTitle .ms{ font-size:22px; color:var(--on2); margin-left:6px; }
   #vForm.reading .card:not(#amtCard), #vForm.reading .owe{ opacity:.4; pointer-events:none; transition:opacity .2s; }
-  .scanin{ flex:none; width:44px; height:44px; margin-right:-8px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); display:grid; place-items:center; cursor:pointer; }
+  .scanin{ flex:none; width:44px; height:44px; margin-left:4px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); display:grid; place-items:center; cursor:pointer; }
+  .scanin:last-child{ margin-right:-8px; }
   .scanin:active{ filter:brightness(.95); } .scanin:disabled{ opacity:.5; }
   .scanin.pulse{ animation:pulse .8s ease-in-out 3; }
   .itemlink{ all:unset; display:inline-flex; align-items:center; gap:6px; margin:12px 0 -4px 2px; padding:6px 0; font-size:14px; font-weight:600; color:var(--acc); cursor:pointer; }
@@ -640,7 +641,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
       <!-- jenis transaksi tetap disimpan di sini (tersembunyi): langsung / patungan -->
       <div class="seg hide" id="mode" role="group" aria-hidden="true"><button data-v="direct"></button><button data-v="split"></button></div>
-      <input type="file" id="scanFile" accept="image/*" class="hide">
+      <input type="file" id="scanFile" accept="image/*" class="hide"><input type="file" id="scanCam" accept="image/*" capture="environment" class="hide">
 
       <section class="card">
         <div class="lbl"><label for="desc">Keterangan</label></div>
@@ -666,7 +667,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <section class="card" id="amtCard">
         <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
         <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-calc placeholder="0">
-          <button type="button" class="scanin hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
+          <button type="button" class="scanin hide" id="scanGal" aria-label="Scan struk dari galeri"><span class="ms" aria-hidden="true">photo_library</span></button><button type="button" class="scanin hide" id="scanBtn" aria-label="Foto struk dengan kamera"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
         <div class="scanst hide" id="scanStat" role="status"></div>
         <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
       </section>
@@ -1349,7 +1350,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   document.querySelectorAll('#addSheet [data-add]').forEach(b => b.onclick = () => {
     const k = b.dataset.add;
     closeSheet();
-    if (k === 'scan'){ openNew('direct', true); $('scanFile').click(); return; }
+    if (k === 'scan'){ openNew('direct', true); $('scanCam').click(); return; }
     openNew(k);
   });
 
@@ -1371,7 +1372,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function renderMode(){
     if (!state.edit) $('formTitle').textContent = 'Catat';
     const sp = state.mode === 'split';
-    $('scanBtn').classList.toggle('hide', !!state.edit || !HL.canScan());
+    $('scanBtn').classList.toggle('hide', !!state.edit || !HL.canScan()); $('scanGal').classList.toggle('hide', !!state.edit || !HL.canScan());
     $('amtLabel').textContent = sp ? 'Total di struk' : 'Nominal';
     $('itemsOpen').classList.toggle('hide', sp);
     $('split').classList.toggle('hide', !sp); $('splitPv').classList.toggle('hide', !sp);
@@ -2017,11 +2018,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return new Promise((res, rej) => {
       const img = new Image();
       img.onload = () => {
-        const s = Math.min(1, 1100 / img.width, 4200 / img.height);
+        const s = Math.min(1, 1000 / img.width, 3200 / img.height);   // cukup tajam untuk teks struk, upload lebih ringan
         const c = document.createElement('canvas');
         c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        res({ mime:'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+        URL.revokeObjectURL(img.src); res({ mime:'image/jpeg', data: c.toDataURL('image/jpeg', 0.8).split(',')[1] });
       };
       img.onerror = () => rej(new Error('Gambar tidak bisa dibuka'));
       img.src = URL.createObjectURL(file);
@@ -2045,15 +2046,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('scanInfo').innerHTML = `<span class="ms" aria-hidden="true">${icon}</span><div>${html}</div>`;
     $('scanInfo').classList.remove('hide');
   }
-  $('scanBtn').onclick = () => $('scanFile').click();      // Android/iOS menawarkan kamera atau galeri
-  $('scanFile').onchange = async e => {
+  $('scanBtn').onclick = () => $('scanCam').click();       // langsung buka kamera belakang
+  $('scanGal').onclick = () => $('scanFile').click();      // pilih dari galeri / screenshot
+  $('scanCam').onchange = $('scanFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     if (view !== 'form') openNew('direct', true);
     scanThumb = URL.createObjectURL(f);
     scanState('wait', 'Membaca struk…', 'biasanya 5 detik');
     $('vForm').classList.add('reading');
-    $('scanBtn').disabled = true;
+    $('scanBtn').disabled = $('scanGal').disabled = true;
     const token = (window._scanTok = (window._scanTok || 0) + 1), t0 = Date.now();
     const timer = setInterval(() => {
       const sec = Math.round((Date.now() - t0) / 1000);
@@ -2061,7 +2063,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (sec === 30) { scanState('wait', 'Masih membaca…', 'Gemini lambat. <button class="linkbtn" id="scanCancel">Batalkan</button>');
         $('scanCancel').onclick = () => { window._scanTok++; done(); scanState('err', 'Scan dibatalkan', 'isi manual saja'); }; }
     }, 1000);
-    const done = () => { clearInterval(timer); $('vForm').classList.remove('reading'); $('scanBtn').disabled = false; };
+    const done = () => { clearInterval(timer); $('vForm').classList.remove('reading'); $('scanBtn').disabled = $('scanGal').disabled = false; };
     let img;
     try { img = await shrink(f); } catch (err) { done(); return snack(err.message); }
     API.run
@@ -2078,7 +2080,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         if (r.date && !state.edit){ $('date').value = r.date; filled.push('date'); }
         setSeg('mode','mode','split'); renderMode(); renderItems();
         flashFields(filled.concat(['items']));
-        scanState('ok', 'Terisi dari struk', `${esc(r.merchant || 'struk')} · ${r.items.length} item`);
+        scanState('ok', 'Terisi dari struk', `${esc(r.merchant || 'struk')} · ${r.items.length} item · ${Math.round((Date.now() - t0) / 1000)} dtk`);
         const sum = r.items.reduce((a,b)=>a+b.price,0);
         scanInfo(r.via==='ocr' ? 'warning' : 'check_circle',
           `Ketuk avatar untuk memilih pemilik tiap item (awalnya berdua).${r.via==='ocr' ? ' Dibaca lewat OCR cadangan, <b>cek lagi angkanya</b>.' : ''}` +

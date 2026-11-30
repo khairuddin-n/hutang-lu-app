@@ -462,16 +462,17 @@
     if (SID) { await load(); await setMd({ hl_gemini: k }); await load(); }
   }
   const ver = n => { const m = n.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
-  async function gfetch(url, key, body) {
-    let r;
-    try { r = await fetch(url, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'x-goog-api-key': key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
-    catch (e) { return { code: 0, error: 'Tidak ada koneksi internet' }; }
+  async function gfetch(url, key, body, ms) {
+    let r; const ac = ms && window.AbortController ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), ms);
+    try { r = await fetch(url, { method: body ? 'POST' : 'GET', signal: ac ? ac.signal : undefined, headers: Object.assign({ 'x-goog-api-key': key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
+    catch (e) { clearTimeout(tm); return { code: 0, error: ac && ac.signal.aborted ? 'Gemini terlalu lama menjawab' : 'Tidak ada koneksi internet' }; }
+    clearTimeout(tm);
     let j = null; try { j = await r.json(); } catch (e) {}
     return r.ok ? { code: 200, json: j } : { code: r.status, error: String((j && j.error && j.error.message) || r.status).slice(0, 140) };
   }
   async function models(key) {
     try { const c = JSON.parse(localStorage.getItem('hl_gem_models') || 'null'); if (c && c.t > Date.now() - 6 * 3600e3) return c.list; } catch (e) {}
-    const r = await gfetch(GEM + '?pageSize=200', key);
+    const r = await gfetch(GEM + '?pageSize=200', key, null, 5000);
     if (r.code !== 200) return ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
     const list = (r.json.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
       .map(m => m.name.replace(/^models\//, '')).filter(n => /flash/i.test(n) && !/(tts|image|audio|live|embedding|exp|preview|latest)/i.test(n));
@@ -489,11 +490,16 @@
   }
   async function scanOne(key, model, img, noThink) {
     const gen = { temperature: 0, responseMimeType: 'application/json', responseSchema: SCHEMA_STRUK };
-    const think = !noThink && /2\.5/.test(model);
-    if (think) gen.thinkingConfig = { thinkingBudget: 0 };
+    // "berpikir" bikin lambat dan tidak perlu untuk membaca struk: 2.5 → budget 0, Gemini 3 ke atas → level paling rendah
+    let nt = {}; try { nt = JSON.parse(localStorage.getItem('hl_gem_nothink') || '{}'); } catch (e) {}
+    const v = ver(model), think = !noThink && !nt[model] && v >= 2.5;
+    if (think) gen.thinkingConfig = v >= 3 ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
     const r = await gfetch(GEM + '/' + model + ':generateContent', key,
-      { contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: img.mime || 'image/jpeg', data: img.data } }] }], generationConfig: gen });
-    if (r.code === 400 && think) return scanOne(key, model, img, true);
+      { contents: [{ parts: [{ inlineData: { mimeType: img.mime || 'image/jpeg', data: img.data } }, { text: PROMPT }] }], generationConfig: gen }, 25000);
+    if (r.code === 400 && think) {   // model ini tidak terima pengaturan berpikir → ingat supaya scan berikutnya tidak bolak-balik
+      nt[model] = 1; try { localStorage.setItem('hl_gem_nothink', JSON.stringify(nt)); } catch (e) {}
+      return scanOne(key, model, img, true);
+    }
     if (r.code !== 200) return { ok: false, code: r.code, error: r.error };
     try {
       const parts = (r.json.candidates[0].content.parts || []).filter(p => p.text && !p.thought);
