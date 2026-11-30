@@ -121,16 +121,26 @@
     const dates = rows.map(x => dateOf(x[0]));
     let carry = dates.find(Boolean) || todayIso();
     dates.forEach((d, i) => { if (d) carry = d; else dates[i] = carry; });
+    const bad = [];   // baris berisi data tapi tidak ikut dihitung → ditampilkan ke pengguna, jangan dilewati diam-diam
     rows.forEach((x, i) => {
       const by = String(x[2] || '').trim();
       if (by) last = i + 2;
       const s = slotOf(by);
-      if (!s) return;
+      // ada isinya: keterangan, atau angka/teks di D–G (hasil rumus 0 / "" di baris kosong tidak dihitung)
+      const filled = String(x[1] == null ? '' : x[1]).trim() !== '' || [3, 4, 5, 6].some(c => typeof x[c] === 'number' ? x[c] !== 0 : String(x[c] == null ? '' : x[c]).trim() !== '');
+      if (!s) {
+        if (by) bad.push({ row: i + 2, why: `Pembayar "${by.slice(0, 20)}" tidak dikenal (harus ${names[0]} atau ${names[1]})` });
+        else if (filled) bad.push({ row: i + 2, why: 'Kolom Paid By kosong' });
+        return;
+      }
+      const isNum = v => typeof v === 'number' || String(v == null ? '' : v).trim() === '';
+      if (![3, 4, 5, 6, 7, 8].every(c => isNum(x[c]))) bad.push({ row: i + 2, why: 'Ada angka yang tidak terbaca (mungkin teks atau #ERROR)', counted: true });
+      else if (String(x[0] == null ? '' : x[0]).trim() !== '' && !dateOf(x[0])) bad.push({ row: i + 2, why: 'Tanggal tidak terbaca, dipakai tanggal baris di atasnya', counted: true });
       const date = dates[i], desc = String(x[1] || '').trim();
       tx.push({ row: i + 2, key: rowKey(date, desc, by), date, desc, byName: by, by: s,
                 D: num(x[3]), E: num(x[4]), F: num(x[5]), G: num(x[6]), H: num(x[7]), I: num(x[8]), paid: String(x[9] || '').trim() !== '' });
     });
-    DB = { names, tx, last, gridRows: META.tabs[TAB].rows };
+    DB = { names, tx, last, bad, gridRows: META.tabs[TAB].rows };
     return DB;
   }
 
@@ -224,6 +234,7 @@
       recent: DB.tx.slice(-RECENT).reverse().map(txRow),
       month: monthInfo(), suggest: suggest(), catMap: md('hl_cat', {}),
       sheetUrl: 'https://docs.google.com/spreadsheets/d/' + SID + '/edit',
+      bad: DB.bad.slice(0, 50),
       photoVer: photoVer(),
       summary: { netA: Math.max(0, a), netB: Math.max(0, -a) },
       members: members()
@@ -231,6 +242,15 @@
   }
 
   // ---------- Transaksi ----------
+  // Transaksi bertanggal lama disisipkan sesuai urutan tanggal (sebelum baris pertama yang tanggalnya lebih baru),
+  // supaya sheet tetap urut. Tanggal sama atau terbaru → di bawah seperti biasa.
+  const posFor = date => { const t = DB.tx.find(x => x.date > date); return t ? t.row : 0; };
+  async function insertAt(e, r) {
+    await G.batch(SID, [{ insertDimension: { range: { sheetId: META.tabs[TAB].id, dimension: 'ROWS', startIndex: r - 1, endIndex: r }, inheritFromBefore: r > 2 } }, fmtCopy(r + 1, r)]);
+    await G.put(SID, [{ range: `${Q(TAB)}!A${r}:I${r}`, values: [cells(e, r)] }]);
+    return r;
+  }
+  async function placeEntry(e) { const r = posFor(e.date); return r ? insertAt(e, r) : appendRows([e]); }
   async function addEntry(e) {
     await load();
     const cids = md('hl_cids', []);
@@ -238,9 +258,15 @@
     let row;
     if (e.editKey) {
       const t = findRow(e.editRow, String(e.editKey)); verify(t);
-      row = t.row;
-      await G.put(SID, [{ range: `${Q(TAB)}!A${row}:I${row}`, values: [cells(e, row)] }]);
-    } else row = await appendRows([e]);
+      const i = DB.tx.indexOf(t), prev = DB.tx[i - 1], next = DB.tx[i + 1];
+      if ((prev && prev.date > e.date) || (next && next.date < e.date)) {   // tanggal diganti keluar urutan → pindah baris
+        await deleteRows([t.row]); await load();
+        row = await placeEntry(e);
+      } else {
+        row = t.row;
+        await G.put(SID, [{ range: `${Q(TAB)}!A${row}:I${row}`, values: [cells(e, row)] }]);
+      }
+    } else row = await placeEntry(e);
     const mdw = {};
     if (e.cid && !e.editKey) mdw.hl_cids = cids.concat([String(e.cid).slice(0, 40)]).slice(-60);
     if (e.cat) { const c = setCatMap(e.desc, e.cat); if (c) mdw.hl_cat = c; }

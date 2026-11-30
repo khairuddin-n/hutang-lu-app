@@ -39,6 +39,7 @@ A private two-person ledger built for one couple, not a group expense splitter. 
 ## Capabilities and Constraints
 
 - Entry types: direct ("Langsung", one pays for the other), split ("Patungan", itemized bill with per-item assignment), receipt scan ("Scan struk", Gemini with the user's own key), payment ("Bayar").
+- The sheet stays in date order: a backdated entry is inserted before the first row with a later date, and an edit that moves a date out of order moves the row. Rows the app cannot read (unknown payer, unreadable numbers or dates) are listed on Home ("N baris di sheet perlu dicek") instead of being skipped silently.
 - Settlement pays oldest-first by any amount; over/under-payment becomes its own row, excluded from stats. Settlement log with undo.
 - Views: home (balance + recent), Riwayat (history by month), Statistik (totals, per month, categories, most frequent), Wrapped (yearly story slides on canvas), share as image.
 - Manual category per description, undo delete, profile photos, light/dark theme, client-side accent color.

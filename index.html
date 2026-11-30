@@ -291,6 +291,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .dpick{ position:relative; overflow:hidden; }
   .dpick input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; cursor:pointer; }
   .dpick:focus-within{ outline:2px solid var(--acc); outline-offset:2px; }
+  .badrows summary{ list-style:none; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; min-height:36px; }
+  .badrows summary::-webkit-details-marker{ display:none; }
+  .badrows summary > .ms:first-child{ color:var(--warn); font-size:20px; } .badrows summary b{ flex:1; font-weight:600; }
+  .badrows .chev{ color:var(--on2); transition:transform .2s; } .badrows details[open] .chev{ transform:rotate(180deg); }
+  .badrows .bl{ margin:10px 0 12px; display:grid; gap:8px; font-size:13px; color:var(--on2); }
+  .badrows .bl div{ display:grid; grid-template-columns:72px 1fr; gap:8px; } .badrows .bl b{ color:var(--on); font-weight:600; }
+  .badrows a.chip{ display:inline-flex; text-decoration:none; width:max-content; }
   .chip.on{ background:var(--brandsoft); color:var(--onbrandsoft); border-color:transparent; font-weight:600; }
   .mhead{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; }
   .mhead h2{ margin:0; font-size:16px; font-weight:600; } .mhead span{ font-size:12px; color:var(--on2); }
@@ -606,6 +613,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   </div></div>
   <div class="wrap main">
     <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div></button>
+    <section class="card hide badrows" id="badRows"></section>
     <section class="card hide" id="monthCard"></section>
     <section class="card">
       <div class="ch"><h2>Terakhir</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
@@ -1122,9 +1130,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     el.setAttribute('aria-label', 'Data belum diperbarui');
   }
   let infoLoading = false;
+  let LOADED_AT = 0;
   function loadInfo(){
     if (infoLoading) return; infoLoading = true;
-    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); })
+    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); })
       .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
   // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
@@ -1632,6 +1641,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
     setCatMap(info.catMap);
     if (info.sheetUrl) store.set('hl_sheet', info.sheetUrl);
+    renderBad(info.bad || []);
     state.recent = info.recent || [];
     renderRecent();
 
@@ -1654,6 +1664,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     histStale = true; payStale = true;
     if (view === 'hist') loadHist();          // misalnya habis hapus dari tab Riwayat
     renderSuggest();
+  }
+
+  // Baris sheet yang tidak (benar) terbaca: tampil supaya angka app dan sheet tidak beda diam-diam
+  function renderBad(bad){
+    const box = $('badRows');
+    box.classList.toggle('hide', !bad.length);
+    if (!bad.length) { box.innerHTML = ''; return; }
+    const url = store.get('hl_sheet') || '';
+    box.innerHTML = `<details><summary><span class="ms" aria-hidden="true">warning</span><b>${bad.length} baris di sheet perlu dicek</b><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+      <div class="bl">${bad.map(b => `<div><b class="n">Baris ${b.row}</b><span>${esc(b.why)}</span></div>`).join('')}</div>
+      ${url ? `<a class="chip" href="${esc(url)}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true" style="font-size:18px">open_in_new</span>Buka sheet</a>` : ''}</details>`;
   }
 
   // Terakhir: catatan offline yang belum terkirim tampil paling atas
@@ -2819,7 +2840,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   renderMode();
   renderCatPick();
   if (Q.length) renderRecent();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && INFO_AT && ME && HLG.token()) loadInfo(); });
+  // balik ke app: muat ulang kalau tampilan dari salinan, atau data terakhir dimuat > 30 dtk lalu (pasangan mungkin sudah mencatat)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ME && HLG.token() && (INFO_AT || Date.now() - LOADED_AT > 30000)) loadInfo(); });
   // Petunjuk kecil (ikon !): tap untuk lihat, tap di mana saja untuk tutup
   const tipBox = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tipBox', role: 'tooltip' }));
   let tipOn = null;
