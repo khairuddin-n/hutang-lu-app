@@ -26,7 +26,7 @@ A private two-person ledger built for one couple, not a group expense splitter. 
 
 - Installable PWA (GitHub Pages), portrait, used on phones. App icon shortcuts: Catat, Scan struk (opens the in-app camera), Bayar.
 - Share target (Android, installed app only): any app's Share menu → Hutang Lu. `sw.js` catches the POST to `./share`, stores the image/text in cache `hl-share`, and opens `./?a=share`, which scans it like a receipt. Screenshots work from every app; shared text works when it contains the prices (a bare link is rejected with a hint to share a screenshot). iOS has no share target.
-- No server. The browser signs in with Google Identity Services (scope `drive.file` only), then reads and writes a Google Sheet in the user's own Drive through the Sheets/Drive APIs. Google Cloud project "Hutang Lu" holds the OAuth client and a Picker-only API key (`config.js`).
+- No server. The browser signs in with Google Identity Services (scope `drive.file` only), then reads and writes a Google Sheet in the user's own Drive through the Sheets/Drive APIs. Google Cloud project "Hutang Lu" holds the OAuth client and a Picker-only API key (`js/config.js`).
 - Onboarding:
   1. Sign in.
   2. The app auto-finds sheets it created (`appProperties app=hutanglu`).
@@ -34,7 +34,7 @@ A private two-person ledger built for one couple, not a group expense splitter. 
   4. The user is matched to a member by email, or asked "Kamu yang mana?".
   5. The user invites their partner: the Drive share is restricted to the partner's email, and the link is `#join=<sheetId>`.
 - The Google token lasts about 1 hour. When it expires (checked on load, on API 401, and when the app returns to the foreground), the app shows cached data and a "Sambungkan" chip, and the user's next tap anywhere (Simpan included) reconnects automatically, since Google only opens its sign-in window from a user gesture. Writes made meanwhile go to the offline queue (client IDs dedupe them) and flush right after reconnecting.
-- Source lives directly in this repo (`index.html`, `data.js`, `google.js`, `config.js`). The Apps Script repo `hutang-lu` stays deployed as "API PWA" only as a relay (`Relay.js`): phones with the old private link (`#k=`) keep working without Google sign-in (Delpus).
+- Source lives directly in this repo, no build step (structure in README.md: `index.html`, `css/`, `js/`, `js/app/`). The Apps Script repo `hutang-lu` stays deployed as "API PWA" only as a relay (`Relay.js`): phones with the old private link (`#k=`) keep working without Google sign-in (Delpus).
 
 ## Capabilities and Constraints
 

@@ -1,0 +1,84 @@
+// ---------- Tombol back HP ----------
+// Form, sheet, dan Wrapped jadi satu "lapisan" di riwayat browser: back menutup lapisan, bukan keluar dari app.
+let ovl = false;
+const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.show') || !$('wr').classList.contains('hide');
+function ovlOpen(){ if (!ovl) { ovl = true; try { history.pushState({ hl: 1 }, ''); } catch (e) {} } }
+function ovlCheck(){ setTimeout(() => { if (ovl && !anyOverlay()) { ovl = false; history.back(); } }, 80); }
+window.addEventListener('popstate', () => {
+  if (!ovl) return;
+  ovl = false;
+  if (document.querySelector('.sheet.show')) closeSheet();
+  else if (!$('wr').classList.contains('hide')) closeWrapped();
+  else if (view === 'form') closeForm();
+  if (anyOverlay()) ovlOpen();
+});
+
+function startEdit(r){
+  closeSheet();
+  const w = r.raw;
+  resetForm();
+  state.edit = { row: r.row, key: r.key, prev: rawPayload(w) };
+  $('formTitle').textContent = 'Edit transaksi';
+  $('editText').textContent = `${r.desc} · ${r.date}`;
+  $('editinfo').classList.remove('hide');
+  $('date').value = w.date || todayIso();
+  $('desc').value = w.desc;
+  setSeg('by','by', w.by==='A' ? 'A' : 'B');
+  if (w.G > 0){
+    state.items = [];
+    if (w.D>0) state.items.push({ owner:'A', price:fmtN(w.D), name:'' });
+    if (w.E>0) state.items.push({ owner:'B', price:fmtN(w.E), name:'' });
+    if (!state.items.length) state.items.push({ owner:'Berdua', price:fmtN(w.G), name:'' });
+    $('fee').value = w.F ? fmtN(w.F) : '';
+    $('amount').value = fmtN(w.G);
+    setSeg('mode','mode','split');
+    renderMode(); renderItems();
+  } else {
+    $('amount').value = fmtN(w.by==='B' ? w.H : w.I);
+    setSeg('mode','mode','direct');
+    renderMode();
+  }
+  setView('form');
+}
+
+// isi baris sheet → data untuk addEntry (dipakai untuk membatalkan edit/hapus)
+function rawPayload(w){
+  const p = { date: w.date, desc: w.desc, by: w.by, mode: w.G > 0 ? 'split' : 'direct' };
+  if (w.G > 0) Object.assign(p, { dimbo: w.D, delpus: w.E, fee: w.F, total: w.G });
+  else p.amount = w.by === 'B' ? w.H : w.I;
+  return p;
+}
+const failSnack = e => snack(errMsg(e));
+
+function doDelete(){
+  const del = $('shDel'), r = sheetRow;
+  del.disabled = true; del.innerHTML = '<span class="spin"></span>';
+  API.run
+    .withSuccessHandler(res=>{
+      closeSheet();
+      if (state.edit && state.edit.row > r.row) state.edit.row -= 1;
+      renderInfo(res.info);
+      snack(`Dihapus: ${r.desc}`, 'Batalkan', () => API.run
+        .withSuccessHandler(x => { renderInfo(x.info); snack(`Dikembalikan: ${r.desc}`); }).withFailureHandler(failSnack)
+        .restoreEntry(Object.assign(rawPayload(r.raw), { row: r.row })));
+    })
+    .withFailureHandler(err=>{ del.disabled=false; del.innerHTML='<span class="ms" aria-hidden="true" style="font-size:20px">delete</span>Hapus'; snack(errMsg(err)); })
+    .deleteEntry(r.row, r.key);
+}
+
+// Lunasi satu transaksi ini saja (tanpa urutan terlama dulu)
+function settleOne(){
+  const r = sheetRow, w = r.raw, owed = r.by === 'B' ? w.H : w.I, payer = other(r.by), btn = $('shPay');
+  if (!btn.classList.contains('arm')){ btn.classList.add('arm'); btn.innerHTML = `Yakin? ${av(payer, 22)}<span class="ms" aria-hidden="true" style="font-size:18px">arrow_forward</span>${av(r.by, 22)} ${fmt(owed)}`; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  API.run
+    .withSuccessHandler(res => {
+      closeSheet(); renderInfo(res.info); setPay(res.settle, true);
+      const id = res.settle.log[0] && res.settle.log[0].row;
+      snack(`Lunas: ${r.desc}`, 'Batalkan', () => API.run
+        .withSuccessHandler(x => { renderInfo(x.info); setPay(x.settle, true); snack('Pelunasan dibatalkan'); }).withFailureHandler(failSnack)
+        .undoSettle(id));
+    })
+    .withFailureHandler(e => { openSheet(r); snack(errMsg(e)); })
+    .settle({ payer, amount: owed, rows: [{ row: r.row, key: r.key }], cover: owed });
+}

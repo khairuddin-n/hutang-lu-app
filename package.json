@@ -1,0 +1,8 @@
+{
+  "name": "hutang-lu",
+  "private": true,
+  "description": "Hutang Lu — PWA tanpa build, di-host GitHub Pages. File ini hanya untuk menjalankan tes.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

@@ -6,7 +6,43 @@ const VERSION = '2.6.9';
 const CACHE = 'hutang-lu-' + VERSION;
 let slowAt = 0;            // kapan halaman terakhir dibuka dari salinan karena internet lambat
 const SHARE = 'hl-share';   // isi yang dibagikan dari app lain, diambil index.html lalu dihapus
-const SHELL = ['./', './index.html', './config.js', './google.js', './data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = [
+  './',
+  './index.html',
+  './css/base.css',
+  './css/shell.css',
+  './css/screens.css',
+  './css/overlays.css',
+  './js/theme.js',
+  './js/config.js',
+  './js/google.js',
+  './js/data.js',
+  './js/api.js',
+  './js/app/00-core.js',
+  './js/app/01-me.js',
+  './js/app/02-photo.js',
+  './js/app/03-settings.js',
+  './js/app/04-crop.js',
+  './js/app/05-nav.js',
+  './js/app/06-form.js',
+  './js/app/07-home.js',
+  './js/app/08-history.js',
+  './js/app/09-edit.js',
+  './js/app/10-back.js',
+  './js/app/11-queue.js',
+  './js/app/12-save.js',
+  './js/app/13-stats.js',
+  './js/app/14-scan.js',
+  './js/app/15-settle.js',
+  './js/app/16-share.js',
+  './js/app/17-canvas.js',
+  './js/app/18-wrapped.js',
+  './js/app/19-start.js',
+  './js/app/20-setup.js',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

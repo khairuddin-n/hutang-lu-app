@@ -1,6 +1,6 @@
 # Design
 
-Source of truth: this repo (`index.html` + `data.js` + `google.js`). Product context: [PRODUCT.md](PRODUCT.md).
+Source of truth: this repo (`index.html`, `css/`, `js/`; see README.md). Product context: [PRODUCT.md](PRODUCT.md).
 
 ## World: "struk"
 
