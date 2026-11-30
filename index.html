@@ -371,7 +371,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .fchip .fx{ padding:4px; margin:-4px -4px -4px 0; }
   .fclr{ flex:none; width:36px; height:36px; border-radius:18px; border:1px solid var(--outline); background:transparent; color:var(--on2); display:grid; place-items:center; cursor:pointer; } .fclr .ms{ font-size:18px; }
   .fopt{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; border:0; border-bottom:1px solid var(--line); background:none; font-family:inherit; font-weight:400; font-size:16px; color:var(--on); text-align:left; padding:0 4px; cursor:pointer; }
-  .fopt:last-child{ border-bottom:0; } .fopt .ck{ margin-left:auto; color:var(--brand); font-size:22px; } .fopt .cic{ width:36px; height:36px; } .fsp{ width:36px; flex:none; }
+  .fopt:last-child{ border-bottom:0; } .fopt .ck{ margin-left:auto; color:var(--pri); font-size:22px; } .fopt .cic{ width:36px; height:36px; } .fsp{ width:36px; flex:none; }
   .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:8px; }
   .stickhd .topbar{ position:static; }
   .pbar{ display:flex; align-items:center; justify-content:space-between; padding:0 8px; }
@@ -383,7 +383,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .pgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
   .pgrid button{ height:48px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-weight:500; font-size:15px; cursor:pointer; }
   .pgrid button.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); font-weight:700; }
-  .pgrid button.now:not(.on){ border-color:var(--brand); color:var(--brand); font-weight:600; }
+  .pgrid button.now:not(.on){ border-color:var(--pri); color:var(--pri); font-weight:600; }
   .pgrid button:disabled{ opacity:.3; cursor:default; }
   .pall{ width:100%; height:48px; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-weight:600; font-size:15px; cursor:pointer; }
   .pall.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); }
@@ -492,9 +492,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .paybtn{ margin:18px 20px 0; height:44px; padding:0 20px 0 16px; border-radius:22px; border:0; background:var(--onbrand); color:var(--brand); font-size:15px; font-weight:700; display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.14); }
   .paybtn:active{ transform:scale(.97); }
   html.dk .paybtn{ color:var(--onpri); background:var(--pri); }
-  .k-pay{ background:#E3F4E8; color:#137333; }
-  html.dk .k-pay{ background:#16301F; color:#81C995; }
-  .k-sport{ background:#DDF2F7; color:#00687A; } .k-health{ background:#FDE7EA; color:#B3261E; } .k-other{ background:#ECEDEF; color:#5F6368; }
+  .k-pay{ background:var(--brandsoft); color:var(--onbrandsoft); }
+    .k-sport{ background:#DDF2F7; color:#00687A; } .k-health{ background:#FDE7EA; color:#B3261E; } .k-other{ background:#ECEDEF; color:#5F6368; }
   html.dk .k-sport{ background:#0F2D33; color:#7FD3E3; } html.dk .k-health{ background:#3A1A1F; color:#F2A7B0; } html.dk .k-other{ background:#2A2B2E; color:#C4C7C5; }
 
   /* Pelunasan */
@@ -518,7 +517,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .ur{ display:flex; align-items:center; gap:10px; padding:10px 0; width:100%; border:0; background:none; text-align:left; color:var(--on); cursor:pointer; }
   .ur + .ur{ border-top:1px solid var(--line); }
   .ur .ck{ width:22px; height:22px; border-radius:50%; flex:none; display:grid; place-items:center; border:2px solid var(--outline); color:#fff; }
-  .ur.in .ck{ background:var(--green); border-color:var(--green); }
+  .ur.in .ck{ background:var(--pri); border-color:var(--pri); color:var(--onpri); }
   .ur .ck .ms{ font-size:16px; }
   .ur .m{ flex:1; min-width:0; } .ur .t1{ font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ur .t2{ font-size:12px; color:var(--on2); margin-top:1px; }
   .ur .e{ text-align:right; flex:none; font-size:14px; } .ur .e small{ display:block; font-size:11px; color:var(--on2); }
@@ -529,7 +528,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .more{ display:block; width:100%; border:0; border-top:1px solid var(--line); background:none; padding:14px 0 4px; color:var(--on); font-size:13px; font-weight:600; cursor:pointer; }
   .zero{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px; }
   .zero .pair{ display:flex; } .zero .pair .av + .av{ margin-left:-10px; }
-  .stamp.sm{ font-size:22px; padding:1px 10px 0; border-width:2.5px; border-radius:8px; color:var(--green); }
+  .stamp.sm{ font-size:22px; padding:1px 10px 0; border-width:2.5px; border-radius:8px; color:var(--pri); }
   .flow .lane{ flex:none; width:36px; height:2px; background:repeating-linear-gradient(90deg, var(--on2) 0 6px, transparent 6px 11px); position:relative; }
   .flow .lane::after{ content:''; position:absolute; right:-2px; top:-4px; border:5px solid transparent; border-left:7px solid var(--on2); border-right:0; }
   .shimg{ display:block; width:100%; max-height:56vh; object-fit:contain; border-radius:16px; background:var(--tile); min-height:120px; }
@@ -569,7 +568,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   @keyframes pulse{ 50%{ box-shadow:0 0 0 6px var(--brandsoft); } }
   .tip{ all:unset; cursor:pointer; display:inline-grid; place-items:center; width:36px; height:36px; margin:-7px -7px -7px -3px; vertical-align:middle; border-radius:50%; color:var(--on2); -webkit-tap-highlight-color:transparent; }
   .tip .ms{ font-size:16px; }
-  .tip:active, .tip.on{ color:var(--brand); }
+  .tip:active, .tip.on{ color:var(--pri); }
   .lbl .tip{ margin:-10px -8px -10px -2px; }
   .tip:focus-visible{ outline:2px solid var(--acc); outline-offset:-6px; }
   .sc-s:empty{ display:none; }
@@ -1773,7 +1772,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return `<button class="tx ${r.paid?'paid':''}" data-i="${i}" aria-label="${esc(r.desc)}, ${dt}, dibayar ${esc(NAME(r.by))}, bagian ${esc(NAME(other(r.by)))} ${fmt(owed)}${r.paid ? ', lunas' : ''}">
       ${cicBy(r.desc, r.by)}
       <div class="m"><div class="t1">${esc(r.desc)}</div><div class="t2 n">${dt}</div></div>
-      <div class="e n"><b class="${r.paid?'':'c-'+r.by}">${fmt(owed)}</b>${r.paid ? '<small style="color:var(--green);display:flex;justify-content:flex-end"><span class="ms" aria-label="Lunas" style="font-size:16px">check_circle</span></small>' : ''}</div>
+      <div class="e n"><b class="${r.paid?'':'c-'+r.by}">${fmt(owed)}</b>${r.paid ? '<small style="color:var(--pri);display:flex;justify-content:flex-end"><span class="ms" aria-label="Lunas" style="font-size:16px">check_circle</span></small>' : ''}</div>
     </button>`;
   }
   function bindTx(box, list){ box.querySelectorAll('.tx[data-i]').forEach(el => el.onclick = () => openSheet(list[+el.dataset.i])); }
@@ -1784,7 +1783,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // Filter: satu chip per jenis (Status · Dibayar · Kategori). Ketuk → pilihan dari bawah; aktif → chip berisi nilainya + ×.
   // Ada filter aktif → tombol × "hapus semua" di awal baris.
   const HG = {
-    st: { title: 'Status', all: 'Semua status', opts: () => [['open', 'Belum lunas', 'schedule', 'k-other'], ['paid', 'Lunas', 'check_circle', 'k-sport']] },
+    st: { title: 'Status', all: 'Semua status', opts: () => [['open', 'Belum lunas', 'schedule', 'k-other'], ['paid', 'Lunas', 'check_circle', 'k-pay']] },
     by: { title: 'Dibayar', all: 'Semua', opts: () => (ME === 'B' ? ['B', 'A'] : ['A', 'B']).map(k => [k, NAME(k), null, null]) },
     cat: { title: 'Kategori', all: 'Semua kategori', opts: () => CATS.map(c => [c[0], c[0], c[1], c[2]]).concat([['Pelunasan', 'Pelunasan', 'handshake', 'k-other']]) }
   };
@@ -1863,7 +1862,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('shFacts').innerHTML = `<div><span>Dibayar</span>${av(r.by, 22)}</div>` +
       (w.G>0 ? `<div><span>Total</span><span>${fmt(w.G)}</span></div>` : '') +
       `<div><span>Utang</span><span style="display:flex;align-items:center;gap:8px">${av(deb, 22)}<b class="c-${r.by}" style="font-weight:600">${fmt(owed)}</b></span></div>` +
-      (r.paid ? `<div><span>Status</span><span style="color:var(--green);font-weight:600">Lunas</span></div>` : '');
+      (r.paid ? `<div><span>Status</span><span style="color:var(--pri);font-weight:600">Lunas</span></div>` : '');
     $('shCatBox').classList.toggle('hide', ADJ.test(r.desc));
     catChips($('shCats'), catOf(r.desc)[0], pickCatSheet);
     $('shAct').classList.toggle('hide', !!r.paid);
@@ -2779,7 +2778,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (!g || g.key !== key){ g = { key, name: `${MONF[x.m]} ${x.y}`, v: 0 }; months.push(g); }
       g.v += r.by !== P.payer ? r.amt : -r.amt;
     });
-    if (months.length > 1) sections.push({ head: 'Per bulan', rows: months.map(m => ({ l: m.name, r: (m.v < 0 ? '−' : '') + fmtR(Math.abs(m.v)), col: m.v < 0 ? '#137333' : null })) });
+    if (months.length > 1) sections.push({ head: 'Per bulan', rows: months.map(m => ({ l: m.name, r: (m.v < 0 ? '−' : '') + fmtR(Math.abs(m.v)), col: m.v < 0 ? accentLight() : null })) });
     const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
     if (partial) sections.push({ head: 'Rencana bayar', rows: [{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }] });
     if (detail){
@@ -2794,7 +2793,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function proofCard(payer, amount, k, sum){
     const left = payer === 'A' ? digits(sum.netA) : digits(sum.netB);
     const back = payer === 'A' ? digits(sum.netB) : digits(sum.netA);
-    const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : { l: 'Semua lunas', r: '✓', col: '#137333' };
+    const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : { l: 'Semua lunas', r: '✓', col: accentLight() };
     return { date: todayLbl(), from: payer, to: other(payer), amount, sub: `Pembayaran · ${k} transaksi lunas`, sections: [{ head: 'Status', rows: [row] }] };
   }
 
