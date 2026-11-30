@@ -619,6 +619,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .crop img{ position:absolute; left:0; top:0; max-width:none; user-select:none; -webkit-user-drag:none; pointer-events:none; }
   .cropmask{ position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 400px rgba(0,0,0,.55); border:2px solid rgba(255,255,255,.85); pointer-events:none; }
   .zoomrow{ display:flex; align-items:center; gap:10px; margin:16px 4px 0; color:var(--on2); } .zoomrow input{ flex:1; accent-color:var(--acc); }
+  .kpad{ position:fixed; left:0; right:0; bottom:0; z-index:25; max-width:600px; margin:0 auto; background:var(--card); border-radius:24px 24px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,.08); padding:10px 10px calc(12px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; transform:translateY(105%); transition:transform .18s ease; }
+  .kpad.show{ transform:none; }
+  .kpad button{ height:52px; border:0; border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-size:22px; font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .kpad button:active{ background:var(--tile); }
+  .kpad .op{ background:var(--brandsoft); color:var(--onbrandsoft); font-size:20px; } .kpad .op:active{ filter:brightness(.95); }
+  .kpad .fn .ms{ font-size:24px; }
+  .kpad .ok{ grid-column:span 2; background:var(--brand); color:var(--onbrand); font-size:16px; font-weight:700; } .kpad .ok:active{ background:var(--brand); filter:brightness(.92); }
+  body.kpon{ padding-bottom:340px; }
+  @media (prefers-reduced-motion: reduce){ .kpad{ transition:none; } }
 </style>
 </head>
 <body>
@@ -725,14 +734,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           <div id="items"></div>
           <button class="addi" id="addItem"><span class="ms" aria-hidden="true" style="font-size:18px">add</span>Tambah item</button>
           <div class="feerow"><div class="lbl"><label for="fee">Ongkir + layanan</label><button type="button" class="tip" data-tip="Dibagi rata berdua." aria-label="Info"><span class="ms" aria-hidden="true">info</span></button></div>
-            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
+            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
         </section>
       </div>
 
       <!-- NOMINAL (langsung) / TOTAL DI STRUK (rincian per item) -->
       <section class="card" id="amtCard">
         <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
-        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div>
         <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
       </section>
 
@@ -1038,10 +1047,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('dpick').addEventListener('click', e => { if (e.target === inp && inp.showPicker) { try { inp.showPicker(); e.preventDefault(); } catch (err) {} } });
     sync();
   })();
-  // Kolom nominal: keypad telepon (angka + − * / ( ) di Android); huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
-  // Kalkulator: "5.000+2.000" → "7.000" saat Enter/pindah kolom; hasil sementara tampil kecil di bawah kolom.
-  // iPhone: keypad teleponnya tidak punya − / ( ), jadi di sana saja muncul baris tombol operator.
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Kolom nominal: keypad bawaan aplikasi (lihat KP di bawah); huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
+  // Kalkulator: "5.000+2.000" → "7.000" saat OK/pindah kolom; hasil sementara tampil kecil di bawah kolom.
   const groupDigits = v => { const d = String(v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; };
   const tidyCalc = v => String(v).replace(/[*xX]/g, '×').replace(/[\/:]/g, '÷').replace(/[−–]/g, '-')
     .replace(/[^\d+\-×÷()]/g, '')                     // titik lama ikut dibuang, nanti dipasang ulang
@@ -1051,17 +1058,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const sig = t => t.replace(/\./g, '').length;      // posisi kursor dihitung tanpa titik ribuan
   const calcBar = document.createElement('div');
   calcBar.className = 'calcbar'; calcBar.setAttribute('role', 'toolbar'); calcBar.setAttribute('aria-label', 'Kalkulator');
-  calcBar.innerHTML = IOS
-    ? [['+','Tambah'],['-','Kurang'],['×','Kali'],['÷','Bagi'],['(','Kurung buka'],[')','Kurung tutup']].map(([o, l]) => `<button type="button" data-op="${o}" aria-label="${l}">${o === '-' ? '−' : o}</button>`).join('')
-      + '<span class="cres n" aria-live="polite"></span><button type="button" data-op="=" aria-label="Hitung">=</button>'
-    : '<span class="cres n" aria-live="polite"></span>';
-  if (!IOS) calcBar.classList.add('mini');
+  calcBar.innerHTML = '<span class="cres n" aria-live="polite"></span>';
+  calcBar.classList.add('mini');
   let calcEl = null;
   const calcShow = () => {
     const r = calcBar.querySelector('.cres'), v = calcEl ? calcEl.value : '';
     const n = /\d\)*[+\-×÷]\(*\d/.test(v) ? num(v.replace(/[+\-×÷(]+$/, '')) : NaN;   // kurung yang belum ditutup dianggap tertutup
     r.textContent = isFinite(n) && n >= 0 ? '= ' + fmtN(n) : '';
-    calcBar.classList.toggle('empty', !IOS && !r.textContent);
+    calcBar.classList.toggle('empty', !r.textContent);
   };
   calcBar.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus, keyboard tidak tertutup
   calcBar.addEventListener('click', e => {
@@ -1093,6 +1097,38 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!e.target.matches || !e.target.matches('input[data-calc]')) return;
     evalField(e.target);
     if (e.target === calcEl) { calcEl = null; calcBar.remove(); }
+  });
+  // Keypad bawaan untuk semua kolom nominal (seperti aplikasi bank). Kolomnya inputmode="none", jadi keyboard HP tidak muncul;
+  // keyboard fisik tetap bisa dipakai. Tombol: angka, 000, hapus, + − × ÷ ( ), dan OK (di Nominal form: Simpan).
+  const KP = document.createElement('div');
+  KP.className = 'kpad'; KP.setAttribute('role', 'group'); KP.setAttribute('aria-label', 'Keypad nominal');
+  KP.innerHTML = [['1'], ['2'], ['3'], ['÷', 'op', 'Bagi'], ['4'], ['5'], ['6'], ['×', 'op', 'Kali'], ['7'], ['8'], ['9'], ['-', 'op', 'Kurang'],
+    ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok', 'OK']]
+    .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span id="kpOk">OK</span>' : k === '-' ? '−' : k}</button>`).join('');
+  document.body.appendChild(KP);
+  let kpEl = null;
+  const kpShow = el => {
+    kpEl = el; $('kpOk').textContent = el.id === 'amount' && view === 'form' ? 'Simpan' : 'OK';
+    KP.classList.add('show'); document.body.classList.add('kpon');
+    setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+  };
+  const kpHide = () => { kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); };
+  document.addEventListener('focusin', e => { const el = e.target; if (el.matches && el.matches('input[data-calc]')) kpShow(el); });
+  document.addEventListener('focusout', e => {
+    if (!e.target.matches || !e.target.matches('input[data-calc]')) return;
+    setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches('input[data-calc]'))) kpHide(); }, 0);
+  });
+  KP.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus saat tombol ditekan
+  KP.addEventListener('click', e => {
+    const b = e.target.closest('button'), el = kpEl; if (!b || !el) return;
+    const k = b.dataset.k, v = el.value;
+    let st = el.selectionStart == null ? v.length : el.selectionStart, en = el.selectionEnd == null ? st : el.selectionEnd;
+    if (k === 'ok') { evalField(el); if (el.id === 'amount' && view === 'form') enterSave(el); else el.blur(); return; }
+    if (k === 'del') {
+      if (st === en) { if (!st) return; st -= (v[st - 1] === '.' && st > 1) ? 2 : 1; }   // titik ribuan ikut angka di depannya
+      el.setRangeText('', st, en, 'end');
+    } else el.setRangeText(k, st, en, 'end');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.matches) return;
@@ -1549,7 +1585,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       d.innerHTML = `
         <div class="r1">
           <div class="inp"><input placeholder="Item (opsional)" value="${esc(it.name)}" data-k="name" aria-label="Item ${i+1}, opsional"></div>
-          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
+          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
         </div>
         <div class="r2">
           <div class="seg sm" role="group" aria-label="Pemilik item ${i+1}">
@@ -2479,7 +2515,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       </section>
       ${ro ? `<button class="btn raised" id="billWa" style="width:100%;margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
       <section class="card">
-        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
         <div id="payPart"></div>
       </section>
       <div id="paySum"></div>
