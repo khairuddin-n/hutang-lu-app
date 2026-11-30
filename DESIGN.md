@@ -35,7 +35,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 - One entry form, ordered what → how much → who → when: Keterangan (+ category chips), Rincian per item (when open), Nominal / "Total di struk", Yang bayar, pembagian preview (split only, after the payer because it depends on it), Tanggal. Fields with defaults (payer = me, date = today) sit at the bottom.
 - FAB tap opens the form with focus on Keterangan. Enter: Keterangan → Nominal → save.
-- Scan lives in the form's top bar as two quiet icon buttons (gallery, camera with `capture=environment`): reachable first, but never competing with the fields. Its status line sits above Keterangan. Hidden without a Gemini key and while editing.
+- Scan is one quiet `document_scanner` icon in the form's top bar. It opens an in-app camera (getUserMedia, back camera): full-screen viewfinder with a receipt frame, shutter in the middle, gallery button bottom-left, × top-left; Android back closes it. No camera permission or support → the phone's camera app (`capture=environment`). Status line sits above Keterangan. Hidden without a Gemini key and while editing.
 - Money fields use the phone keypad (`inputmode=tel`): digits only, live thousands dots, and a calculator (`+ − * / ( )`, evaluated on Enter/blur, live "= result" hint). iPhone's phone pad lacks those keys, so iOS alone gets an operator button row.
 - "Rincian per item" expands item rows (name is optional); the big field becomes "Total di struk" and suggests items + fee as its placeholder, used when left empty. × collapses back to a single amount.
 - Yang bayar is a compact two-pill row (avatar + name). Tanggal is chips: Hari ini · Kemarin · Tanggal lain (native date picker inside the third chip).
