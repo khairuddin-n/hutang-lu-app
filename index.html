@@ -807,9 +807,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <div class="grab"></div>
   <div class="ch" style="margin-bottom:14px"><h2 style="font-size:18px">Catat apa?</h2></div>
   <div class="addgrid">
-    <button data-add="direct"><span class="cic k-dir"><span class="ms" aria-hidden="true">swap_horiz</span></span><b>Langsung</b></button>
-    <button data-add="split"><span class="cic k-split"><span class="ms" aria-hidden="true">call_split</span></span><b>Patungan</b></button>
-    <button data-add="scan"><span class="cic k-scan"><span class="ms" aria-hidden="true">photo_camera</span></span><b>Scan struk</b></button>
+    <button data-add="direct"><span class="cic k-dir"><span class="ms" aria-hidden="true">edit_note</span></span><b>Catat</b></button>
+    <button data-add="split"><span class="cic k-split"><span class="ms" aria-hidden="true">receipt_long</span></span><b>Rincian per item</b></button>
+    <button data-add="scan"><span class="cic k-scan"><span class="ms" aria-hidden="true">document_scanner</span></span><b>Scan struk</b></button>
   </div>
 </div></div>
 
@@ -1403,7 +1403,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     resetForm(); setSeg('mode','mode', k); renderMode(); setView('form');
   }
 
-  // Tombol tengah: tap = catat langsung · tahan = pilih Patungan / Scan struk
+  // Tombol tengah: tap = Catat · tahan = pilih Catat / Rincian per item / Scan struk
   let fabLP = null, fabHeld = false;
   $('addBtn').onclick = () => openNew('direct');
   document.querySelectorAll('#addSheet [data-add]').forEach(b => b.onclick = () => {
