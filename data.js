@@ -351,7 +351,7 @@
     const ag = payAge(entry);
     const plist = PS.list.filter(x => x.id !== id).concat([{ id, t: entry.t, p: p.payer, c: net, age: ag }]).slice(-150)
       .map(x => [x.id, x.t, x.p, Math.round(x.c), x.age == null ? null : Math.round(x.age)]);
-    await setMd({ hl_log: log, hl_pays: { full: PS.full, list: plist } });
+    await setMd({ hl_log: log, hl_pays: { since: PS.since, list: plist } });
     await load();
     return { info: info(), settle: settleData(), net, diff };
   }
@@ -371,7 +371,7 @@
     if (targets.length) await G.put(SID, targets.map(t => ({ range: `${Q(TAB)}!J${t.row}`, values: [['']] })), true);
     if (lastLog.adj) { const a = find(lastLog.adj[0], lastLog.adj[1], false); if (a) await deleteRows([a.row]); }
     const PS = md('hl_pays', null);
-    await setMd(Object.assign({ hl_log: log.slice(0, -1) }, PS && PS.list ? { hl_pays: { full: !!PS.full, list: PS.list.filter(x => x[0] !== lastLog.id) } } : {}));
+    await setMd(Object.assign({ hl_log: log.slice(0, -1) }, PS && PS.list ? { hl_pays: { since: PS.since == null ? null : PS.since, list: PS.list.filter(x => x[0] !== lastLog.id) } } : {}));
     await load();
     return { info: info(), settle: settleData(), restored: targets.length };
   }
@@ -379,7 +379,8 @@
   // ---------- Statistik ----------
   const ymOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
   // Riwayat pelunasan untuk statistik: hl_log hanya menyimpan 10 terakhir (untuk batal), hl_pays ringkas & panjang.
-  // full = riwayat lengkap sejak awal (tidak ada pelunasan yang terpotong sebelum hl_pays ada).
+  // since = tanggal terakhir transaksi yang ditandai lunas tanpa catatan pelunasan di app (dicentang manual di sheet
+  // atau dari versi lama). Sebelum tanggal itu kapan lunasnya tidak diketahui, jadi saldo masa lalu hanya dihitung sesudahnya.
   const payAge = l => { const ds = (l.rows || []).map(r => String(r[1] || '').split('|')[0]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
     return ds.length ? ds.reduce((a, d) => a + (l.t - Date.parse(d + 'T12:00:00')) / 864e5, 0) / ds.length : null; };
   function pays() {
@@ -388,8 +389,12 @@
     const list = (P && P.list ? P.list : []).map(x => ({ id: x[0], t: x[1], p: x[2], c: x[3], age: x[4] })), seen = new Set(list.map(x => x.id));
     log.forEach(l => { if (!seen.has(l.id)) list.push({ id: l.id, t: l.t, p: l.payer, c: Number(l.cover) || 0, age: payAge(l) }); });
     list.sort((x, y) => x.t - y.t);
-    const full = P ? !!P.full : log.length < 10;
-    return { list, full };
+    let since = P && 'since' in P ? P.since : undefined;
+    if (since === undefined) {
+      const logged = new Set(); log.forEach(l => (l.rows || []).forEach(r => logged.add(String(r[1]))));
+      since = null; DB.tx.forEach(t => { if (t.paid && !logged.has(t.key) && (!since || t.date > since)) since = t.date; });
+    }
+    return { list, since };
   }
   async function getStats(ym) {
     await load();
@@ -430,7 +435,7 @@
     // a = A utang ke B (positif)
     const P = pays(), sig = t => (t.by === 'B' ? 1 : -1) * owed(t);
     let aNow = 0; DB.tx.forEach(t => { if (!t.paid) aNow += sig(t); });
-    const T0 = P.full || !P.list.length ? -Infinity : P.list[0].t;
+    const T0 = P.since ? Date.parse(P.since + 'T23:59:59') : -Infinity;
     const endOf = iso => Date.parse(iso + 'T23:59:59');
     const balAt = iso => {          // saldo di akhir hari iso
       if (endOf(iso) < T0) return null;
@@ -486,7 +491,7 @@
     return { ym: ALL ? 'all' : sel, all: ALL, title: ALL ? 'Semua waktu' : full(sel), short: ALL ? 'Semua' : MON[sm - 1] + ' ' + sy,
              minYm: first, maxYm: months[0].ym, prevYm: prevKey, nextYm: shift(1), months,
              cur, prev: Object.assign({ label: MON[Number(prevKey.slice(5)) - 1] }, prev),
-             bars, avg, avgLabel, path, habit: { avgAge, oldest, nPays, isNow }, wd, places: placesOut, cats: catsOut };
+             bars, avg, avgLabel, path, since: P.since, habit: { avgAge, oldest, nPays, isNow }, wd, places: placesOut, cats: catsOut };
   }
 
 

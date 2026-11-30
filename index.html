@@ -2173,6 +2173,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         <div class="ch"><h2>Perjalanan saldo</h2></div>
         ${pathChart(s)}
         <div class="bdet n" id="pDet"></div>
+      </section>` : s.since ? `<section class="card">
+        <div class="ch"><h2>Perjalanan saldo</h2></div>
+        <div class="t2">Tercatat mulai ${esc(dLabel(s.since))}</div>
       </section>` : ''}
 
 
