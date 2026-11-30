@@ -2163,7 +2163,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       .withSuccessHandler(r => {
         if (token !== window._scanTok) return;   // sudah dibatalkan
         done();
-        const how = '';
         if (!r || !r.ok){ scanState('err', 'Scan gagal', esc((r && r.error) || 'struk tidak terbaca, coba foto lebih dekat & terang')); return; }
         state.items = r.items.map(x => ({ name: x.name, price: fmtN(x.price), owner: 'Berdua' }));
         $('fee').value = r.fee ? fmtN(r.fee) : '';
@@ -2175,9 +2174,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         flashFields(filled.concat(['items']));
         scanState('ok', 'Terisi dari struk', `${esc(r.merchant || 'struk')} · ${r.items.length} item · ${Math.round((Date.now() - t0) / 1000)} dtk`);
         const sum = r.items.reduce((a,b)=>a+b.price,0);
-        scanInfo(r.via==='ocr' ? 'warning' : 'check_circle',
-          `Ketuk avatar untuk memilih pemilik tiap item (awalnya berdua).${r.via==='ocr' ? ' Dibaca lewat OCR cadangan, <b>cek lagi angkanya</b>.' : ''}` +
-          (Math.abs(sum + r.fee - r.total) > r.total*0.25 ? '<br>Total jauh beda dari jumlah item, cek diskon/ongkir.' : '') + how);
+        // hanya tampilkan catatan kalau ada yang perlu dicek
+        const notes = (r.via==='ocr' ? ['Dibaca lewat OCR cadangan, <b>cek lagi angkanya</b>.'] : [])
+          .concat(Math.abs(sum + r.fee - r.total) > r.total*0.25 ? ['Total jauh beda dari jumlah item, cek diskon/ongkir.'] : []);
+        if (notes.length) scanInfo('warning', notes.join('<br>')); else $('scanInfo').classList.add('hide');
       })
       .withFailureHandler(err => { if (token !== window._scanTok) return; done(); scanState('err', 'Scan gagal', esc(err.message)); })
       .scanReceipt(img);
