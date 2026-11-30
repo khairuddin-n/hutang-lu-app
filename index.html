@@ -1097,7 +1097,18 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   let INFO_AT = 0, CACHED_INFO = null;
   try { const c = JSON.parse(localStorage.getItem('hl_info') || 'null'); if (c && c.info) { lastInfo = CACHED_INFO = c.info; INFO_AT = c.t || 1; } } catch (e) {}
   let NEED_AUTH = false;
-  function needAuth(){ NEED_AUTH = true; paintStale(); }
+  function needAuth(){ NEED_AUTH = true; paintStale(); armAutoConnect(); }
+  // Izin Google habis tiap ±1 jam. Jendela login hanya boleh dibuka dari ketukan pengguna,
+  // jadi ketukan pertama di mana pun (termasuk tombol Simpan) dipakai untuk menyambung ulang otomatis.
+  let autoArmed = false;
+  function armAutoConnect(){ if (autoArmed) return; autoArmed = true; document.addEventListener('click', autoConnectTap, true); }
+  function autoConnectTap(e){
+    document.removeEventListener('click', autoConnectTap, true); autoArmed = false;
+    if (HLG.token() || !ME || (e.target.closest && e.target.closest('#stale, #setup'))) return;
+    connectGoogle();
+  }
+  // balik ke app setelah lama ditinggal: izin mungkin sudah habis
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ME && !HLG.token() && !HLG.relay) needAuth(); });
   function paintStale(){
     const el = document.getElementById('stale'); if (!el) return;
     el.classList.toggle('auth', NEED_AUTH);
@@ -1121,7 +1132,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   async function connectGoogle(after){
     if (connecting) return; connecting = true;
     try { await HLG.signIn({ prompt: '' }); NEED_AUTH = false; paintStale(); loadInfo(); flushQueue(); after && after(); }
-    catch (e) { snack(e.message || 'Login gagal'); }
+    catch (e) { snack(e.message || 'Login gagal'); if (e && e.type === 'popup_failed_to_open') armAutoConnect(); }
     finally { connecting = false; }
   }
   document.getElementById('stale').onclick = () => { if (NEED_AUTH) connectGoogle(); };
@@ -1679,7 +1690,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // ---------- Riwayat ----------
   const HS = { all: [], q: '', st: '', by: '', cat: '', shown: 0, list: [] };
-  const HF = [['st','open','Belum lunas'],['st','paid','Lunas'],['by','A','Dimbo bayar'],['by','B','Delpus bayar'],
+  const HF = [['st','open','Belum lunas'],['st','paid','Lunas'],['by','A','A bayar'],['by','B','B bayar'],
               ['cat','Makan & minum','Makan'],['cat','Transport','Transport'],['cat','Belanja','Belanja'],['cat','Hiburan','Hiburan'],['cat','Olahraga','Olahraga'],['cat','Kesehatan','Kesehatan'],['cat','Lainnya','Lainnya'],['cat','Pelunasan','Pelunasan']];
   function initHF(){
     const list = HF.map(([g,v,l]) => [g, v, l]);
@@ -1902,7 +1913,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const isOffline = e => isAuth(e) || !navigator.onLine || /koneksi internet|failed to fetch|networkerror|load failed/i.test(String(e && e.message || e));
   function queueEntry(payload){
     Q.push({ payload, t: Date.now() }); saveQ(); renderRecent();
-    snack(HLG.token() ? 'Tidak ada sinyal. Tersimpan di HP, dikirim otomatis saat online.' : 'Tersimpan di HP. Dikirim setelah tersambung ke Google.');
+    snack(HLG.token() ? 'Tidak ada sinyal. Tersimpan di HP, dikirim otomatis saat online.' : connecting ? 'Tersimpan. Menyambungkan ke Google, lalu langsung dikirim.' : 'Tersimpan di HP. Dikirim setelah tersambung ke Google.');
   }
   let flushing = false;
   function flushQueue(manual){

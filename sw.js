@@ -2,7 +2,7 @@
 // File app (halaman & script) diambil dari internet dulu supaya selalu versi terbaru; cache hanya cadangan saat offline.
 // Font dari cache dulu. Panggilan Google API (Sheets, Drive, login, Gemini) tidak pernah di-cache.
 // Naikkan VERSION setiap rilis.
-const VERSION = '2.5.20';
+const VERSION = '2.5.21';
 const CACHE = 'hutang-lu-' + VERSION;
 const SHARE = 'hl-share';   // isi yang dibagikan dari app lain, diambil index.html lalu dihapus
 const SHELL = ['./', './index.html', './config.js', './google.js', './data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];

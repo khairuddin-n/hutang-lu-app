@@ -33,7 +33,7 @@ A private two-person ledger built for one couple, not a group expense splitter. 
   3. If none, the user can create a sheet (clean Debt Tracker + Summary), or pick an existing sheet with a "Debt Tracker" tab via Google Picker and use it directly.
   4. The user is matched to a member by email, or asked "Kamu yang mana?".
   5. The user invites their partner: the Drive share is restricted to the partner's email, and the link is `#join=<sheetId>`.
-- The Google token lasts about 1 hour. When it expires, the app shows cached data and a "Sambungkan" chip. Writes go to the offline queue (client IDs dedupe them) until the user reconnects.
+- The Google token lasts about 1 hour. When it expires (checked on load, on API 401, and when the app returns to the foreground), the app shows cached data and a "Sambungkan" chip, and the user's next tap anywhere (Simpan included) reconnects automatically, since Google only opens its sign-in window from a user gesture. Writes made meanwhile go to the offline queue (client IDs dedupe them) and flush right after reconnecting.
 - Source lives directly in this repo (`index.html`, `data.js`, `google.js`, `config.js`). The Apps Script repo `hutang-lu` stays deployed as "API PWA" only as a relay (`Relay.js`): phones with the old private link (`#k=`) keep working without Google sign-in (Delpus).
 
 ## Capabilities and Constraints
