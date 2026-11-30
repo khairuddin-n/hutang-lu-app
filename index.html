@@ -117,6 +117,10 @@
       <button type="button" class="scanhd hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">document_scanner</span></button>
     </header>
     <div style="padding:4px 16px 0">
+      <div class="payer" id="by" role="group" aria-label="Yang bayar">
+        <button data-v="A"><span class="av A" style="width:32px;height:32px;font-size:13px">A</span>A</button>
+        <button data-v="B"><span class="av B" style="width:32px;height:32px;font-size:13px">B</span>B</button>
+      </div>
       <div id="editinfo" class="editinfo hide"><span class="ms" aria-hidden="true" style="font-size:18px">edit</span><span id="editText"></span></div>
 
       <!-- jenis transaksi tetap disimpan di sini (tersembunyi): langsung / patungan -->
@@ -154,15 +158,8 @@
       </section>
 
 
-      <section class="card">
-        <div class="lbl">Yang bayar</div>
-        <div class="payer" id="by" role="group" aria-label="Yang bayar">
-          <button data-v="A"><span class="ms f ck" aria-hidden="true">check_circle</span><span class="av A" style="width:40px;height:40px;font-size:17px">A</span>A</button>
-          <button data-v="B"><span class="ms f ck" aria-hidden="true">check_circle</span><span class="av B" style="width:40px;height:40px;font-size:17px">B</span>B</button>
-        </div>
-      </section>
 
-      <!-- pratinjau pembagian: sesudah "Yang bayar" karena isinya bergantung pada pembayar -->
+      <!-- pratinjau pembagian: isinya bergantung pada pembayar (pil di atas form) -->
       <div id="splitPv" class="hide">
         <section class="card pv" id="preview"></section>
       </div>

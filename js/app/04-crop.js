@@ -66,7 +66,7 @@ paintEye();
 function applyMe(){
   $('meBtn').innerHTML = av(ME, 32);
   document.querySelectorAll('#by button').forEach(b => {
-    const t = b.lastChild; t.textContent = nm(b.dataset.v);
+    const t = b.lastChild; t.textContent = nm(b.dataset.v) + ' bayar';
   });
   initHF();
   if (!state.edit) setSeg('by', 'by', defBy());
