@@ -1436,7 +1436,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       const d = document.createElement('div'); d.className='item';
       d.innerHTML = `
         <div class="r1">
-          <div class="inp"><input placeholder="Item ${i+1}" value="${esc(it.name)}" data-k="name" aria-label="Nama item ${i+1}"></div>
+          <div class="inp"><input placeholder="Nama (opsional)" value="${esc(it.name)}" data-k="name" aria-label="Nama item ${i+1}, opsional"></div>
           <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
         </div>
         <div class="r2">
