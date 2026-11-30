@@ -48,8 +48,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 ## Statistik
 
-- The period control is quiet and sits in the top bar: ‹ [Nov 2026 ▾] › plus the Wrapped icon. No segmented tabs.
+- Period = a horizontally scrollable strip of month chips under the title (selected chip uses the normal `.chip.on` style), with "Semua" after a thin divider at the end. It stays sticky with the title. Swipe on the content to step months.
 - Every card follows the selected period; nothing uses its own window.
-- Charts are inline SVG in person colors (`--dim` / `--del`); averages are a dashed `--on2` line; axis text 11px `--on2`.
-- Perjalanan saldo fills the area with the debtor's soft color. When one person owed the whole period, it plots the debt size (up = more debt); when the direction flips, zero sits in the middle.
-
+- Charts are inline SVG in person colors (`--dim` / `--del`) with a light scale on the right (0 / half / top, rounded to nice values) and 11px `--on2` axis text. Averages are a dashed brand line, explained once in the legend under the chart.
+- Tap/drag a chart to read a value; the reading replaces the legend line under the chart. No hint text.
+- Perjalanan saldo always puts zero in the middle: above = A→B, below = B→A, marked with small avatar→avatar tags; the area takes the debtor's color.
+- No sentences that restate what a chart already shows (no "paling sering …").
