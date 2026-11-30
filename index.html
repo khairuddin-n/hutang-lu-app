@@ -2826,7 +2826,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }, true);
   addEventListener('scroll', hideTip, { passive: true });
 
-  // Shortcut ikon app (tekan lama ikon): ?a=direct|split|scan|pay
+  // Shortcut ikon app (tekan lama ikon): ?a=direct (Catat) | scan | pay; ?a=split tetap diterima untuk ikon lama
   const SC = new URLSearchParams(location.search).get('a');
   if (SC) history.replaceState(null, '', location.pathname + location.hash);
   // Dibagikan dari app lain (menu Share Android → Hutang Lu): service worker menyimpan isinya di cache 'hl-share'
@@ -2855,7 +2855,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!/^(direct|split|scan)$/.test(k)) return;
     resetForm(); setSeg('mode','mode', k === 'split' ? 'split' : 'direct'); renderMode(); setView('form');
     if (k === 'scan' && !HL.canScan()) return snack('Isi kunci Gemini di Pengaturan untuk scan struk');
-    if (k === 'scan') { const b = $('scanBtn'); b.focus(); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 2400); }   // kamera butuh ketukan
+    if (k === 'scan') camOpen();   // kamera di dalam app; kalau izin kamera belum ada, Android menanyakannya dulu
   }
 
   // ---------- Masuk: Google → cari sheet → (buat / pilih / impor) → kamu yang mana → undang ----------

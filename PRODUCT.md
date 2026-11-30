@@ -24,7 +24,7 @@ A private two-person ledger built for one couple, not a group expense splitter. 
 
 ## Operating Context
 
-- Installable PWA (GitHub Pages), portrait, used on phones. App icon shortcuts: Langsung, Patungan, Scan struk, Bayar.
+- Installable PWA (GitHub Pages), portrait, used on phones. App icon shortcuts: Catat, Scan struk (opens the in-app camera), Bayar.
 - Share target (Android, installed app only): any app's Share menu → Hutang Lu. `sw.js` catches the POST to `./share`, stores the image/text in cache `hl-share`, and opens `./?a=share`, which scans it like a receipt. Screenshots work from every app; shared text works when it contains the prices (a bare link is rejected with a hint to share a screenshot). iOS has no share target.
 - No server. The browser signs in with Google Identity Services (scope `drive.file` only), then reads and writes a Google Sheet in the user's own Drive through the Sheets/Drive APIs. Google Cloud project "Hutang Lu" holds the OAuth client and a Picker-only API key (`config.js`).
 - Onboarding:
