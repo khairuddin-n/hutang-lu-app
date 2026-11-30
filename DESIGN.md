@@ -54,3 +54,11 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Tap/drag a chart to read a value; the reading replaces the legend line under the chart. No hint text.
 - Perjalanan saldo: the "lunas" line is always exactly in the middle (symmetric scale). Above = A owes B, below = B owes A, each half labeled in words with the person's name and color ("Dimbo utang ↑" / "Delpus utang ↓"). The line and its faint area take the debtor's color and switch where the direction flips. Drag to read a date ("12 Nov · Delpus utang Rp308.000").
 - No sentences that restate what a chart already shows (no "paling sering …").
+
+## Beranda
+
+- Hero: avatar ┄▸ avatar and the net amount, then one context line: "dari N transaksi · X hari sejak lunas terakhir" (lunas: "sejak <tanggal>").
+- First card = what makes up the balance: "Belum lunas" (newest unpaid, 5 rows, "Lihat semua (N)" opens Riwayat filtered to Belum lunas). When everything is settled it becomes "Terakhir".
+- Second card = "7 hari terakhir": one stacked bar per day in person colors (today = "Hari ini", bold), per-person totals, then a single "Bulan ini Rp… · N transaksi ›" line into Statistik. No percentage changes on Beranda.
+- No receipt styling (scallops, dashed rules) inside cards; the scalloped edge stays on the hero only.
+
