@@ -2143,9 +2143,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   $('cam').addEventListener('keydown', e => { if (e.key === 'Escape') camClose(); });
   $('scanBtn').onclick = camOpen;
   $('scanCam').onchange = $('scanFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanFrom(f); };
+  // f = gambar (Blob/File), atau { text } dari teks yang dibagikan aplikasi lain
   async function scanFrom(f){
     if (view !== 'form') openNew('direct', true);
-    scanThumb = URL.createObjectURL(f);
+    scanThumb = f instanceof Blob ? URL.createObjectURL(f) : '';
     scanState('wait', 'Membaca struk…', 'biasanya 5 detik');
     $('vForm').classList.add('reading');
     $('scanBtn').disabled = true;
@@ -2158,7 +2159,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     }, 1000);
     const done = () => { clearInterval(timer); $('vForm').classList.remove('reading'); $('scanBtn').disabled = false; };
     let img;
-    try { img = await shrink(f); } catch (err) { done(); return snack(err.message); }
+    if (f instanceof Blob) { try { img = await shrink(f); } catch (err) { done(); return snack(err.message); } }
+    else img = { text: String(f.text || '').slice(0, 6000) };
     API.run
       .withSuccessHandler(r => {
         if (token !== window._scanTok) return;   // sudah dibatalkan
@@ -2827,7 +2829,28 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // Shortcut ikon app (tekan lama ikon): ?a=direct|split|scan|pay
   const SC = new URLSearchParams(location.search).get('a');
   if (SC) history.replaceState(null, '', location.pathname + location.hash);
+  // Dibagikan dari app lain (menu Share Android → Hutang Lu): service worker menyimpan isinya di cache 'hl-share'
+  async function runShare(){
+    let file = null, meta = {};
+    try {
+      const c = await caches.open('hl-share');
+      const m = await c.match('./shared-meta'); if (m) meta = await m.json();
+      const r = await c.match('./shared-file'); if (r) file = await r.blob();
+      await c.delete('./shared-meta'); await c.delete('./shared-file');
+    } catch (e) {}
+    resetForm(); setSeg('mode','mode','direct'); renderMode(); setView('form');
+    if (!HL.canScan()) return snack('Isi kunci Gemini di Pengaturan untuk scan struk');
+    const text = String(meta.text || '').trim();
+    if (file && file.size) return scanFrom(file);
+    if (!text) return snack('Tidak ada gambar atau teks yang diterima');
+    // teks tanpa angka harga (biasanya cuma link "lihat pesananmu di …") tidak bisa dibaca
+    const words = text.split(/\s+/), plain = words.filter(w => !/^https?:\/\//i.test(w)).join(' ');
+    if (!/\d[\d.,]{2,}/.test(plain))
+      return scanState('err', words.some(w => /^https?:\/\//i.test(w)) ? 'Yang dibagikan cuma link' : 'Tidak ada rincian harga', 'screenshot rincian pesanannya, lalu bagikan gambarnya');
+    scanFrom({ text });
+  }
   function runShortcut(k){
+    if (k === 'share') return runShare();
     if (k === 'pay') return setView('pay');
     if (!/^(direct|split|scan)$/.test(k)) return;
     resetForm(); setSeg('mode','mode', k === 'split' ? 'split' : 'direct'); renderMode(); setView('form');

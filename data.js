@@ -495,7 +495,8 @@
     const v = ver(model), think = !noThink && !nt[model] && v >= 2.5;
     if (think) gen.thinkingConfig = v >= 3 ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
     const r = await gfetch(GEM + '/' + model + ':generateContent', key,
-      { contents: [{ parts: [{ inlineData: { mimeType: img.mime || 'image/jpeg', data: img.data } }, { text: PROMPT }] }], generationConfig: gen }, 25000);
+      { contents: [{ parts: img.text ? [{ text: PROMPT + '\n\nRincian berupa teks yang dibagikan dari aplikasi:\n' + img.text }]
+                                     : [{ inlineData: { mimeType: img.mime || 'image/jpeg', data: img.data } }, { text: PROMPT }] }], generationConfig: gen }, 25000);
     if (r.code === 400 && think) {   // model ini tidak terima pengaturan berpikir → ingat supaya scan berikutnya tidak bolak-balik
       nt[model] = 1; try { localStorage.setItem('hl_gem_nothink', JSON.stringify(nt)); } catch (e) {}
       return scanOne(key, model, img, true);
@@ -510,7 +511,7 @@
     if (G.relay) return G.relayCall('scanReceipt', [img]);          // HP jembatan: scan lewat Apps Script seperti dulu
     const key = geminiKey();
     if (!key) return { ok: false, error: 'Isi kunci Gemini di Pengaturan dulu' };
-    if (!img || !img.data) throw new Error('Gambar kosong');
+    if (!img || !(img.data || img.text)) throw new Error('Gambar kosong');
     const t0 = Date.now();
     let list = await models(key);
     const lastM = localStorage.getItem('hl_gem_model');
