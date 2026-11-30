@@ -242,6 +242,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #formTitle.sw{ cursor:pointer; display:flex; align-items:center; gap:2px; }
   #formTitle .ms{ font-size:22px; color:var(--on2); margin-left:6px; }
   #vForm.reading .card, #vForm.reading .owe{ opacity:.4; pointer-events:none; transition:opacity .2s; }
+  /* tombol scan di bar judul form: lingkaran tint brand, tepi kanannya sejajar tepi kartu */
+  .scanhd{ flex:none; width:40px; height:40px; margin-right:8px; border:0; border-radius:50%; background:var(--brandsoft); color:var(--onbrandsoft); display:grid; place-items:center; cursor:pointer; }
+  .scanhd .ms{ font-size:22px; } .scanhd:active{ filter:brightness(.95); } .scanhd:disabled{ opacity:.5; }
+  .scanhd:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+  .scanhd.pulse{ animation:pulse .8s ease-in-out 3; }
   .scanin{ flex:none; width:40px; height:40px; margin-left:4px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); display:grid; place-items:center; cursor:pointer; }
   .scanin:last-child{ margin-right:-8px; }
   .scanin:active{ filter:brightness(.95); } .scanin:disabled{ opacity:.5; }
@@ -659,6 +664,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     <header class="topbar">
       <button class="ib" id="closeForm" aria-label="Tutup"><span class="ms" aria-hidden="true">close</span></button>
       <h1 id="formTitle">Catat</h1>
+      <button type="button" class="scanhd hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">document_scanner</span></button>
     </header>
     <div style="padding:4px 16px 0">
       <div id="editinfo" class="editinfo hide"><span class="ms" aria-hidden="true" style="font-size:18px">edit</span><span id="editText"></span></div>
@@ -672,7 +678,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
       <section class="card">
         <div class="lbl"><label for="desc">Keterangan</label></div>
-        <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="next" placeholder="Bubur, Gofood…"><button type="button" class="scanin hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">document_scanner</span></button></div>
+        <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="next" placeholder="Bubur, Gofood…"></div>
         <div class="chips" id="suggest"></div>
         <div class="chips" id="catPick" style="margin-top:12px" aria-label="Kategori"></div>
       </section>
