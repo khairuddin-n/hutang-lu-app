@@ -367,19 +367,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .editinfo{ display:flex; gap:8px; align-items:center; background:var(--brandsoft); color:var(--onbrandsoft); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:13px; }
 
   /* Statistik */
-  .mnav{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border-radius:16px; padding:4px; margin-bottom:12px; box-shadow:var(--shadow); }
-  .mnav span{ font-size:15px; font-weight:600; }
-  .donut{ display:flex; align-items:center; gap:18px; }
-  .donut svg{ flex:none; }
-  .lg2{ flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; }
-  .lg2 > div{ font-size:13px; color:var(--on2); display:flex; align-items:center; gap:10px; }
-  .lg2 b{ display:block; font-size:16px; font-weight:600; margin-bottom:1px; }
+  .pnav{ display:flex; align-items:center; gap:0; }
+  .pnav .ib{ width:36px; height:40px; } .pnav .ib:disabled{ opacity:.3; }
+  .pchip{ position:relative; height:36px; font-size:14px; font-weight:600; border-color:var(--line); padding:0 8px 0 12px; gap:2px; }
+  .pchip .ms{ font-size:18px; color:var(--on2); }
+  .pchip select{ position:absolute; inset:0; opacity:0; width:100%; height:100%; border:0; cursor:pointer; font-size:16px; }
+  .pchip:focus-within{ outline:2px solid var(--acc); outline-offset:2px; }
+  .sch{ display:block; width:100%; height:auto; overflow:visible; }
+  .sch text{ font-size:11px; fill:var(--on2); font-family:inherit; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tiles > div{ background:var(--tile); border-radius:14px; padding:12px; min-width:0; }
+  .tiles b{ display:block; font:800 24px/1.2 var(--display); letter-spacing:-.01em; margin:2px 0; }
+  .tiles .t2{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wdg{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; align-items:end; height:92px; }
+  .wdg > div{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; font-size:12px; color:var(--on2); }
+  .wdg i{ display:block; width:100%; max-width:26px; border-radius:6px; background:var(--brandsoft); }
+  .wdg .top{ color:var(--on); font-weight:600; } .wdg .top i{ background:var(--brand); }
   .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
-  .cscroll{ overflow-x:auto; scrollbar-width:none; } .cscroll::-webkit-scrollbar{ display:none; }
-  .cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; height:140px; }
-  .cols .c{ display:flex; gap:5px; justify-content:center; align-items:flex-end; height:100%; }
-  .cols .c i{ display:block; width:20px; border-radius:6px 6px 2px 2px; }
-  .cl{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; white-space:nowrap; font-size:12px; color:var(--on2); margin-top:8px; line-height:1.5; }
   .catrow{ display:flex; align-items:center; gap:12px; padding:10px 0; width:100%; border:0; background:none; text-align:left; color:var(--on); cursor:pointer; }
   .catrow + .sub + .catrow, .sub + .catrow{ border-top:1px solid var(--line); }
   .catrow .m{ flex:1; min-width:0; }
@@ -640,16 +644,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <!-- ============ STATISTIK ============ -->
 <div class="hide" id="vStats">
   <div class="wrap">
-    <header class="topbar"><h1 style="margin-left:16px">Statistik</h1><button class="ib" id="wrBtn" aria-label="Wrapped"><span class="ms" aria-hidden="true">auto_awesome</span></button></header>
-    <div style="padding:0 16px">
-      <div class="seg" id="sMode" role="group" aria-label="Periode" style="margin-bottom:10px">
-        <button data-v="m" class="on">Per bulan</button><button data-v="all">Semua</button>
-      </div>
-      <div class="mnav" id="mnav">
+    <header class="topbar"><h1 style="margin-left:16px">Statistik</h1>
+      <!-- periode: ‹ [Nov 2026 ▾] ›  — chip berisi <select> asli, jadi pilihan bulan / Semua waktu memakai pemilih bawaan HP -->
+      <div class="pnav">
         <button class="ib" id="mPrev" aria-label="Bulan sebelumnya"><span class="ms" aria-hidden="true">chevron_left</span></button>
-        <span id="mTitle">&nbsp;</span>
+        <label class="chip pchip"><span id="mTitle">&nbsp;</span><span class="ms" aria-hidden="true">expand_more</span><select id="mSel" aria-label="Pilih periode"></select></label>
         <button class="ib" id="mNext" aria-label="Bulan berikutnya"><span class="ms" aria-hidden="true">chevron_right</span></button>
       </div>
+      <button class="ib" id="wrBtn" aria-label="Wrapped"><span class="ms" aria-hidden="true">auto_awesome</span></button></header>
+    <div style="padding:0 16px">
       <div id="statsBody"><section class="card"><div class="empty">Memuat…</div></section></div>
       <div style="height:96px"></div>
     </div>
@@ -2010,88 +2013,130 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // ---------- Statistik ----------
   const CAT_ICON = Object.fromEntries(CATS.map(c => [c[0], [c[1], c[2]]]));
   let statsMonth = '';     // bulan terakhir yang dilihat, untuk kembali dari "Semua"
-  document.querySelectorAll('#sMode button').forEach(b => b.onclick = () => loadStats(b.dataset.v === 'all' ? 'all' : statsMonth));
+  $('mSel').onchange = e => loadStats(e.target.value);
   function loadStats(ym){
-    document.querySelectorAll('#sMode button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'all') === (ym === 'all')));
-    $('mnav').classList.toggle('hide', ym === 'all');
     $('statsBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
     API.run
       .withSuccessHandler(s=>{ statsStale=false; S=s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); })
       .withFailureHandler(e => errCard($('statsBody'), e, () => loadStats(ym)))
       .getStats(ym || '');
   }
-  $('mPrev').onclick = () => S && loadStats(S.prevYm);
-  $('mNext').onclick = () => S && loadStats(S.nextYm);
+  $('mPrev').onclick = () => S && loadStats(S.all ? statsMonth || '' : S.prevYm);
+  $('mNext').onclick = () => S && !S.all && loadStats(S.nextYm);
 
   const PP = () => ME === 'B' ? ['B', 'A'] : ['A', 'B'];   // yang membuka app duluan
-  function donut(a, b){
-    const R = 42, C = 2*Math.PI*R, t = a + b;
-    const fa = t ? a/t : 0;
-    return `<svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Porsi talangan">
-      <circle cx="56" cy="56" r="${R}" fill="none" style="stroke:var(--tile)" stroke-width="14"/>
-      ${t ? `<circle cx="56" cy="56" r="${R}" fill="none" style="stroke:var(--dim)" stroke-width="14" transform="rotate(-90 56 56)"/>
-      <circle cx="56" cy="56" r="${R}" fill="none" style="stroke:var(--del)" stroke-width="14" stroke-dasharray="${(fa*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 56 56)"/>` : ''}
-      <text x="56" y="53" text-anchor="middle" font-size="11" style="fill:var(--on2)">transaksi</text>
-      <text x="56" y="70" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--on)">${S ? S.cur.nDel + S.cur.nDim : 0}</text>
+
+  // grafik batang bertumpuk per orang (harian untuk bulan, bulanan untuk Semua) + garis rata-rata
+  function barChart(s){
+    const W = 326, H = 120, n = s.bars.length, bw = W / n, mx = Math.max(...s.bars.map(b => b.del + b.dim), 1);
+    const pp = PP(), val = (b, p) => p === 'A' ? b.dim : b.del;
+    const step = n > 24 ? Math.ceil(n / 6) : n > 12 ? 2 : 1;
+    const ay = H - s.avg / mx * H;
+    return `<svg class="sch" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Grafik ${s.all ? 'per bulan' : 'harian'}">
+      ${s.bars.map((b, i) => { let y = H; return pp.map(p => { const h = val(b, p) / mx * H; y -= h;
+        return h > 0 ? `<rect x="${(i * bw + bw * .18).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * .64).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, bw * .2).toFixed(1)}" style="fill:var(--${p === 'A' ? 'dim' : 'del'})"/>` : ''; }).join(''); }).join('')}
+      ${s.avg > 0 ? `<line x1="0" x2="${W}" y1="${ay.toFixed(1)}" y2="${ay.toFixed(1)}" style="stroke:var(--on2)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>` : ''}
+      ${s.bars.map((b, i) => (i % step === 0 || (!s.all && i === n - 1 && (n - 1) % step > step / 2)) ? `<text x="${((i + .5) * bw).toFixed(1)}" y="${H + 15}" text-anchor="middle">${esc(b.label)}</text>` : '').join('')}
     </svg>`;
   }
+  // perjalanan saldo: a > 0 = A utang ke B. Area diwarnai warna orang yang berutang.
+  function pathChart(s){
+    // satu arah utang sepanjang periode → tampilkan besarnya (naik = utang makin besar); berganti arah → nol di tengah
+    const n = s.path.length, W = 326, H = 70, raw = s.path.map(p => p.v);
+    const flip = raw.every(v => v <= 0) && raw.some(v => v < 0);
+    const P = s.path.map(p => ({ l: p.l, v: flip ? -p.v : p.v }));
+    const vs = P.map(p => p.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), span = (hi - lo) || 1;
+    const x = i => (n > 1 ? i / (n - 1) * W : W / 2), y = v => 4 + (hi - v) / span * (H - 8), y0 = y(0);
+    const line = P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+    const area = `${line} L${x(n - 1).toFixed(1)},${y0.toFixed(1)} L0,${y0.toFixed(1)} Z`;
+    const last = P[n - 1], first = P[0];
+    return `<svg class="sch" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Perjalanan saldo">
+      <defs><clipPath id="pcA"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="pcB"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath></defs>
+      <path d="${area}" clip-path="url(#pcA)" style="fill:var(--${flip ? 'del' : 'dim'}soft)"/><path d="${area}" clip-path="url(#pcB)" style="fill:var(--delsoft)"/>
+      <line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" style="stroke:var(--line)"/>
+      <path d="${line}" fill="none" style="stroke:var(--on)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(n - 1).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4" style="fill:var(--on)"/>
+      <text x="0" y="${H + 14}">${s.all ? esc(s.bars[0].label) : '1 ' + esc(s.short.split(' ')[0])}</text>
+      <text x="${W}" y="${H + 14}" text-anchor="end">${s.all || s.ym === S_NOW() ? 'hari ini' : esc(P[n - 1].l + ' ' + s.short.split(' ')[0])}</text>
+    </svg>`;
+  }
+  const S_NOW = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const owesTxt = v => v > 0 ? `${av('A', 20)}<span class="ms" aria-hidden="true" style="font-size:16px">arrow_forward</span>${av('B', 20)}` :
+                       v < 0 ? `${av('B', 20)}<span class="ms" aria-hidden="true" style="font-size:16px">arrow_forward</span>${av('A', 20)}` : '';
+  const amtOr0 = v => fmt(Math.abs(v));
 
   function renderStats(s){
+    // periode di bar judul
+    if (s.months) $('mSel').innerHTML = s.months.map(m => `<option value="${m.ym}">${esc(m.label)}</option>`).join('') + '<option value="all">Semua waktu</option>';
     if (s.empty){ $('statsBody').innerHTML = '<section class="card"><div class="empty">Belum ada data</div></section>'; return; }
-    $('mnav').classList.toggle('hide', !!s.all);
-    $('mTitle').textContent = s.title;
-    if (!s.all){ $('mPrev').disabled = s.prevYm < s.minYm; $('mNext').disabled = s.nextYm > s.maxYm; }
-    const nmon = s.months.length, colW = s.all ? `repeat(${nmon},minmax(68px,1fr))` : `repeat(${nmon},minmax(0,1fr))`, barW = s.all ? 14 : 20;
+    $('mTitle').textContent = s.short;
+    $('mSel').value = s.ym;
+    $('mPrev').disabled = !s.all && s.prevYm < s.minYm;
+    $('mNext').disabled = s.all || s.nextYm > s.maxYm;
+    $('mPrev').setAttribute('aria-label', s.all ? 'Kembali ke per bulan' : 'Bulan sebelumnya');
     const c = s.cur, p = s.prev, tot = x => x.del + x.dim;
     const ct = tot(c), pt = tot(p), chg = pt ? ct/pt - 1 : 0;
-    const maxM = Math.max(...s.months.map(m => Math.max(m.del, m.dim)), 1);
     const maxC = Math.max(...s.cats.map(x => x.total), 1);
+    const pp = PP(), share = k => k === 'A' ? c.dim : c.del;
+    const WD = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'], wmax = Math.max(...s.wd), wtop = wmax > 0 ? s.wd.indexOf(wmax) : -1;
+    const P = s.path, h = s.habit;
     $('statsBody').innerHTML = `
       <section class="card">
-        <div class="ch"><h2>Total talangan</h2>${pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
-        <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin-bottom:14px">${fmt(ct)}</div>
-        <div class="donut">
-          ${donut(c.del, c.dim)}
-          <div class="lg2 n">
-            ${PP().map(p => `<div>${av(p, 32)}<div><b class="c-${p}">${fmt(p === 'A' ? c.dim : c.del)}</b>${p === 'A' ? c.nDim : c.nDel} transaksi</div></div>`).join('')}
-          </div>
+        <div class="ch"><h2>Total talangan</h2>${!s.all && pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
+        <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
+        ${ct > 0 ? `<div class="split2">${pp.map(k => `<i class="bg-${k}" style="width:${share(k)/ct*100}%"></i>`).join('')}</div>
+        <div class="split2l n">${pp.map((k, i) => `<span style="display:flex;align-items:center;gap:6px">${i ? '' : av(k, 20)}<b>${fmt(share(k))}</b>${i ? av(k, 20) : ''}</span>`).join('')}</div>` : '<div class="t2">Tidak ada transaksi</div>'}
+      </section>
+
+      ${ct > 0 ? `<section class="card">
+        <div class="ch"><h2>${s.all ? 'Per bulan' : 'Harian'}</h2><span class="n">rata-rata ${jt(s.avg)}/${s.avgLabel}</span></div>
+        ${barChart(s)}
+      </section>` : ''}
+
+      ${P.length > 1 ? `<section class="card">
+        <div class="ch"><h2>Perjalanan saldo</h2></div>
+        ${pathChart(s)}
+        <div class="t2 n" style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${owesTxt(P[P.length - 1].v)}<span>${P[0].v === P[P.length - 1].v ? 'tetap ' + amtOr0(P[0].v) : 'dari ' + amtOr0(P[0].v) + ' jadi ' + amtOr0(P[P.length - 1].v)}</span></div>
+      </section>` : ''}
+
+      <section class="card">
+        <div class="ch"><h2>Kebiasaan lunas</h2></div>
+        <div class="tiles n">
+          <div><div class="t2">Rata-rata lunas</div><b>${h.avgAge == null ? '–' : h.avgAge + ' hari'}</b><div class="t2">${h.avgAge == null ? 'belum ada' : 'setelah dicatat'}</div></div>
+          ${h.isNow ? `<div><div class="t2">Utang tertua</div><b>${h.oldest ? h.oldest.days + ' hari' : '–'}</b><div class="t2">${h.oldest ? esc(h.oldest.desc) : 'semua lunas'}</div></div>`
+                    : `<div><div class="t2">Pelunasan</div><b>${h.nPays}×</b><div class="t2">bulan ini</div></div>`}
         </div>
       </section>
 
-      <section class="card">
-        <div class="ch"><h2>Per bulan</h2><span>${esc(s.winLabel)}</span></div>
-        <div class="cscroll" id="colScroll">
-        <div class="cols" style="grid-template-columns:${colW}">${s.months.map(m => `<div class="c">
-          ${PP().map(p => `<i class="bg-${p}" style="width:${barW}px;height:${Math.max(3, (p === 'A' ? m.dim : m.del)/maxM*130)}px"></i>`).join('')}</div>`).join('')}</div>
-        <div class="cl n" style="grid-template-columns:${colW}">${s.months.map(m => `<span style="${m.key===s.ym?'color:var(--on);font-weight:600':''}">${esc(m.label)}<br>${jt(m.del+m.dim)}</span>`).join('')}</div>
-        </div>
-        <div style="display:flex;gap:18px;justify-content:center;align-items:center;margin-top:12px">${PP().map(p => `<span style="display:flex;align-items:center"><span class="dot bg-${p}"></span>${av(p, 20)}</span>`).join('')}</div>
-      </section>
+      ${wtop >= 0 ? `<section class="card">
+        <div class="ch"><h2>Hari jajan</h2><span>paling sering ${WD[wtop]}</span></div>
+        <div class="wdg">${s.wd.map((v, i) => `<div class="${i === wtop ? 'top' : ''}"><i style="height:${Math.max(4, v / wmax * 62).toFixed(0)}px"></i>${WD[i]}</div>`).join('')}</div>
+      </section>` : ''}
 
-      <section class="card">
-        <div class="ch"><h2>Kategori</h2><span>${esc(s.winLabel)}</span></div>
-        <div id="catList">${s.cats.length ? s.cats.map((x,i) => { const ic = CAT_ICON[x.name] || ['category','k-food']; return `
+      ${s.cats.length ? `<section class="card">
+        <div class="ch"><h2>Kategori</h2></div>
+        <div id="catList">${s.cats.map((x,i) => { const ic = CAT_ICON[x.name] || ['category','k-food']; return `
           <button class="catrow" data-c="${i}" aria-expanded="false">
             <span class="cic ${ic[1]}"><span class="ms" aria-hidden="true">${ic[0]}</span></span>
             <div class="m"><div class="t1"><span>${esc(x.name)}</span><span class="n">${fmt(x.total)}</span></div>
               <div class="pb"><i style="width:${(x.total/maxC*100).toFixed(1)}%"></i></div>
               <div class="t2">${x.n} transaksi</div></div>
             <span class="ms chev" aria-hidden="true">chevron_right</span>
-          </button><div class="sub hide" data-sub="${i}"></div>`; }).join('') : '<div class="empty">Tidak ada transaksi</div>'}</div>
+          </button><div class="sub hide" data-sub="${i}"></div>`; }).join('')}</div>
       </section>
 
       <section class="card">
-        <div class="ch"><h2>Paling sering</h2><span>${esc(s.winLabel)}</span></div>
+        <div class="ch"><h2>Paling sering</h2></div>
         ${s.places.map((x,i) => `<div class="rank">
           <span class="no n">${i+1}</span>${cic(x.name, 36)}
           <div class="m"><div style="font-size:15px">${esc(x.name)}</div><div class="t2">${x.n} kali</div></div>
           <span class="n" style="font-size:15px">${fmt(x.total)}</span></div>`).join('')}
-      </section>
+      </section>` : ''}
       <div style="font-size:12px;color:var(--on2);padding:0 4px 80px">Angka = bagian yang ditalangin.</div>`;
-    if (s.all){ const sc = $('colScroll'); sc.scrollLeft = sc.scrollWidth; }
 
-    $('catList').querySelectorAll('button.catrow').forEach(b => b.onclick = () => {
-      const i = +b.dataset.c, box = $('catList').querySelector(`[data-sub="${i}"]`), x = s.cats[i];
+    const cl = $('catList');
+    if (cl) cl.querySelectorAll('button.catrow').forEach(b => b.onclick = () => {
+      const i = +b.dataset.c, box = cl.querySelector(`[data-sub="${i}"]`), x = s.cats[i];
       const open = b.classList.toggle('open');
       b.setAttribute('aria-expanded', open);
       box.classList.toggle('hide', !open);

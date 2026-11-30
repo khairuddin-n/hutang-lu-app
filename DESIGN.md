@@ -45,3 +45,11 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Home renders from the cached `hl_info` first. A stale chip (`cloud_off` + age) shows until the server answers. Failed loads show "Coba lagi".
 - Sign-in screens (`#setup`) reuse the receipt slip as a header, show at most two choices as large `.pick` cards, and put the primary action at the bottom within thumb reach.
 - Avatars without a photo show the person's initial on their slot color. There are no illustrated faces.
+
+## Statistik
+
+- The period control is quiet and sits in the top bar: ‹ [Nov 2026 ▾] › plus the Wrapped icon. No segmented tabs.
+- Every card follows the selected period; nothing uses its own window.
+- Charts are inline SVG in person colors (`--dim` / `--del`); averages are a dashed `--on2` line; axis text 11px `--on2`.
+- Perjalanan saldo fills the area with the debtor's soft color. When one person owed the whole period, it plots the debt size (up = more debt); when the direction flips, zero sits in the middle.
+

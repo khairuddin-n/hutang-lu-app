@@ -82,7 +82,7 @@
     return out;
   }
   const md = (k, def) => (META && META.md[k] ? META.md[k].value : def);
-  const mdLoc = k => (/^hl_log$/.test(k) ? TAB : /^hl_photo_/.test(k) ? (META.tabs[SUM] ? SUM : 'ss') : 'ss');
+  const mdLoc = k => (/^hl_(log|pays)$/.test(k) ? TAB : /^hl_photo_/.test(k) ? (META.tabs[SUM] ? SUM : 'ss') : 'ss');
   function mdReq(k, value) {
     const v = JSON.stringify(value), cur = META.md[k];
     if (cur) return { updateDeveloperMetadata: { dataFilters: [{ developerMetadataLookup: { metadataId: cur.id } }], developerMetadata: { metadataValue: v }, fields: 'metadataValue' } };
@@ -347,7 +347,11 @@
     const id = uid();
     const log = md('hl_log', []).concat([{ id, t: Date.now(), payer: p.payer, paid: amount, cover: net, diff, n: list.length,
       until: last ? label(last) : '', rows: list.map(t => [t.row, t.key]), adj }]).slice(-10);
-    await setMd({ hl_log: log });
+    const PS = pays(), entry = log[log.length - 1];
+    const ag = payAge(entry);
+    const plist = PS.list.filter(x => x.id !== id).concat([{ id, t: entry.t, p: p.payer, c: net, age: ag }]).slice(-150)
+      .map(x => [x.id, x.t, x.p, Math.round(x.c), x.age == null ? null : Math.round(x.age)]);
+    await setMd({ hl_log: log, hl_pays: { full: PS.full, list: plist } });
     await load();
     return { info: info(), settle: settleData(), net, diff };
   }
@@ -366,61 +370,123 @@
     const targets = lastLog.rows.map(([r, k]) => find(r, k, true)).filter(Boolean);
     if (targets.length) await G.put(SID, targets.map(t => ({ range: `${Q(TAB)}!J${t.row}`, values: [['']] })), true);
     if (lastLog.adj) { const a = find(lastLog.adj[0], lastLog.adj[1], false); if (a) await deleteRows([a.row]); }
-    await setMd({ hl_log: log.slice(0, -1) });
+    const PS = md('hl_pays', null);
+    await setMd(Object.assign({ hl_log: log.slice(0, -1) }, PS && PS.list ? { hl_pays: { full: !!PS.full, list: PS.list.filter(x => x[0] !== lastLog.id) } } : {}));
     await load();
     return { info: info(), settle: settleData(), restored: targets.length };
   }
 
   // ---------- Statistik ----------
   const ymOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  // Riwayat pelunasan untuk statistik: hl_log hanya menyimpan 10 terakhir (untuk batal), hl_pays ringkas & panjang.
+  // full = riwayat lengkap sejak awal (tidak ada pelunasan yang terpotong sebelum hl_pays ada).
+  const payAge = l => { const ds = (l.rows || []).map(r => String(r[1] || '').split('|')[0]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    return ds.length ? ds.reduce((a, d) => a + (l.t - Date.parse(d + 'T12:00:00')) / 864e5, 0) / ds.length : null; };
+  function pays() {
+    const P = md('hl_pays', null), log = md('hl_log', []);
+    // hl_pays.list: [id, waktu ms, pembayar, nilai yang ditutup, umur rata-rata hari] — ringkas supaya muat di metadata
+    const list = (P && P.list ? P.list : []).map(x => ({ id: x[0], t: x[1], p: x[2], c: x[3], age: x[4] })), seen = new Set(list.map(x => x.id));
+    log.forEach(l => { if (!seen.has(l.id)) list.push({ id: l.id, t: l.t, p: l.payer, c: Number(l.cover) || 0, age: payAge(l) }); });
+    list.sort((x, y) => x.t - y.t);
+    const full = P ? !!P.full : log.length < 10;
+    return { list, full };
+  }
   async function getStats(ym) {
     await load();
-    const today = new Date(), ALL = ym === 'all';
+    const today = new Date(), now = todayIso(), ALL = ym === 'all';
     const sel = ALL ? ymOf(today) : /^\d{4}-\d{2}$/.test(ym || '') ? ym : ymOf(today);
     const [sy, sm] = sel.split('-').map(Number);
-    const shift = k => ymOf(new Date(sy, sm - 1 + k, 1));
-    const win = [shift(-2), shift(-1), sel], prevKey = shift(-1);
-    const inWin = k => ALL || win.indexOf(k) >= 0;
+    const shift = k => ymOf(new Date(sy, sm - 1 + k, 1)), prevKey = shift(-1);
     const blank = () => ({ del: 0, dim: 0, nDel: 0, nDim: 0 });
-    const months = {}, places = {}, cats = {};
-    let first = null, lastK = null, count = 0, winTotal = 0;
+    const spend = DB.tx.filter(t => t.desc && !ADJ.test(t.desc) && owed(t) > 0);
+    if (!spend.length) return { empty: true };
+    const keys = spend.map(t => t.date.slice(0, 7)).sort(), first = keys[0], lastK = keys[keys.length - 1];
+    const inP = t => ALL || t.date.slice(0, 7) === sel;
+    const add = (m, t) => { const a = owed(t); if (t.by === 'B') { m.del += a; m.nDel++; } else { m.dim += a; m.nDim++; } return m; };
+    const cur = spend.filter(inP).reduce(add, blank());
+    const prev = ALL ? blank() : spend.filter(t => t.date.slice(0, 7) === prevKey).reduce(add, blank());
+
+    // grafik batang: per hari (bulan) atau per bulan (semua)
+    let bars, avgLabel;
+    if (ALL) {
+      const ks = [];
+      for (let [y, mm] = first.split('-').map(Number); `${y}-${pad(mm)}` <= lastK; mm === 12 ? (y++, mm = 1) : mm++) ks.push(`${y}-${pad(mm)}`);
+      const by = {}; spend.forEach(t => add(by[t.date.slice(0, 7)] || (by[t.date.slice(0, 7)] = blank()), t));
+      bars = ks.map(k => Object.assign({ k, label: MON[Number(k.slice(5)) - 1] + (k.slice(5) === '01' || k === ks[0] ? ' ' + k.slice(2, 4) : '') }, by[k] || blank()));
+      avgLabel = 'bulan';
+    } else {
+      const nd = new Date(sy, sm, 0).getDate(), by = {};
+      spend.filter(inP).forEach(t => add(by[t.date.slice(8)] || (by[t.date.slice(8)] = blank()), t));
+      bars = Array.from({ length: nd }, (_, i) => Object.assign({ k: pad(i + 1), label: String(i + 1) }, by[pad(i + 1)] || blank()));
+      avgLabel = 'hari';
+    }
+    // hari yang sudah lewat saja untuk rata-rata bulan berjalan
+    const elapsed = ALL ? bars.length : sel === ymOf(today) ? today.getDate() : bars.length;
+    const total = cur.del + cur.dim, avg = elapsed ? total / elapsed : 0;
+
+    // perjalanan saldo, dihitung mundur dari saldo sekarang (tepat selama semua pelunasan sesudah titik itu tercatat)
+    // a = A utang ke B (positif)
+    const P = pays(), sig = t => (t.by === 'B' ? 1 : -1) * owed(t);
+    let aNow = 0; DB.tx.forEach(t => { if (!t.paid) aNow += sig(t); });
+    const T0 = P.full || !P.list.length ? -Infinity : P.list[0].t;
+    const endOf = iso => Date.parse(iso + 'T23:59:59');
+    const balAt = iso => {          // saldo di akhir hari iso
+      if (endOf(iso) < T0) return null;
+      let a = aNow;
+      DB.tx.forEach(t => { if (t.date > iso) a -= sig(t); });
+      P.list.forEach(x => { if (x.t > endOf(iso)) a += (x.p === 'A' ? 1 : -1) * x.c; });
+      return Math.round(a);
+    };
+    const dayBefore = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - 1); return isoOf(d); };
+    let path;
+    if (ALL) {
+      // titik tiap minggu supaya naik-turun di tengah bulan (dan pelunasan) tetap terlihat
+      path = [{ l: '', v: balAt(dayBefore(bars[0].k + '-01')) }];
+      const d = new Date(bars[0].k + '-01T12:00:00');
+      for (;;) { d.setDate(d.getDate() + 7); const iso = isoOf(d); if (iso >= now) break; path.push({ l: '', v: balAt(iso) }); }
+      path.push({ l: '', v: balAt(now) });
+    } else {
+      path = [{ l: '', v: balAt(dayBefore(sel + '-01')) }];
+      for (const b of bars) { const iso = sel + '-' + b.k; if (iso > now) break; path.push({ l: b.label, v: balAt(iso) }); }
+    }
+    while (path.length && path[0].v == null) path.shift();
+
+    // kebiasaan lunas
+    const inPt = x => ALL || ymOf(new Date(x.t)) === sel;
+    const ages = P.list.filter(x => inPt(x) && x.age != null);
+    const avgAge = ages.length ? Math.round(ages.reduce((a, x) => a + x.age, 0) / ages.length) : null;
+    const isNow = ALL || sel === ymOf(today);
+    let oldest = null;
+    if (isNow) { const u = DB.tx.filter(t => !t.paid && sig(t) !== 0).sort((x, y) => x.date < y.date ? -1 : 1)[0];
+      if (u) oldest = { desc: u.desc, days: Math.max(0, Math.round((Date.parse(now) - Date.parse(u.date)) / 864e5)) }; }
+    const nPays = P.list.filter(inPt).length;
+
+    // hari dalam seminggu (Sen..Min)
+    const wd = [0, 0, 0, 0, 0, 0, 0];
+    spend.filter(inP).forEach(t => { const [y, mm, dd] = t.date.split('-').map(Number); wd[(new Date(y, mm - 1, dd).getDay() + 6) % 7] += owed(t); });
+
+    // kategori & tempat (periode yang sama)
+    const places = {}, cats = {};
     DB.tx.forEach((t, i) => {
-      if (!t.desc || ADJ.test(t.desc)) return;
+      if (!t.desc || ADJ.test(t.desc) || !inP(t)) return;
       const amt = owed(t); if (amt <= 0) return;
-      count++;
-      const k = t.date.slice(0, 7);
-      if (!first || k < first) first = k;
-      if (!lastK || k > lastK) lastK = k;
-      const m = months[k] || (months[k] = blank());
-      if (t.by === 'B') { m.del += amt; m.nDel++; } else { m.dim += amt; m.nDim++; }
-      if (!inWin(k)) return;
-      winTotal += amt;
       const key = catKey(t.desc), p = places[key] || (places[key] = { name: t.desc, n: 0, total: 0 });
       p.n++; p.total += amt;
       const c = cat(t.desc), cc = cats[c] || (cats[c] = { total: 0, items: [] });
       const [, mm, dd] = t.date.split('-').map(Number);
       cc.total += amt; cc.items.push([t.date + String(i).padStart(6, '0'), dd + ' ' + MON[mm - 1], t.desc, t.by, amt]);
     });
-    if (!count) return { empty: true };
-    const lbl = k => MON[Number(k.split('-')[1]) - 1];
-    const full = k => { const [y, mm] = k.split('-').map(Number); return MONF[mm - 1] + ' ' + y; };
     const catsOut = Object.keys(cats).map(k => ({ name: k, total: cats[k].total, n: cats[k].items.length,
       items: cats[k].items.sort((a, b) => a[0] < b[0] ? 1 : -1).map(x => x.slice(1)) })).sort((a, b) => b.total - a.total);
     const placesOut = Object.values(places).sort((a, b) => b.n - a.n || b.total - a.total).slice(0, 5);
-    if (ALL) {
-      const keys = [];
-      for (let [y, mm] = first.split('-').map(Number); `${y}-${pad(mm)}` <= lastK; mm === 12 ? (y++, mm = 1) : mm++) keys.push(`${y}-${pad(mm)}`);
-      const tot = keys.reduce((a, k) => { const m = months[k]; if (m) { a.del += m.del; a.dim += m.dim; a.nDel += m.nDel; a.nDim += m.nDim; } return a; }, blank());
-      const l2 = k => { const [y, mm] = k.split('-').map(Number); return MON[mm - 1] + ' ' + String(y).slice(2); };
-      return { ym: 'all', all: true, title: 'Semua waktu', winLabel: l2(keys[0]) + ' – ' + l2(keys[keys.length - 1]), winTotal, nMonths: keys.length,
-               cur: Object.assign({ label: 'Semua' }, tot), prev: Object.assign({ label: '' }, blank()),
-               months: keys.map(k => Object.assign({ key: k, label: l2(k) }, months[k] || blank())), places: placesOut, cats: catsOut };
-    }
-    return { ym: sel, title: full(sel), minYm: first, maxYm: ymOf(today) > lastK ? ymOf(today) : lastK, prevYm: prevKey, nextYm: shift(1),
-             winLabel: lbl(win[0]) + '–' + lbl(win[2]), winTotal,
-             cur: Object.assign({ label: lbl(sel) }, months[sel] || blank()), prev: Object.assign({ label: lbl(prevKey) }, months[prevKey] || blank()),
-             months: win.map(k => Object.assign({ key: k, label: lbl(k) }, months[k] || blank())), places: placesOut, cats: catsOut };
+    const full = k => { const [y, mm] = k.split('-').map(Number); return MONF[mm - 1] + ' ' + y; };
+    const months = []; for (let k = lastK > ymOf(today) ? lastK : ymOf(today); k >= first; ) { months.push({ ym: k, label: full(k) }); const [y, mm] = k.split('-').map(Number); k = ymOf(new Date(y, mm - 2, 1)); }
+    return { ym: ALL ? 'all' : sel, all: ALL, title: ALL ? 'Semua waktu' : full(sel), short: ALL ? 'Semua' : MON[sm - 1] + ' ' + sy,
+             minYm: first, maxYm: months[0].ym, prevYm: prevKey, nextYm: shift(1), months,
+             cur, prev: Object.assign({ label: MON[Number(prevKey.slice(5)) - 1] }, prev),
+             bars, avg, avgLabel, path, habit: { avgAge, oldest, nPays, isNow }, wd, places: placesOut, cats: catsOut };
   }
+
 
   // ---------- Wrapped: rekap setahun ----------
   async function getWrapped(year) {
