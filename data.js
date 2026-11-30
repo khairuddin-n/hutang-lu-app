@@ -323,7 +323,7 @@
     const L = md('hl_log', []), byId = {}; L.forEach(l => { byId[l.id] = l; });
     const lastId = L.length ? L[L.length - 1].id : null;
     const log = pays().list.slice().reverse().slice(0, 20).map(x => { const l = byId[x.id];
-      return { row: x.id, payer: l ? l.payer : x.p, paid: l ? l.paid : x.c, n: l ? l.n : null, diff: l ? l.diff : 0,
+      return { row: x.id, payer: l ? l.payer : x.p, paid: l ? l.paid : x.c, n: l ? l.n : x.n, diff: l ? l.diff : 0,
                when: x.t ? label(isoOf(new Date(x.t))) : '', undo: x.id === lastId }; });
     return { rows, log };
   }
@@ -353,8 +353,8 @@
       until: last ? label(last) : '', rows: list.map(t => [t.row, t.key]), adj }]).slice(-10);
     const PS = pays(), entry = log[log.length - 1];
     const ag = payAge(entry);
-    const plist = PS.list.filter(x => x.id !== id).concat([{ id, t: entry.t, p: p.payer, c: net, age: ag }]).slice(-150)
-      .map(x => [x.id, x.t, x.p, Math.round(x.c), x.age == null ? null : Math.round(x.age)]);
+    const plist = PS.list.filter(x => x.id !== id).concat([{ id, t: entry.t, p: p.payer, c: net, age: ag, n: list.length }]).slice(-150)
+      .map(x => [x.id, x.t, x.p, Math.round(x.c), x.age == null ? null : Math.round(x.age), x.n == null ? null : x.n]);
     await setMd({ hl_log: log, hl_pays: { since: PS.since, list: plist } });
     await load();
     return { info: info(), settle: settleData(), net, diff };
@@ -389,9 +389,9 @@
     return ds.length ? ds.reduce((a, d) => a + (l.t - Date.parse(d + 'T12:00:00')) / 864e5, 0) / ds.length : null; };
   function pays() {
     const P = md('hl_pays', null), log = md('hl_log', []);
-    // hl_pays.list: [id, waktu ms, pembayar, nilai yang ditutup, umur rata-rata hari] — ringkas supaya muat di metadata
-    const list = (P && P.list ? P.list : []).map(x => ({ id: x[0], t: x[1], p: x[2], c: x[3], age: x[4] })), seen = new Set(list.map(x => x.id));
-    log.forEach(l => { if (!seen.has(l.id)) list.push({ id: l.id, t: l.t, p: l.payer, c: Number(l.cover) || 0, age: payAge(l) }); });
+    // hl_pays.list: [id, waktu ms, pembayar, nilai yang ditutup, umur rata-rata hari, jumlah transaksi] — ringkas supaya muat di metadata
+    const list = (P && P.list ? P.list : []).map(x => ({ id: x[0], t: x[1], p: x[2], c: x[3], age: x[4], n: x[5] == null ? null : x[5] })), seen = new Set(list.map(x => x.id));
+    log.forEach(l => { if (!seen.has(l.id)) list.push({ id: l.id, t: l.t, p: l.payer, c: Number(l.cover) || 0, age: payAge(l), n: l.n == null ? null : l.n }); });
     list.sort((x, y) => x.t - y.t);
     let since = P && 'since' in P ? P.since : undefined;
     if (since === undefined) {
