@@ -329,16 +329,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .chip{ height:36px; padding:0 14px; border:1px solid var(--outline); border-radius:16px; background:transparent; font-size:13px; color:var(--on); cursor:pointer; flex:none; display:flex; align-items:center; gap:6px; }
   .chip i{ width:8px; height:8px; border-radius:50%; display:inline-block; }
   .chip.avc{ padding:0 10px 0 4px; }
-  .payer{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .payer button{ border:1.5px solid var(--line); background:var(--card); border-radius:26px; height:52px; padding:0 14px 0 8px; display:flex; flex-direction:row; align-items:center; gap:10px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:14px; font-weight:600; color:var(--on); cursor:pointer; position:relative; min-width:0; }
-  .payer button .av{ opacity:.45; }
-  .payer button.on .av{ opacity:1; }
-  .payer button.on[data-v=A]{ border-color:var(--dim); background:var(--dimsoft); }
-  .payer button.on[data-v=B]{ border-color:var(--del); background:var(--delsoft); }
-  .payer button .av{ width:36px !important; height:36px !important; font-size:15px !important; flex:none; }
-  .payer button .ck{ position:absolute; top:50%; right:12px; transform:translateY(-50%); font-size:20px; display:none; }
-  .payer button.on .ck{ display:block; }
-  .payer button.on[data-v=A] .ck{ color:var(--dim); } .payer button.on[data-v=B] .ck{ color:var(--del); }
+  .payer{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+.payer button{ border:1.5px solid var(--line); background:var(--card); border-radius:22px; height:44px; padding:0 12px 0 6px; display:flex; align-items:center; gap:8px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-family:inherit; font-size:14px; font-weight:600; color:var(--on2); cursor:pointer; min-width:0; }
+.payer button .av{ flex:none; opacity:.5; }
+.payer button.on{ color:var(--on); } .payer button.on .av{ opacity:1; }
+.payer button.on[data-v=A]{ border-color:var(--dim); background:var(--dimsoft); }
+.payer button.on[data-v=B]{ border-color:var(--del); background:var(--delsoft); }
   .item{ padding:12px 0; border-top:1px solid var(--line); }
   .item:first-child{ border-top:0; padding-top:0; }
   .item .r1{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,128px); gap:8px; }
@@ -709,6 +705,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <button type="button" class="scanhd hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">document_scanner</span></button>
     </header>
     <div style="padding:4px 16px 0">
+      <div class="payer" id="by" role="group" aria-label="Yang bayar">
+        <button data-v="A"><span class="av A" style="width:32px;height:32px;font-size:13px">A</span>A</button>
+        <button data-v="B"><span class="av B" style="width:32px;height:32px;font-size:13px">B</span>B</button>
+      </div>
       <div id="editinfo" class="editinfo hide"><span class="ms" aria-hidden="true" style="font-size:18px">edit</span><span id="editText"></span></div>
 
       <!-- jenis transaksi tetap disimpan di sini (tersembunyi): langsung / patungan -->
@@ -746,15 +746,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       </section>
 
 
-      <section class="card">
-        <div class="lbl">Yang bayar</div>
-        <div class="payer" id="by" role="group" aria-label="Yang bayar">
-          <button data-v="A"><span class="ms f ck" aria-hidden="true">check_circle</span><span class="av A" style="width:40px;height:40px;font-size:17px">A</span>A</button>
-          <button data-v="B"><span class="ms f ck" aria-hidden="true">check_circle</span><span class="av B" style="width:40px;height:40px;font-size:17px">B</span>B</button>
-        </div>
-      </section>
 
-      <!-- pratinjau pembagian: sesudah "Yang bayar" karena isinya bergantung pada pembayar -->
+      <!-- pratinjau pembagian: isinya bergantung pada pembayar (pil di atas form) -->
       <div id="splitPv" class="hide">
         <section class="card pv" id="preview"></section>
       </div>
@@ -1457,7 +1450,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function applyMe(){
     $('meBtn').innerHTML = av(ME, 32);
     document.querySelectorAll('#by button').forEach(b => {
-      const t = b.lastChild; t.textContent = nm(b.dataset.v);
+      const t = b.lastChild; t.textContent = nm(b.dataset.v) + ' bayar';
     });
     initHF();
     if (!state.edit) setSeg('by', 'by', defBy());
