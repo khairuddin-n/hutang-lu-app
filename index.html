@@ -638,13 +638,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <div class="seg hide" id="mode" role="group" aria-hidden="true"><button data-v="direct"></button><button data-v="split"></button></div>
       <input type="file" id="scanFile" accept="image/*" class="hide">
 
-      <!-- NOMINAL (langsung) / TOTAL DI STRUK (rincian per item) -->
-      <section class="card" id="amtCard">
-        <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
-        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="text" enterkeyhint="next" autocomplete="off" data-calc placeholder="0">
-          <button type="button" class="scanin hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
-        <div class="scanst hide" id="scanStat" role="status"></div>
-        <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
+      <section class="card">
+        <div class="lbl"><label for="desc">Keterangan</label></div>
+        <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="next" placeholder="Bubur, Gofood…"></div>
+        <div class="chips" id="suggest"></div>
+        <div class="chips" id="catPick" style="margin-top:12px" aria-label="Kategori"></div>
       </section>
 
       <!-- RINCIAN PER ITEM -->
@@ -655,18 +653,24 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           <div class="scaninfo hide" id="scanInfo"></div>
           <div id="items"></div>
           <button class="addi" id="addItem"><span class="ms" aria-hidden="true" style="font-size:18px">add</span>Tambah item</button>
-          <div class="feerow"><div class="lbl"><label for="fee">Ongkir + layanan</label><button type="button" class="tip" data-tip="Dibagi rata berdua. Bisa ketik 5000+2000." aria-label="Info"><span class="ms" aria-hidden="true">info</span></button></div>
-            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="text" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
+          <div class="feerow"><div class="lbl"><label for="fee">Ongkir + layanan</label><button type="button" class="tip" data-tip="Dibagi rata berdua." aria-label="Info"><span class="ms" aria-hidden="true">info</span></button></div>
+            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="numeric" pattern="[0-9.]*" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
         </section>
+      </div>
+
+      <!-- NOMINAL (langsung) / TOTAL DI STRUK (rincian per item) -->
+      <section class="card" id="amtCard">
+        <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="numeric" pattern="[0-9.]*" enterkeyhint="done" autocomplete="off" data-calc placeholder="0">
+          <button type="button" class="scanin hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
+        <div class="scanst hide" id="scanStat" role="status"></div>
+        <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
+      </section>
+
+      <div id="splitPv" class="hide">
         <section class="card pv" id="preview"></section>
       </div>
 
-      <section class="card">
-        <div class="lbl"><label for="desc">Keterangan</label></div>
-        <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="done" placeholder="Bubur, Gofood…"></div>
-        <div class="chips" id="suggest"></div>
-        <div class="chips" id="catPick" style="margin-top:12px" aria-label="Kategori"></div>
-      </section>
 
       <section class="card">
         <div class="lbl">Yang bayar</div>
@@ -819,6 +823,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <script>
   const $ = id => document.getElementById(id);
   const fmtN = n => Math.round(n).toLocaleString('id-ID');
+  const normAmt = v => { if (v == null || v === '') return ''; const n = num(String(v)); return n > 0 ? fmtN(n) : ''; };
   const fmtR = n => 'Rp' + fmtN(n);
   const jtR = n => n >= 1e6 ? 'Rp' + (n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1}) + ' jt' : 'Rp' + Math.round(n/1e3) + ' rb';
   // Mode sembunyi nominal (ikon mata): semua angka tampil "Rp•••••", kecuali di form isian (pakai fmtR) & teks yang dibagikan
@@ -924,6 +929,19 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const out = fmtN(v);
     if (out !== el.value){ el.value = out; el.dispatchEvent(new Event('input', { bubbles:true })); }
   }
+  // Kolom nominal: hanya angka, titik ribuan otomatis saat mengetik ("15000" → "15.000"); kursor tetap di posisi angkanya
+  const groupDigits = v => { const d = String(v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; };
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.matches || !el.matches('input[data-calc]')) return;
+    const pos = el.selectionStart == null ? el.value.length : el.selectionStart;
+    const before = el.value.slice(0, pos).replace(/\D/g, '').length;   // jumlah angka di kiri kursor
+    const out = groupDigits(el.value);
+    if (out === el.value) return;
+    el.value = out;
+    let c = 0, i = 0; while (i < out.length && c < before) { if (/\d/.test(out[i])) c++; i++; }
+    try { el.setSelectionRange(i, i); } catch (err) {}
+  }, true);   // capture: rapikan dulu sebelum handler kolom itu sendiri membaca nilainya
   document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input[data-calc]')) evalField(e.target); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.matches) return;
@@ -937,12 +955,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function enterSave(t){
     const desc = $('desc').value.trim();
     if (state.mode === 'direct'){
-      if (!(num($('amount').value) > 0)) return $('amount').focus();
       if (!desc) return $('desc').focus();
+      if (!(num($('amount').value) > 0)) return $('amount').focus();
       return save();
     }
-    const c = calc();
     if (!desc) return $('desc').focus();
+    const c = calc();
+    if (t.id === 'desc') { const n = $('items').querySelector('input[data-k="name"]'); if (n && !n.value) return n.focus(); }
     if (c && c.ok) save();
   }
 
@@ -1315,7 +1334,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('scanBtn').classList.toggle('hide', !!state.edit || !HL.canScan());
     $('amtLabel').textContent = sp ? 'Total di struk' : 'Nominal';
     $('itemsOpen').classList.toggle('hide', sp);
-    $('split').classList.toggle('hide', !sp);
+    $('split').classList.toggle('hide', !sp); $('splitPv').classList.toggle('hide', !sp);
     if (state.mode==='split' && state.items.length===0){ addItem('A', true); addItem('B', true); renderItems(); }
     renderSuggest();
     if (state.mode==='direct') renderDirect(); else calc();
@@ -1370,7 +1389,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       d.innerHTML = `
         <div class="r1">
           <div class="inp"><input placeholder="Item ${i+1}" value="${esc(it.name)}" data-k="name" aria-label="Nama item ${i+1}"></div>
-          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="text" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(it.price)}" data-k="price" aria-label="Harga item ${i+1}"></div>
+          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="numeric" pattern="[0-9.]*" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
         </div>
         <div class="r2">
           <div class="seg sm" role="group" aria-label="Pemilik item ${i+1}">
@@ -1455,7 +1474,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     let d = null; try { d = JSON.parse(localStorage.getItem('hl_draft') || 'null'); } catch (e) {}
     if (!d || Date.now() - d.t > 6 * 3600e3) return false;
     openNew(d.mode === 'split' ? 'split' : 'direct', true);
-    $('desc').value = d.desc || ''; $('amount').value = d.amount || ''; $('fee').value = d.fee || ''; if (!d.amount && d.total) $('amount').value = d.total;
+    $('desc').value = d.desc || ''; $('amount').value = normAmt(d.amount || d.total); $('fee').value = normAmt(d.fee);
     if (d.date) $('date').value = d.date;
     if (d.by) setSeg('by', 'by', d.by);
     state.cat = d.cat || null;
@@ -1714,10 +1733,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     setSeg('by','by', w.by==='A' ? 'A' : 'B');
     if (w.G > 0){
       state.items = [];
-      if (w.D>0) state.items.push({ owner:'A', price:String(w.D), name:'' });
-      if (w.E>0) state.items.push({ owner:'B', price:String(w.E), name:'' });
-      if (!state.items.length) state.items.push({ owner:'Berdua', price:String(w.G), name:'' });
-      $('fee').value = w.F ? String(w.F) : '';
+      if (w.D>0) state.items.push({ owner:'A', price:fmtN(w.D), name:'' });
+      if (w.E>0) state.items.push({ owner:'B', price:fmtN(w.E), name:'' });
+      if (!state.items.length) state.items.push({ owner:'Berdua', price:fmtN(w.G), name:'' });
+      $('fee').value = w.F ? fmtN(w.F) : '';
       $('amount').value = fmtN(w.G);
       setSeg('mode','mode','split');
       renderMode(); renderItems();
@@ -2108,7 +2127,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       </section>
       ${ro ? `<button class="btn raised" id="billWa" style="width:100%;margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
       <section class="card">
-        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="text" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="numeric" pattern="[0-9.]*" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
         <div id="payPart"></div>
       </section>
       <div id="paySum"></div>
@@ -2680,7 +2699,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (k === 'scan' && !HL.canScan()) return snack('Isi kunci Gemini di Pengaturan untuk scan struk');
     if (k === 'scan') { const b = $('scanBtn'); b.focus(); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 2400); }   // kamera butuh ketukan
     else if (k === 'split') { const n = $('items').querySelector('input[data-k="name"]'); setTimeout(() => n && n.focus(), 80); }
-    else setTimeout(() => $('amount').focus(), 80);
+    else setTimeout(() => $('desc').focus(), 80);
   }
 
   // ---------- Masuk: Google → cari sheet → (buat / pilih / impor) → kamu yang mana → undang ----------
