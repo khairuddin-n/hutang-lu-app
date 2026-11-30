@@ -241,13 +241,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   @media (prefers-reduced-motion: reduce){ .view-in, .form-in{ animation:none; } }
   #formTitle.sw{ cursor:pointer; display:flex; align-items:center; gap:2px; }
   #formTitle .ms{ font-size:22px; color:var(--on2); margin-left:6px; }
-  #vForm.reading .card:not(#amtCard), #vForm.reading .owe{ opacity:.4; pointer-events:none; transition:opacity .2s; }
+  #vForm.reading .card, #vForm.reading .owe{ opacity:.4; pointer-events:none; transition:opacity .2s; }
   .scanin{ flex:none; width:44px; height:44px; margin-left:4px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); display:grid; place-items:center; cursor:pointer; }
   .scanin:last-child{ margin-right:-8px; }
   .scanin:active{ filter:brightness(.95); } .scanin:disabled{ opacity:.5; }
   .scanin.pulse{ animation:pulse .8s ease-in-out 3; }
   .itemlink{ all:unset; display:inline-flex; align-items:center; gap:6px; margin:12px 0 -4px 2px; padding:6px 0; font-size:14px; font-weight:600; color:var(--acc); cursor:pointer; }
   .itemlink .ms{ font-size:19px; } .itemlink:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; border-radius:6px; }
+  .scanrow{ display:flex; gap:8px; margin-bottom:12px; }
+  .scanbig{ flex:1; min-width:0; height:48px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); display:flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .scanbig .ms{ font-size:20px; } .scanbig:active{ filter:brightness(.95); } .scanbig:disabled{ opacity:.5; }
+  .scanbig.pulse{ animation:pulse .8s ease-in-out 3; }
   .scanst{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:var(--on2); }
   .scanst img{ width:32px; height:32px; border-radius:8px; object-fit:cover; flex:none; }
   .scanst .ms{ font-size:20px; flex:none; } .scanst.ok .ms{ color:var(--green); } .scanst.err .ms{ color:var(--red); }
@@ -644,6 +648,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <div class="seg hide" id="mode" role="group" aria-hidden="true"><button data-v="direct"></button><button data-v="split"></button></div>
       <input type="file" id="scanFile" accept="image/*" class="hide"><input type="file" id="scanCam" accept="image/*" capture="environment" class="hide">
 
+      <!-- SCAN STRUK: paling atas karena mengisi semua kolom sekaligus -->
+      <div class="scanrow hide" id="scanRow">
+        <button type="button" class="scanbig" id="scanBtn"><span class="ms" aria-hidden="true">photo_camera</span>Foto struk</button>
+        <button type="button" class="scanbig" id="scanGal"><span class="ms" aria-hidden="true">photo_library</span>Dari galeri</button>
+      </div>
+      <div class="scanst hide" id="scanStat" role="status" style="margin:-4px 4px 12px"></div>
+
       <section class="card">
         <div class="lbl"><label for="desc">Keterangan</label></div>
         <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="next" placeholder="Bubur, Gofood…"></div>
@@ -667,15 +678,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <!-- NOMINAL (langsung) / TOTAL DI STRUK (rincian per item) -->
       <section class="card" id="amtCard">
         <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
-        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0">
-          <button type="button" class="scanin hide" id="scanGal" aria-label="Scan struk dari galeri"><span class="ms" aria-hidden="true">photo_library</span></button><button type="button" class="scanin hide" id="scanBtn" aria-label="Foto struk dengan kamera"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
-        <div class="scanst hide" id="scanStat" role="status"></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div>
         <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
       </section>
-
-      <div id="splitPv" class="hide">
-        <section class="card pv" id="preview"></section>
-      </div>
 
 
       <section class="card">
@@ -685,6 +690,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           <button data-v="B"><span class="ms f ck" aria-hidden="true">check_circle</span><span class="av B" style="width:40px;height:40px;font-size:17px">B</span>B</button>
         </div>
       </section>
+
+      <!-- pratinjau pembagian: sesudah "Yang bayar" karena isinya bergantung pada pembayar -->
+      <div id="splitPv" class="hide">
+        <section class="card pv" id="preview"></section>
+      </div>
 
       <section class="card">
         <div class="lbl"><label for="date">Tanggal</label></div>
@@ -1379,7 +1389,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function renderMode(){
     if (!state.edit) $('formTitle').textContent = 'Catat';
     const sp = state.mode === 'split';
-    $('scanBtn').classList.toggle('hide', !!state.edit || !HL.canScan()); $('scanGal').classList.toggle('hide', !!state.edit || !HL.canScan());
+    $('scanRow').classList.toggle('hide', !!state.edit || !HL.canScan());
     $('amtLabel').textContent = sp ? 'Total di struk' : 'Nominal';
     $('itemsOpen').classList.toggle('hide', sp);
     $('split').classList.toggle('hide', !sp); $('splitPv').classList.toggle('hide', !sp);
