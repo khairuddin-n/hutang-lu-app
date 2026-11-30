@@ -367,12 +367,21 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .editinfo{ display:flex; gap:8px; align-items:center; background:var(--brandsoft); color:var(--onbrandsoft); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:13px; }
 
   /* Statistik */
-  .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:10px; }
+  .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:8px; }
   .stickhd .topbar{ position:static; }
-  .pstrip{ margin:0; padding:0 16px; }
-  .pstrip .yr{ flex:none; align-self:center; font-size:12px; font-weight:700; color:var(--on2); padding:0 2px 0 6px; }
-  .pstrip .yr:first-child{ padding-left:0; }
-  .pstrip .sep{ flex:none; width:1px; align-self:stretch; margin:6px 2px; background:var(--line); }
+  .pbar{ display:flex; align-items:center; justify-content:space-between; padding:0 8px; }
+  .pbar .ib{ width:44px; height:44px; } .pbar .ib:disabled{ opacity:.3; }
+  .pbtn{ display:flex; align-items:center; gap:4px; height:40px; padding:0 10px 0 14px; border:0; border-radius:20px; background:var(--tile); color:var(--on); font:600 15px/1 inherit; cursor:pointer; }
+  .pbtn .ms{ font-size:20px; color:var(--on2); }
+  .pyear{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
+  .pyear b{ font:700 20px/1 var(--display); } .pyear .ib:disabled{ opacity:.3; }
+  .pgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .pgrid button{ height:48px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font:500 15px inherit; cursor:pointer; }
+  .pgrid button.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); font-weight:700; }
+  .pgrid button.now:not(.on){ border-color:var(--brand); color:var(--brand); font-weight:600; }
+  .pgrid button:disabled{ opacity:.3; cursor:default; }
+  .pall{ width:100%; height:48px; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--on); font:600 15px inherit; cursor:pointer; }
+  .pall.on{ background:var(--brand); border-color:transparent; color:var(--onbrand); }
   .bdet{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:24px; margin-top:8px; font-size:13px; }
   .bdet b{ font-weight:600; } .bdet .pp{ display:flex; align-items:center; gap:6px; }
   .bdet .avgk{ display:flex; align-items:center; gap:6px; color:var(--on2); } .bdet .avgk i{ display:block; width:16px; border-top:1px dashed var(--brand); }
@@ -649,8 +658,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <div class="wrap">
     <div class="stickhd">
       <header class="topbar"><h1 style="margin-left:16px">Statistik</h1><button class="ib" id="wrBtn" aria-label="Wrapped"><span class="ms" aria-hidden="true">auto_awesome</span></button></header>
-      <!-- periode: deret bulan yang bisa digeser (lama di kiri, terbaru di kanan), "Semua" paling kanan -->
-      <div class="chips pstrip" id="mChips" role="tablist" aria-label="Periode"></div>
+      <!-- periode: ‹ [November 2026 ▾] ›  — ketuk nama periode untuk memilih tahun & bulan atau Semua waktu -->
+      <div class="pbar">
+        <button class="ib" id="mPrev" aria-label="Bulan sebelumnya"><span class="ms" aria-hidden="true">chevron_left</span></button>
+        <button class="pbtn" id="mOpen" aria-haspopup="dialog"><span id="mTitle">&nbsp;</span><span class="ms" aria-hidden="true">expand_more</span></button>
+        <button class="ib" id="mNext" aria-label="Bulan berikutnya"><span class="ms" aria-hidden="true">chevron_right</span></button>
+      </div>
     </div>
     <div style="padding:0 16px">
       <div id="statsBody"><section class="card"><div class="empty">Memuat…</div></section></div>
@@ -811,6 +824,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
   <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar<div class="t2" id="stEmail"></div></div></button>
   <div class="note" id="stVer"></div>
+</div></div>
+
+<!-- Sheet pilih periode statistik: tahun ‹ › + 12 bulan + Semua waktu -->
+<div class="sheet" id="periodSheet" role="dialog" aria-modal="true" aria-label="Pilih periode"><div class="in" tabindex="-1">
+  <div class="grab"></div>
+  <div class="pyear"><button class="ib" id="pyPrev" aria-label="Tahun sebelumnya"><span class="ms" aria-hidden="true">chevron_left</span></button>
+    <b id="pyT" class="n"></b><button class="ib" id="pyNext" aria-label="Tahun berikutnya"><span class="ms" aria-hidden="true">chevron_right</span></button></div>
+  <div class="pgrid" id="pGrid" role="group" aria-label="Bulan"></div>
+  <button class="pall" id="pAll">Semua waktu</button>
 </div></div>
 
 <!-- Sheet tambah -->
@@ -1812,7 +1834,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function closeSheet(){
     const was = !!document.querySelector('.sheet.show');
-    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet'].forEach(id => $(id).classList.remove('show'));
+    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet'].forEach(id => $(id).classList.remove('show'));
     document.body.classList.remove('sheeton');
     if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
     if (was) sheetFocus = null;
@@ -2020,6 +2042,25 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       .withFailureHandler(e => errCard($('statsBody'), e, () => loadStats(ym)))
       .getStats(ym || '');
   }
+  // Pilih periode: lembar bawah berisi tahun (‹ 2026 ›), 12 bulan (bulan tanpa data redup), dan Semua waktu
+  const PER = { months: [], y: 0 };
+  function paintPeriod(){
+    const has = new Set(PER.months), years = PER.months.map(k => +k.slice(0, 4));
+    const yMin = Math.min(...years), yMax = Math.max(...years), sel = S ? S.ym : '', now = S_NOW();
+    $('pyT').textContent = PER.y;
+    $('pyPrev').disabled = PER.y <= yMin; $('pyNext').disabled = PER.y >= yMax;
+    $('pGrid').innerHTML = MON.map((m, i) => { const k = PER.y + '-' + String(i + 1).padStart(2, '0');
+      return `<button data-ym="${k}" class="${k === sel ? 'on' : ''} ${k === now ? 'now' : ''}" ${has.has(k) ? '' : 'disabled'} aria-pressed="${k === sel}" aria-label="${MONF[i]} ${PER.y}">${m}</button>`; }).join('');
+    $('pGrid').querySelectorAll('button').forEach(b => b.onclick = () => { closeSheet(); loadStats(b.dataset.ym); });
+    $('pAll').classList.toggle('on', sel === 'all');
+  }
+  $('mOpen').onclick = () => { if (!PER.months.length) return; PER.y = S && !S.all ? +S.ym.slice(0, 4) : +PER.months[0].slice(0, 4); paintPeriod(); showSheet('periodSheet'); };
+  $('pyPrev').onclick = () => { PER.y--; paintPeriod(); };
+  $('pyNext').onclick = () => { PER.y++; paintPeriod(); };
+  $('pAll').onclick = () => { closeSheet(); loadStats('all'); };
+  $('mPrev').onclick = () => S && !S.all && loadStats(S.prevYm);
+  $('mNext').onclick = () => S && !S.all && loadStats(S.nextYm);
+
   // geser kiri/kanan di isi statistik = bulan sebelum/sesudah
   (() => { let x0 = null, y0 = 0;
     $('statsBody').addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
@@ -2135,19 +2176,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   function renderStats(s){
     // periode di bar judul
-    if (s.months) {
-      // lebih dari satu tahun: nama tahun sebagai pemisah sebelum bulan pertamanya, chip cukup nama bulan
-      const list = s.months.slice().reverse(), multi = list.length && list[0].ym.slice(0, 4) !== list[list.length - 1].ym.slice(0, 4);
-      $('mChips').innerHTML = list.map((m, i) => { const [y, mm] = m.ym.split('-').map(Number);
-        const yr = multi && (i === 0 || list[i - 1].ym.slice(0, 4) !== String(y)) ? `<span class="yr" aria-hidden="true">${y}</span>` : '';
-        return `${yr}<button class="chip" role="tab" data-ym="${m.ym}" aria-label="${esc(m.label)}">${MON[mm - 1]}</button>`; }).join('') +
-        '<span class="sep" aria-hidden="true"></span><button class="chip" role="tab" data-ym="all">Semua</button>';
-      $('mChips').querySelectorAll('.chip').forEach(b => b.onclick = () => loadStats(b.dataset.ym));
-    }
-    $('mChips').querySelectorAll('.chip').forEach(b => { const on = b.dataset.ym === s.ym; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
-      if (on) { const box = $('mChips'), br = b.getBoundingClientRect(), xr = box.getBoundingClientRect();
-        const R = Math.min(xr.right, innerWidth) - 16, Lf = Math.max(xr.left, 0) + 16;
-        if (br.right > R) box.scrollLeft += br.right - R; else if (br.left < Lf) box.scrollLeft -= Lf - br.left; } });
+    if (s.months) PER.months = s.months.map(m => m.ym);
+    $('mTitle').textContent = s.all ? 'Semua waktu' : s.title;
+    $('mPrev').disabled = s.all || s.prevYm < s.minYm;
+    $('mNext').disabled = s.all || s.nextYm > s.maxYm;
     if (s.empty){ $('statsBody').innerHTML = '<section class="card"><div class="empty">Belum ada data</div></section>'; return; }
     const c = s.cur, p = s.prev, tot = x => x.del + x.dim;
     const ct = tot(c), pt = tot(p), chg = pt ? ct/pt - 1 : 0;
