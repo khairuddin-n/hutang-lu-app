@@ -198,15 +198,6 @@
   }
 
   // ---------- Beranda ----------
-  // 7 hari terakhir (hari ini paling kanan): talangan per orang per hari
-  function weekInfo() {
-    const now = new Date();
-    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i); return { d: isoOf(d), dow: d.getDay(), del: 0, dim: 0, n: 0 }; });
-    const at = {}; days.forEach(x => { at[x.d] = x; });
-    DB.tx.forEach(t => { const x = at[t.date]; if (!x || ADJ.test(t.desc)) return; const a = owed(t); if (a <= 0) return;
-      x[t.by === 'B' ? 'del' : 'dim'] += a; x.n++; });
-    return days;
-  }
   function monthInfo() {
     const now = new Date(), cur = isoOf(now).slice(0, 7), prev = isoOf(new Date(now.getFullYear(), now.getMonth() - 1, 1)).slice(0, 7);
     const m = { total: 0, n: 0, prev: 0, del: 0, dim: 0 };
@@ -215,7 +206,7 @@
       const a = owed(t); if (a <= 0) return;
       const k = t.date.slice(0, 7);
       if (k === cur) { m.total += a; m.n++; m[t.by === 'B' ? 'del' : 'dim'] += a; }
-      else if (k === prev && Number(t.date.slice(8)) <= now.getDate()) m.prev += a;   // bulan lalu di tanggal yang sama, supaya adil
+      else if (k === prev) m.prev += a;
     });
     m.del = Math.round(m.del); m.dim = Math.round(m.dim);
     return m;
@@ -241,8 +232,6 @@
     a = Math.round(a);
     return {
       recent: DB.tx.slice(-RECENT).reverse().map(txRow),
-      unpaid: DB.tx.filter(t => !t.paid).reverse().slice(0, 30).map(txRow), nUnpaid: DB.tx.filter(t => !t.paid).length,
-      week: weekInfo(), lastPay: (() => { const l = pays().list; return l.length ? l[l.length - 1].t : 0; })(),
       month: monthInfo(), suggest: suggest(), catMap: md('hl_cat', {}),
       sheetUrl: 'https://docs.google.com/spreadsheets/d/' + SID + '/edit',
       bad: DB.bad.slice(0, 50),

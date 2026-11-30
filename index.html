@@ -271,13 +271,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .sc-ic img{ width:40px; height:40px; border-radius:13px; object-fit:cover; display:block; }
 
   /* Beranda: bulan ini */
-  .hsub{ padding:6px 20px 0; font-size:14px; opacity:.85; min-height:0; } .hsub:empty{ display:none; }
-  .wk{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:76px; margin:4px 0 2px; }
-  .wk > div{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; font-size:12px; color:var(--on2); }
-  .wk .bar{ width:100%; max-width:26px; display:flex; flex-direction:column-reverse; border-radius:6px; overflow:hidden; min-height:4px; background:var(--tile); }
-  .wk .bar i{ display:block; } .wk .today{ color:var(--on); font-weight:700; white-space:nowrap; }
-  .mline{ display:flex; align-items:center; gap:8px; width:100%; margin-top:12px; padding:12px 0 0; border:0; border-top:1px solid var(--line); background:none; font:inherit; font-size:14px; color:var(--on2); text-align:left; cursor:pointer; }
-  .mline b{ color:var(--on); font-weight:600; } .mline .ms{ margin-left:auto; font-size:20px; }
   .mcard{ display:flex; align-items:center; gap:14px; width:100%; border:0; background:none; padding:0; font:inherit; text-align:left; color:var(--on); cursor:pointer; }
   .mcard .m{ flex:1; min-width:0; } .mcard .t2{ font-size:13px; color:var(--on2); margin-top:3px; }
   .mcard .v{ font:800 26px/1.15 var(--display); letter-spacing:-.02em; margin-top:2px; }
@@ -632,17 +625,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     <div class="who" id="who"><div class="sk" style="width:150px;height:44px;border-radius:22px"></div></div>
     <div class="big n"><span id="bigAmt"><div class="sk" style="width:200px;height:44px"></div></span>
       <button class="ib" id="eyeBtn" aria-label="Sembunyikan nominal"><span class="ms" aria-hidden="true">visibility</span></button></div>
-    <div class="hsub n" id="heroSub"></div>
     <button class="paybtn hide" id="payBtn"><span class="ms" aria-hidden="true" style="font-size:20px">payments</span>Lunasi</button>
   </div></div>
   <div class="wrap main">
     <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div></button>
     <section class="card hide badrows" id="badRows"></section>
+    <section class="card hide" id="monthCard"></section>
     <section class="card">
-      <div class="ch"><h2 id="recentT">Terakhir</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
+      <div class="ch"><h2>Terakhir</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
       <div id="recentList"><div class="empty">Memuat…</div></div>
     </section>
-    <section class="card hide" id="monthCard"></section>
     <div style="height:110px"></div>
   </div>
 </div>
@@ -1664,10 +1656,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`;
     $('bigAmt').dataset.zero = from ? '0' : '1';
     $('payBtn').classList.toggle('hide', !from);
-    // konteks di bawah saldo: berapa transaksi & sejak kapan (lunas: sejak kapan lunas)
-    const lp = info.lastPay ? isoLocalOf(new Date(info.lastPay)) : '', dsince = lp ? Math.max(0, Math.round((Date.parse(todayIso()) - Date.parse(lp)) / 864e5)) : null;
-    $('heroSub').textContent = from ? `dari ${info.nUnpaid || 0} transaksi${lp ? ' · ' + (dsince ? dsince + ' hari sejak lunas terakhir' : 'lunas terakhir hari ini') : ''}`
-                                    : (lp ? `sejak ${dLabel(lp)}` : '');
     // yang berutang: Bayar · yang ditalangin: Tagih
     const iOwe = from === ME;
     $('payBtn').innerHTML = `<span class="ms" aria-hidden="true" style="font-size:20px">${iOwe || !from ? 'payments' : 'request_quote'}</span>${iOwe || !from ? 'Bayar' : 'Tagih'}`;
@@ -1679,22 +1667,24 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     setCatMap(info.catMap);
     if (info.sheetUrl) store.set('hl_sheet', info.sheetUrl);
     renderBad(info.bad || []);
-    state.recent = info.recent || []; state.unpaid = info.unpaid || []; state.nUnpaid = info.nUnpaid || 0;
+    state.recent = info.recent || [];
     renderRecent();
 
-    // Minggu ini: batang per hari (warna orang yang nalangin), lalu satu baris ringkas bulan ini
-    const m = info.month, wk = info.week;
-    $('monthCard').classList.toggle('hide', !wk && !m);
-    if (wk) {
-      const tIso = todayIso(), wt = wk.reduce((a, x) => a + x.del + x.dim, 0), wmx = Math.max(...wk.map(x => x.del + x.dim), 1);
-      const wA = wk.reduce((a, x) => a + x.dim, 0), wB = wk.reduce((a, x) => a + x.del, 0), pp = ME === 'B' ? ['B', 'A'] : ['A', 'B'];
-      const DN = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
-      $('monthCard').innerHTML = `<div class="ch"><h2>7 hari terakhir</h2><span class="n" style="color:var(--on);font-weight:600">${fmt(wt)}</span></div>
-        <div class="wk">${wk.map((x, i) => { const tot = x.del + x.dim, h = tot / wmx * 52;
-          return `<div class="${x.d === tIso ? 'today' : ''} "><span class="bar" style="height:${Math.max(4, h).toFixed(0)}px">${tot ? pp.map(p => `<i class="bg-${p}" style="height:${((p === 'A' ? x.dim : x.del) / tot * 100).toFixed(1)}%"></i>`).join('') : ''}</span>${x.d === tIso ? 'Hari ini' : DN[x.dow]}</div>`; }).join('')}</div>
-        ${wt > 0 ? `<div class="split2l n" style="margin-top:8px">${pp.map((k, i) => `<span style="display:flex;align-items:center;gap:6px">${i ? '' : av(k, 20)}<b>${fmt(k === 'A' ? wA : wB)}</b>${i ? av(k, 20) : ''}</span>`).join('')}</div>` : ''}
-        ${m ? `<button class="mline n">Bulan ini <b>${fmt(m.total)}</b> · ${m.n} transaksi<span class="ms" aria-hidden="true">chevron_right</span></button>` : ''}`;
-      const ml = $('monthCard').querySelector('.mline'); if (ml) ml.onclick = () => setView('stats');
+    const m = info.month;
+    $('monthCard').classList.toggle('hide', !m);
+    if (m){
+      const chg = m.prev ? m.total / m.prev - 1 : 0;
+      $('monthCard').innerHTML = `<button class="mcard">
+        <div class="m"><div style="font-size:13px;color:var(--on2)">Talangan bulan ini</div>
+          <div class="v n">${fmt(m.total)}</div>
+          <div class="t2 n">${m.n} transaksi${m.prev ? ` · <span class="${chg>0?'up':'down'}">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}%</span>` : ''}</div></div>
+        <span class="ms" aria-hidden="true" style="color:var(--on2)">chevron_right</span></button>
+        ${m.total > 0 ? (() => {
+          const a = ME === 'B' ? ['B', m.del] : ['A', m.dim], b = ME === 'B' ? ['A', m.dim] : ['B', m.del];
+          const pa = a[1] / (m.total || 1) * 100;
+          return `<div class="split2"><i class="bg-${a[0]}" style="width:${pa}%"></i><i class="bg-${b[0]}" style="width:${100-pa}%"></i></div>
+            <div class="split2l n"><span style="display:flex;align-items:center;gap:6px">${av(a[0], 20)}<b>${fmt(a[1])}</b></span><span style="display:flex;align-items:center;gap:6px"><b>${fmt(b[1])}</b>${av(b[0], 20)}</span></div>`; })() : ''}`;
+      $('monthCard').querySelector('button').onclick = () => setView('stats');
     }
     histStale = true; payStale = true;
     if (view === 'hist') loadHist();          // misalnya habis hapus dari tab Riwayat
@@ -1714,17 +1704,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // Terakhir: catatan offline yang belum terkirim tampil paling atas
   function renderRecent(){
-    // ada yang belum lunas → itu yang tampil (yang membentuk saldo); semua lunas → transaksi terakhir
-    const un = state.unpaid || [], showUn = un.length > 0, src = showUn ? un : state.recent;
-    $('recentT').textContent = showUn ? 'Belum lunas' : 'Terakhir';
-    $('seeAll').textContent = showUn && state.nUnpaid > 5 ? `Lihat semua (${state.nUnpaid})` : 'Lihat semua';
-    const rec = src.slice(0, 5);
+    const rec = state.recent.slice(0, 5);
     const pend = Q.map((x, qi) => { const p = x.payload, d = p.date.split('-').map(Number);
       return `<button class="tx pend ${x.err ? 'qerr' : ''}" data-q="${qi}" aria-label="${esc(p.desc)}, ${x.err ? 'gagal terkirim' : 'belum terkirim'}">${cicBy(p.desc, p.by)}
         <div class="m"><div class="t1">${esc(p.desc)}</div><div class="t2 n">${d[2]} ${MON[d[1]-1]}</div></div>
         <div class="e n"><b class="c-${p.by}">${fmt(p.mode==='split' ? p.total : p.amount)}</b><small><span class="ms" aria-hidden="true" style="font-size:16px">${x.err ? 'error' : 'cloud_off'}</span></small></div></button>`; }).join('');
     $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true)).join('') : (pend ? '' : '<div class="empty">Belum ada transaksi</div>'));
-    bindTx($('recentList'), src);
+    bindTx($('recentList'), state.recent);
     $('recentList').querySelectorAll('.tx[data-q]').forEach(el => el.onclick = () => {
       const item = Q[+el.dataset.q]; if (!item) return;
       snack(item.err ? `Ditolak: ${item.err}` : 'Belum terkirim. Dikirim otomatis saat online.', 'Hapus', () => dropQ(item));
@@ -1746,7 +1732,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     </button>`;
   }
   function bindTx(box, list){ box.querySelectorAll('.tx[data-i]').forEach(el => el.onclick = () => openSheet(list[+el.dataset.i])); }
-  $('seeAll').onclick = () => { if ((state.unpaid || []).length) { HS.st = 'open'; HS.by = ''; HS.cat = ''; } setView('hist'); };
+  $('seeAll').onclick = () => setView('hist');
 
   // ---------- Riwayat ----------
   const HS = { all: [], q: '', st: '', by: '', cat: '', shown: 0, list: [] };
@@ -2185,7 +2171,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     hit.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') pick(e); });
   }
 
-  const isoLocalOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const S_NOW = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
   function renderStats(s){
