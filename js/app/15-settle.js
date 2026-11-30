@@ -140,7 +140,8 @@ function paintPay(){
         <div><span>Sisa</span><span style="font-weight:600">${fmt(Math.max(0, P.total - P.amount))}</span></div>
       </div>
     </section>` : '';
-  const lim = P.all ? P.rows.length : Math.max(kk + 5, 12);
+  // awalnya cukup 5 baris (kalau bayar sebagian: sampai batas centang + 2), sisanya lewat "Lihat semua"
+  const lim = P.all ? P.rows.length : P.partial || !full ? Math.max(kk + 2, 5) : 5;
   $('payList').innerHTML = P.rows.slice(0, lim).map((r, i) => {
       const inn = i < kk, sign = r.by !== P.payer ? 1 : -1;
       return (i === kk && kk > 0 ? '<div class="cut"></div>' : '') + `
@@ -150,7 +151,7 @@ function paintPay(){
         <div class="m"><div class="t1">${esc(r.desc)}</div><div class="t2">${esc(r.label)}</div></div>
         <div class="e n"><span class="c-${r.by}">${sign>0?'':'−'}${fmt(r.amt)}</span><small>${P.cum[i+1]<0?'−':''}${fmt(Math.abs(P.cum[i+1]))}</small></div>
       </button>`; }).join('') +
-    (!P.all && P.rows.length > lim ? `<button class="more" id="payAll">Tampilkan semua (${P.rows.length})</button>` : '');
+    (!P.all && P.rows.length > lim ? `<button class="more" id="payAll">Lihat semua (${P.rows.length})</button>` : '');
 
   const body = $('payBody');
   const pb = $('payPartBtn'); if (pb) pb.onclick = () => { P.partial = true; paintPay(); const x = $('payAmt'); x.focus(); x.select(); };
@@ -179,15 +180,17 @@ function paintPay(){
 
 function logCard(){
   if (!P.log.length) return '';
+  const show = P.logAll ? P.log : P.log.slice(0, 3);   // 3 terakhir dulu, sisanya lewat "Lihat semua"
   return `<section class="card"><div class="ch"><h2>Riwayat pelunasan</h2></div>
-    ${P.log.map((l, i) => `<div class="lg">
+    ${show.map((l, i) => `<div class="lg">
       ${av(l.payer, 32)}
       <div class="m"><div class="n">${fmt(l.paid)}</div>
         <div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>
       ${i===0 && l.undo !== false ? `<button class="undo" data-row="${l.row}">Batalkan</button>` : ''}
-    </div>`).join('')}</section>`;
+    </div>`).join('')}${!P.logAll && P.log.length > 3 ? `<button class="more" id="logAll">Lihat semua (${P.log.length})</button>` : ''}</section>`;
 }
 function bindLog(){
+  const la = $('logAll'); if (la) la.onclick = () => { P.logAll = true; const c = la.closest('section'); c.outerHTML = logCard(); bindLog(); };
   const u = document.querySelector('#payBody .undo'); if (!u) return;
   u.onclick = () => {
     if (!u.classList.contains('arm')){ u.classList.add('arm'); u.textContent = 'Yakin?'; return; }
