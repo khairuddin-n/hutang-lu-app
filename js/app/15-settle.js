@@ -181,7 +181,7 @@ function paintPay(){
 function logCard(){
   if (!P.log.length) return '';
   const show = P.logAll ? P.log : P.log.slice(0, 3);   // 3 terakhir dulu, sisanya lewat "Lihat semua"
-  return `<section class="card"><div class="ch"><h2>Riwayat pelunasan</h2></div>
+  return `<section class="card"><div class="ch"><h2>Riwayat bayar</h2></div>
     ${show.map((l, i) => `<div class="lg">
       ${av(l.payer, 32)}
       <div class="m"><div class="n">${fmt(l.paid)}</div>
