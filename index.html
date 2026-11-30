@@ -2138,7 +2138,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!segs.length) segs.push({ who: P[0].v > 0 ? 'A' : P[0].v < 0 ? 'B' : 'Z', pts: [[x(0), y(P[0].v)], [x(0), y(P[0].v)]] });
     const col = k => k === 'A' ? 'dim' : k === 'B' ? 'del' : 'on2';
     const d = q => q.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-    return `<svg class="sch psvg" viewBox="0 0 ${PW} ${PH + 20}" role="img" aria-label="Perjalanan saldo">
+    return `<svg class="sch psvg" viewBox="0 0 ${PW} ${PH + 8}" role="img" aria-label="Perjalanan saldo">
       <line x1="0" x2="${w + 4}" y1="0" y2="0" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="4" text-anchor="end">${shortRp(top)}</text>
       <line x1="0" x2="${w + 4}" y1="${PH}" y2="${PH}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="${PH + 4}" text-anchor="end">${shortRp(top)}</text>
       <text x="4" y="14" class="plab" style="fill:var(--dim)">${esc(NAME('A'))} utang ↑</text>
@@ -2149,7 +2149,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <line class="pcur" x1="0" x2="0" y1="0" y2="${PH}" style="stroke:var(--on2)" stroke-width=".75" opacity="0"/>
       <circle class="pdot" cx="${x(n - 1).toFixed(1)}" cy="${y(P[n - 1].v).toFixed(1)}" r="4" style="fill:var(--${col(P[n - 1].v > 0 ? 'A' : P[n - 1].v < 0 ? 'B' : 'Z')})"/>
       <rect class="phit" x="0" y="0" width="${w}" height="${PH}" fill="transparent"/>
-      <text x="0" y="${PH + 16}">${esc(dLabel(P[0].d))}</text><text x="${w}" y="${PH + 16}" text-anchor="end">${P[n - 1].d === todayIso() ? 'hari ini' : esc(dLabel(P[n - 1].d))}</text>
     </svg>`;
   }
   const dLabel = iso => { const [yy, mm, dd] = iso.split('-').map(Number); return `${dd} ${MON[mm - 1]}${yy !== new Date().getFullYear() ? ' ' + String(yy).slice(2) : ''}`; };
