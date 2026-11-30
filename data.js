@@ -447,11 +447,10 @@
     const dayBefore = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - 1); return isoOf(d); };
     let path;
     if (ALL) {
-      // titik tiap minggu supaya naik-turun di tengah bulan (dan pelunasan) tetap terlihat
+      // titik tiap hari supaya setiap pergantian arah utang (walau cuma beberapa hari) tetap terlihat
       path = [{ d: dayBefore(bars[0].k + '-01'), v: balAt(dayBefore(bars[0].k + '-01')) }];
       const d = new Date(bars[0].k + '-01T12:00:00');
-      for (;;) { d.setDate(d.getDate() + 7); const iso = isoOf(d); if (iso >= now) break; path.push({ d: iso, v: balAt(iso) }); }
-      path.push({ d: now, v: balAt(now) });
+      for (;;) { const iso = isoOf(d); path.push({ d: iso, v: balAt(iso) }); if (iso >= now) break; d.setDate(d.getDate() + 1); }
     } else {
       path = [{ d: dayBefore(sel + '-01'), v: balAt(dayBefore(sel + '-01')) }];
       for (const b of bars) { const iso = sel + '-' + b.k; if (iso > now) break; path.push({ d: iso, v: balAt(iso) }); }
