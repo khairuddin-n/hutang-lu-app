@@ -289,7 +289,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .seg.sm button{ height:36px; font-size:13px; }
   .lbl{ font-size:13px; color:var(--on2); margin:0 0 8px 2px; }
   .calcbar{ display:flex; align-items:center; gap:6px; margin-top:8px; }
-  .calcbar button{ min-width:44px; height:40px; border:0; border-radius:12px; background:var(--tile); color:var(--on); font:inherit; font-size:20px; font-weight:600; cursor:pointer; }
+  .calcbar.mini{ margin-top:4px; } .calcbar.mini .cres{ text-align:left; font-size:13px; } .calcbar.empty{ display:none; }
+  .calcbar button{ min-width:38px; height:40px; border:0; border-radius:12px; background:var(--tile); color:var(--on); font:inherit; font-size:20px; font-weight:600; cursor:pointer; }
   .calcbar button[data-op="="]{ background:var(--brand); color:var(--onbrand); }
   .calcbar .cres{ flex:1; text-align:right; color:var(--on2); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .inp{ display:flex; align-items:center; gap:8px; background:var(--tile); border-radius:14px; padding:0 14px; min-height:52px; border:1.5px solid transparent; min-width:0; }
@@ -659,14 +660,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           <div id="items"></div>
           <button class="addi" id="addItem"><span class="ms" aria-hidden="true" style="font-size:18px">add</span>Tambah item</button>
           <div class="feerow"><div class="lbl"><label for="fee">Ongkir + layanan</label><button type="button" class="tip" data-tip="Dibagi rata berdua." aria-label="Info"><span class="ms" aria-hidden="true">info</span></button></div>
-            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
+            <div class="inp"><span class="pre">Rp</span><input id="fee" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0"></div></div>
         </section>
       </div>
 
       <!-- NOMINAL (langsung) / TOTAL DI STRUK (rincian per item) -->
       <section class="card" id="amtCard">
         <div class="lbl"><label for="amount" id="amtLabel">Nominal</label></div>
-        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-calc placeholder="0">
+        <div class="inp big"><span class="pre">Rp</span><input id="amount" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0">
           <button type="button" class="scanin hide" id="scanGal" aria-label="Scan struk dari galeri"><span class="ms" aria-hidden="true">photo_library</span></button><button type="button" class="scanin hide" id="scanBtn" aria-label="Foto struk dengan kamera"><span class="ms" aria-hidden="true">photo_camera</span></button></div>
         <div class="scanst hide" id="scanStat" role="status"></div>
         <button type="button" class="itemlink" id="itemsOpen"><span class="ms" aria-hidden="true">receipt_long</span>Rincian per item</button>
@@ -934,24 +935,30 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const out = fmtN(v);
     if (out !== el.value){ el.value = out; el.dispatchEvent(new Event('input', { bubbles:true })); }
   }
-  // Kolom nominal: keypad angka; huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
-  // Kalkulator tetap ada: tombol + − × ÷ = muncul di bawah kolom yang sedang diisi ("5.000+2.000" → "7.000").
+  // Kolom nominal: keypad telepon (angka + − * / ( ) di Android); huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
+  // Kalkulator: "5.000+2.000" → "7.000" saat Enter/pindah kolom; hasil sementara tampil kecil di bawah kolom.
+  // iPhone: keypad teleponnya tidak punya − / ( ), jadi di sana saja muncul baris tombol operator.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const groupDigits = v => { const d = String(v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; };
   const tidyCalc = v => String(v).replace(/[*xX]/g, '×').replace(/[\/:]/g, '÷').replace(/[−–]/g, '-')
-    .replace(/[^\d+\-×÷]/g, '')                       // titik lama ikut dibuang, nanti dipasang ulang
-    .replace(/^[+\-×÷]+/, '')                         // tidak boleh diawali operator
+    .replace(/[^\d+\-×÷()]/g, '')                     // titik lama ikut dibuang, nanti dipasang ulang
+    .replace(/^[+\-×÷)]+/, '')                        // tidak boleh diawali operator
     .replace(/[+\-×÷]+(?=[+\-×÷])/g, '')              // dua operator berurutan → pakai yang terakhir
     .replace(/\d+/g, groupDigits);
   const sig = t => t.replace(/\./g, '').length;      // posisi kursor dihitung tanpa titik ribuan
   const calcBar = document.createElement('div');
   calcBar.className = 'calcbar'; calcBar.setAttribute('role', 'toolbar'); calcBar.setAttribute('aria-label', 'Kalkulator');
-  calcBar.innerHTML = [['+','Tambah'],['-','Kurang'],['×','Kali'],['÷','Bagi']].map(([o, l]) => `<button type="button" data-op="${o}" aria-label="${l}">${o === '-' ? '−' : o}</button>`).join('')
-    + '<span class="cres n" aria-live="polite"></span><button type="button" data-op="=" aria-label="Hitung">=</button>';
+  calcBar.innerHTML = IOS
+    ? [['+','Tambah'],['-','Kurang'],['×','Kali'],['÷','Bagi'],['(','Kurung buka'],[')','Kurung tutup']].map(([o, l]) => `<button type="button" data-op="${o}" aria-label="${l}">${o === '-' ? '−' : o}</button>`).join('')
+      + '<span class="cres n" aria-live="polite"></span><button type="button" data-op="=" aria-label="Hitung">=</button>'
+    : '<span class="cres n" aria-live="polite"></span>';
+  if (!IOS) calcBar.classList.add('mini');
   let calcEl = null;
   const calcShow = () => {
     const r = calcBar.querySelector('.cres'), v = calcEl ? calcEl.value : '';
-    const n = /\d[+\-×÷]\d/.test(v) ? num(v) : NaN;
+    const n = /\d\)*[+\-×÷]\(*\d/.test(v) ? num(v.replace(/[+\-×÷(]+$/, '')) : NaN;   // kurung yang belum ditutup dianggap tertutup
     r.textContent = isFinite(n) && n >= 0 ? '= ' + fmtN(n) : '';
+    calcBar.classList.toggle('empty', !IOS && !r.textContent);
   };
   calcBar.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus, keyboard tidak tertutup
   calcBar.addEventListener('click', e => {
@@ -1430,7 +1437,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       d.innerHTML = `
         <div class="r1">
           <div class="inp"><input placeholder="Item ${i+1}" value="${esc(it.name)}" data-k="name" aria-label="Nama item ${i+1}"></div>
-          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
+          <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
         </div>
         <div class="r2">
           <div class="seg sm" role="group" aria-label="Pemilik item ${i+1}">
@@ -2169,7 +2176,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       </section>
       ${ro ? `<button class="btn raised" id="billWa" style="width:100%;margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
       <section class="card">
-        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
+        <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
         <div id="payPart"></div>
       </section>
       <div id="paySum"></div>
