@@ -319,8 +319,12 @@
   // Riwayat pelunasan (maks 10) di metadata; hanya yang terakhir bisa dibatalkan.
   function settleData() {
     const rows = DB.tx.filter(t => !t.paid).map(t => ({ row: t.row, key: t.key, date: t.date, label: label(t.date), desc: t.desc, by: t.by, amt: r2(owed(t)) }));
-    const log = md('hl_log', []).slice(-5).reverse().map(l => ({ row: l.id, payer: l.payer, paid: l.paid, n: l.n, diff: l.diff,
-      when: l.t ? label(isoOf(new Date(l.t))) : '' }));
+    // riwayat: pelunasan lewat app (hl_log, bisa dibatalkan yang terakhir) + pelunasan lama yang dicatat di hl_pays
+    const L = md('hl_log', []), byId = {}; L.forEach(l => { byId[l.id] = l; });
+    const lastId = L.length ? L[L.length - 1].id : null;
+    const log = pays().list.slice().reverse().slice(0, 20).map(x => { const l = byId[x.id];
+      return { row: x.id, payer: l ? l.payer : x.p, paid: l ? l.paid : x.c, n: l ? l.n : null, diff: l ? l.diff : 0,
+               when: x.t ? label(isoOf(new Date(x.t))) : '', undo: x.id === lastId }; });
     return { rows, log };
   }
   async function getSettle() { await load(); return settleData(); }

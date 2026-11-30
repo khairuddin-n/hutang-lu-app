@@ -2550,8 +2550,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       ${P.log.map((l, i) => `<div class="lg">
         ${av(l.payer, 32)}
         <div class="m"><div class="n">${fmt(l.paid)}</div>
-          <div class="t2 n">${esc(l.when)} · ${l.n} transaksi</div></div>
-        ${i===0 ? `<button class="undo" data-row="${l.row}">Batalkan</button>` : ''}
+          <div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>
+        ${i===0 && l.undo !== false ? `<button class="undo" data-row="${l.row}">Batalkan</button>` : ''}
       </div>`).join('')}</section>`;
   }
   function bindLog(){
