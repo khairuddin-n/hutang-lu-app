@@ -3,7 +3,7 @@ const HS = { all: [], q: '', st: '', by: '', cat: '', shown: 0, list: [] };
 // Filter: satu chip per jenis (Status · Dibayar · Kategori). Ketuk → pilihan dari bawah; aktif → chip berisi nilainya + ×.
 // Ada filter aktif → tombol × "hapus semua" di awal baris.
 const HG = {
-  st: { title: 'Status', all: 'Semua status', opts: () => [['open', 'Belum lunas', 'schedule', 'k-other'], ['paid', 'Lunas', 'check_circle', 'k-sport']] },
+  st: { title: 'Status', all: 'Semua status', opts: () => [['open', 'Belum lunas', 'schedule', 'k-other'], ['paid', 'Lunas', 'check_circle', 'k-pay']] },
   by: { title: 'Dibayar', all: 'Semua', opts: () => (ME === 'B' ? ['B', 'A'] : ['A', 'B']).map(k => [k, NAME(k), null, null]) },
   cat: { title: 'Kategori', all: 'Semua kategori', opts: () => CATS.map(c => [c[0], c[0], c[1], c[2]]).concat([['Pelunasan', 'Pelunasan', 'handshake', 'k-other']]) }
 };

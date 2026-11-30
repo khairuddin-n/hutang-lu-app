@@ -72,7 +72,7 @@ function billCard(detail){
     if (!g || g.key !== key){ g = { key, name: `${MONF[x.m]} ${x.y}`, v: 0 }; months.push(g); }
     g.v += r.by !== P.payer ? r.amt : -r.amt;
   });
-  if (months.length > 1) sections.push({ head: 'Per bulan', rows: months.map(m => ({ l: m.name, r: (m.v < 0 ? '−' : '') + fmtR(Math.abs(m.v)), col: m.v < 0 ? '#137333' : null })) });
+  if (months.length > 1) sections.push({ head: 'Per bulan', rows: months.map(m => ({ l: m.name, r: (m.v < 0 ? '−' : '') + fmtR(Math.abs(m.v)), col: m.v < 0 ? accentLight() : null })) });
   const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
   if (partial) sections.push({ head: 'Rencana bayar', rows: [{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }] });
   if (detail){
@@ -87,7 +87,7 @@ function billCard(detail){
 function proofCard(payer, amount, k, sum){
   const left = payer === 'A' ? digits(sum.netA) : digits(sum.netB);
   const back = payer === 'A' ? digits(sum.netB) : digits(sum.netA);
-  const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : { l: 'Semua lunas', r: '✓', col: '#137333' };
+  const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : { l: 'Semua lunas', r: '✓', col: accentLight() };
   return { date: todayLbl(), from: payer, to: other(payer), amount, sub: `Pembayaran · ${k} transaksi lunas`, sections: [{ head: 'Status', rows: [row] }] };
 }
 

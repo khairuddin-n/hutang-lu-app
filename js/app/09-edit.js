@@ -7,7 +7,7 @@ function openSheet(r){
   $('shFacts').innerHTML = `<div><span>Dibayar</span>${av(r.by, 22)}</div>` +
     (w.G>0 ? `<div><span>Total</span><span>${fmt(w.G)}</span></div>` : '') +
     `<div><span>Utang</span><span style="display:flex;align-items:center;gap:8px">${av(deb, 22)}<b class="c-${r.by}" style="font-weight:600">${fmt(owed)}</b></span></div>` +
-    (r.paid ? `<div><span>Status</span><span style="color:var(--green);font-weight:600">Lunas</span></div>` : '');
+    (r.paid ? `<div><span>Status</span><span style="color:var(--pri);font-weight:600">Lunas</span></div>` : '');
   $('shCatBox').classList.toggle('hide', ADJ.test(r.desc));
   catChips($('shCats'), catOf(r.desc)[0], pickCatSheet);
   $('shAct').classList.toggle('hide', !!r.paid);
