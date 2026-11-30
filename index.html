@@ -369,14 +369,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   /* Statistik */
   .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:10px; }
   .stickhd .topbar{ position:static; }
-  .pstrip{ margin-top:0; }
+  .pstrip{ margin:0; padding:0 16px; }
   .pstrip .sep{ flex:none; width:1px; align-self:stretch; margin:6px 2px; background:var(--line); }
   .bdet{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:24px; margin-top:8px; font-size:13px; }
   .bdet b{ font-weight:600; } .bdet .pp{ display:flex; align-items:center; gap:6px; }
-  .bdet .avgk{ display:flex; align-items:center; gap:6px; color:var(--on2); } .bdet .avgk i{ display:block; width:16px; border-top:2px dashed var(--brand); }
+  .bdet .avgk{ display:flex; align-items:center; gap:6px; color:var(--on2); } .bdet .avgk i{ display:block; width:16px; border-top:1px dashed var(--brand); }
   .bdet .t2{ color:var(--on2); }
   .psvg .phit{ cursor:crosshair; touch-action:pan-y; }
-  .ptag{ display:flex; align-items:center; gap:2px; opacity:.85; } .ptag .ms{ font-size:14px; color:var(--on2); }
   .sch .bg{ cursor:pointer; transition:opacity .15s; }
   .sch{ display:block; width:100%; height:auto; overflow:visible; }
   .sch text{ font-size:11px; fill:var(--on2); font-family:inherit; }
@@ -2041,12 +2040,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const today = new Date(), tKey = s.all ? S_NOW() : (s.ym === S_NOW() ? String(today.getDate()).padStart(2, '0') : '');
     const tick = s.all ? (n > 18 ? 3 : n > 9 ? 2 : 1) : 7;
     const lab = (b, i) => s.all ? (i % tick === 0 || i === n - 1) : (i === 0 || (i + 1) % tick === 1 && i > 0 || i === n - 1) && !(i === n - 2);
-    const grid = [0, .5, 1].map(f => `<line x1="0" x2="${W - R + 4}" y1="${y(top * f).toFixed(1)}" y2="${y(top * f).toFixed(1)}" style="stroke:var(--line)" ${f ? 'stroke-dasharray="2 3"' : ''}/>
+    const grid = [0, .5, 1].map(f => `<line x1="0" x2="${W - R + 4}" y1="${y(top * f).toFixed(1)}" y2="${y(top * f).toFixed(1)}" style="stroke:var(--line)" stroke-width="${f ? .6 : 1}" ${f ? 'stroke-dasharray="1 4" opacity=".8"' : ''}/>
       <text x="${W}" y="${(y(top * f) + 4).toFixed(1)}" text-anchor="end">${f ? shortRp(top * f) : '0'}</text>`).join('');
     const avgY = y(s.avg);
     return `<svg class="sch" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Grafik ${s.all ? 'per bulan' : 'harian'}">
       ${grid}
-      ${s.avg > 0 ? `<line x1="0" x2="${W - R + 4}" y1="${avgY.toFixed(1)}" y2="${avgY.toFixed(1)}" style="stroke:var(--brand)" stroke-width="1.5" stroke-dasharray="5 4"/>` : ''}
+      ${s.avg > 0 ? `<line x1="0" x2="${W - R + 4}" y1="${avgY.toFixed(1)}" y2="${avgY.toFixed(1)}" style="stroke:var(--brand)" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>` : ''}
       ${s.bars.map((b, i) => { const cx = L + (i + .5) * cw, x = cx - bw / 2, tot = b.del + b.dim; let yy = H;
         const segs = tot ? pp.map((p, j) => { const h = val(b, p) / top * H; if (h <= 0) return ''; yy -= h;
           const isTop = pp.slice(j + 1).every(q => !val(b, q));
@@ -2069,50 +2068,61 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       det.innerHTML = `<b>${esc(when)}</b>` + (b.del + b.dim ? PP().map(p => `<span class="pp">${av(p, 18)}${fmt(p === 'A' ? b.dim : b.del)}</span>`).join('') : '<span class="t2">tidak ada transaksi</span>');
     });
   }
-  // Perjalanan saldo: nol di tengah. Di atas garis = A utang ke B, di bawah = B utang ke A (warna & avatar orang yang berutang).
-  // Skala rupiah di kanan, ketuk grafik untuk melihat saldo pada tanggal itu.
+  // Perjalanan saldo: besarnya utang dari waktu ke waktu. 0 (lunas) selalu di bawah, naik = utang makin besar.
+  // Warna garis = orang yang sedang berutang (bisa berganti di tengah periode). Geser jari untuk membaca tanggal tertentu.
+  const PW = 326, PR = 34, PH = 110;
+  function pathGeo(s){
+    const P = s.path, n = P.length, w = PW - PR, top = niceMax(Math.max(...P.map(p => Math.abs(p.v)), 1));
+    return { P, n, w, top, x: i => n > 1 ? i / (n - 1) * w : w / 2, y: v => PH - Math.abs(v) / top * PH };
+  }
   function pathChart(s){
-    const P = s.path, n = P.length, W = 326, R = 34, H = 120, w = W - R;
-    const vs = P.map(p => p.v), mx = niceMax(Math.max(...vs.map(Math.abs), 1));
-    let hi = Math.max(0, ...vs) > 0 ? mx : mx * .25, lo = Math.min(0, ...vs) < 0 ? -mx : -mx * .25;
-    const y = v => (hi - v) / (hi - lo) * H, x = i => n > 1 ? i / (n - 1) * w : w / 2, y0 = y(0);
-    const line = P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
-    const area = `${line} L${x(n - 1).toFixed(1)},${y0.toFixed(1)} L0,${y0.toFixed(1)} Z`;
-    const ticks = [hi, 0, lo].filter(v => Math.abs(v) >= mx * .9 || v === 0);
-    const [up, dn] = [['A','B'], ['B','A']];
-    const tag = (pair, yy) => `<foreignObject x="4" y="${yy}" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="ptag">${av(pair[0], 18)}<span class="ms" aria-hidden="true">arrow_forward</span>${av(pair[1], 18)}</div></foreignObject>`;
-    return `<svg class="sch psvg" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Perjalanan saldo">
-      <defs><clipPath id="pcA"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="pcB"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath></defs>
-      ${ticks.map(v => `<line x1="0" x2="${w + 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line)" ${v ? 'stroke-dasharray="2 3"' : 'stroke-width="1.5"'}/><text x="${W}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v ? shortRp(Math.abs(v)) : '0'}</text>`).join('')}
-      <path d="${area}" clip-path="url(#pcA)" style="fill:var(--dim)" opacity=".28"/><path d="${area}" clip-path="url(#pcB)" style="fill:var(--del)" opacity=".28"/>
-      <path d="${line}" fill="none" style="stroke:var(--on)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      ${tag(up, 4)}${tag(dn, H - 26)}
-      <line class="pcur" x1="0" x2="0" y1="0" y2="${H}" style="stroke:var(--on2)" stroke-dasharray="2 2" opacity="0"/>
-      <circle class="pdot" cx="${x(n - 1).toFixed(1)}" cy="${y(P[n - 1].v).toFixed(1)}" r="4.5" style="fill:var(--on)"/>
-      <rect class="phit" x="0" y="0" width="${w}" height="${H}" fill="transparent"/>
-      <text x="0" y="${H + 15}">${esc(dLabel(P[0].d))}</text><text x="${w}" y="${H + 15}" text-anchor="end">${P[n - 1].d === todayIso() ? 'hari ini' : esc(dLabel(P[n - 1].d))}</text>
+    const { P, n, w, top, x, y } = pathGeo(s);
+    // potong garis di titik nol supaya tiap potongan punya satu warna (orang yang berutang)
+    const pts = [];
+    P.forEach((p, i) => {
+      if (i && P[i - 1].v * p.v < 0) { const t = P[i - 1].v / (P[i - 1].v - p.v); pts.push({ X: x(i - 1) + t * (x(i) - x(i - 1)), v: 0 }); }
+      pts.push({ X: x(i), v: p.v });
+    });
+    const segs = []; let cur = null, last = 'Z';
+    for (let i = 1; i < pts.length; i++) {
+      const m = pts[i - 1].v + pts[i].v, who = m > 0 ? 'A' : m < 0 ? 'B' : last; last = who;
+      if (!cur || cur.who !== who) { cur = { who, pts: [[pts[i - 1].X, y(pts[i - 1].v)]] }; segs.push(cur); }
+      cur.pts.push([pts[i].X, y(pts[i].v)]);
+    }
+    if (!segs.length) segs.push({ who: P[0].v > 0 ? 'A' : P[0].v < 0 ? 'B' : 'Z', pts: [[x(0), y(P[0].v)], [x(0), y(P[0].v)]] });
+    const col = w => w === 'A' ? 'dim' : w === 'B' ? 'del' : 'on2';
+    const d = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    return `<svg class="sch psvg" viewBox="0 0 ${PW} ${PH + 20}" role="img" aria-label="Perjalanan saldo">
+      <line x1="0" x2="${w + 4}" y1="${PH}" y2="${PH}" style="stroke:var(--line)"/><text x="${PW}" y="${PH + 4}" text-anchor="end">0</text>
+      <line x1="0" x2="${w + 4}" y1="0" y2="0" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="4" text-anchor="end">${shortRp(top)}</text>
+      ${segs.map(g => `<path d="${d(g.pts)} L${g.pts[g.pts.length - 1][0].toFixed(1)},${PH} L${g.pts[0][0].toFixed(1)},${PH} Z" style="fill:var(--${col(g.who)})" opacity=".12"/>`).join('')}
+      ${segs.map(g => `<path d="${d(g.pts)}" fill="none" style="stroke:var(--${col(g.who)})" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+      <line class="pcur" x1="0" x2="0" y1="0" y2="${PH}" style="stroke:var(--on2)" stroke-width=".75" opacity="0"/>
+      <circle class="pdot" cx="${x(n - 1).toFixed(1)}" cy="${y(P[n - 1].v).toFixed(1)}" r="4" style="fill:var(--${col(P[n - 1].v > 0 ? 'A' : P[n - 1].v < 0 ? 'B' : 'Z')})"/>
+      <rect class="phit" x="0" y="0" width="${w}" height="${PH}" fill="transparent"/>
+      <text x="0" y="${PH + 16}">${esc(dLabel(P[0].d))}</text><text x="${w}" y="${PH + 16}" text-anchor="end">${P[n - 1].d === todayIso() ? 'hari ini' : esc(dLabel(P[n - 1].d))}</text>
     </svg>`;
   }
   const dLabel = iso => { const [yy, mm, dd] = iso.split('-').map(Number); return `${dd} ${MON[mm - 1]}${yy !== new Date().getFullYear() ? ' ' + String(yy).slice(2) : ''}`; };
   const balTxt = (v, d) => `<b>${esc(d)}</b>` + (Math.round(v) ? `<span class="pp">${av(v > 0 ? 'A' : 'B', 18)}<span class="ms" aria-hidden="true" style="font-size:16px">arrow_forward</span>${av(v > 0 ? 'B' : 'A', 18)}${fmt(Math.abs(v))}</span>` : '<span class="pp">lunas</span>');
   function bindPath(s){
     const svg = document.querySelector('#statsBody .psvg'), det = $('pDet'); if (!svg || !det) return;
-    const P = s.path, n = P.length, w = 326 - 34, H = 120;
-    const vs = P.map(p => p.v), mx = niceMax(Math.max(...vs.map(Math.abs), 1));
-    const hi = Math.max(0, ...vs) > 0 ? mx : mx * .25, lo = Math.min(0, ...vs) < 0 ? -mx : -mx * .25, y = v => (hi - v) / (hi - lo) * H;
-    const last = () => { det.innerHTML = balTxt(P[n - 1].v, P[n - 1].d === todayIso() ? 'Hari ini' : dLabel(P[n - 1].d)); };
-    last();
+    const { P, n, w, x, y } = pathGeo(s);
+    const show = i => { det.innerHTML = balTxt(P[i].v, i === n - 1 && P[i].d === todayIso() ? 'Hari ini' : dLabel(P[i].d)); };
+    show(n - 1);
     const pick = ev => {
-      const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * 326;
-      const i = Math.max(0, Math.min(n - 1, Math.round(sx / w * (n - 1)))), X = n > 1 ? i / (n - 1) * w : w / 2;
-      svg.querySelector('.pcur').setAttribute('x1', X); svg.querySelector('.pcur').setAttribute('x2', X); svg.querySelector('.pcur').setAttribute('opacity', 1);
-      const d = svg.querySelector('.pdot'); d.setAttribute('cx', X); d.setAttribute('cy', y(P[i].v));
-      det.innerHTML = balTxt(P[i].v, dLabel(P[i].d));
+      const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * PW;
+      const i = Math.max(0, Math.min(n - 1, Math.round(sx / w * (n - 1))));
+      const c = svg.querySelector('.pcur'); c.setAttribute('x1', x(i)); c.setAttribute('x2', x(i)); c.setAttribute('opacity', 1);
+      const d = svg.querySelector('.pdot'); d.setAttribute('cx', x(i)); d.setAttribute('cy', y(P[i].v));
+      d.style.fill = `var(--${P[i].v > 0 ? 'dim' : P[i].v < 0 ? 'del' : 'on2'})`;
+      show(i);
     };
     const hit = svg.querySelector('.phit');
     hit.addEventListener('pointerdown', e => { pick(e); hit.setPointerCapture(e.pointerId); });
     hit.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') pick(e); });
   }
+
   const S_NOW = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
   function renderStats(s){
@@ -2120,7 +2130,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (s.months) {
       const yNow = new Date().getFullYear(), list = s.months.slice().reverse();
       $('mChips').innerHTML = list.map((m, i) => { const [y, mm] = m.ym.split('-').map(Number);
-        const lb = MON[mm - 1] + (y !== yNow || mm === 1 || i === 0 ? ' ' + String(y).slice(2) : '');
+        const lb = MON[mm - 1] + (y !== yNow ? ' ' + String(y).slice(2) : '');
         return `<button class="chip" role="tab" data-ym="${m.ym}" aria-label="${esc(m.label)}">${lb}</button>`; }).join('') +
         '<span class="sep" aria-hidden="true"></span><button class="chip" role="tab" data-ym="all">Semua</button>';
       $('mChips').querySelectorAll('.chip').forEach(b => b.onclick = () => loadStats(b.dataset.ym));

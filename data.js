@@ -412,7 +412,7 @@
       const ks = [];
       for (let [y, mm] = first.split('-').map(Number); `${y}-${pad(mm)}` <= lastK; mm === 12 ? (y++, mm = 1) : mm++) ks.push(`${y}-${pad(mm)}`);
       const by = {}; spend.forEach(t => add(by[t.date.slice(0, 7)] || (by[t.date.slice(0, 7)] = blank()), t));
-      bars = ks.map(k => Object.assign({ k, label: MON[Number(k.slice(5)) - 1] + (k.slice(5) === '01' || k === ks[0] ? ' ' + k.slice(2, 4) : '') }, by[k] || blank()));
+      bars = ks.map(k => Object.assign({ k, label: MON[Number(k.slice(5)) - 1] + (Number(k.slice(0, 4)) !== today.getFullYear() ? ' ' + k.slice(2, 4) : '') }, by[k] || blank()));
       avgLabel = 'bulan';
     } else {
       const nd = new Date(sy, sm, 0).getDate(), by = {};
