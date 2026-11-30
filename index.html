@@ -376,6 +376,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .bdet .avgk{ display:flex; align-items:center; gap:6px; color:var(--on2); } .bdet .avgk i{ display:block; width:16px; border-top:1px dashed var(--brand); }
   .bdet .t2{ color:var(--on2); }
   .psvg .phit{ cursor:crosshair; touch-action:pan-y; }
+  .sch .plab{ font-size:11px; font-weight:600; }
   .sch .bg{ cursor:pointer; transition:opacity .15s; }
   .sch{ display:block; width:100%; height:auto; overflow:visible; }
   .sch text{ font-size:11px; fill:var(--on2); font-family:inherit; }
@@ -2068,16 +2069,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       det.innerHTML = `<b>${esc(when)}</b>` + (b.del + b.dim ? PP().map(p => `<span class="pp">${av(p, 18)}${fmt(p === 'A' ? b.dim : b.del)}</span>`).join('') : '<span class="t2">tidak ada transaksi</span>');
     });
   }
-  // Perjalanan saldo: besarnya utang dari waktu ke waktu. 0 (lunas) selalu di bawah, naik = utang makin besar.
-  // Warna garis = orang yang sedang berutang (bisa berganti di tengah periode). Geser jari untuk membaca tanggal tertentu.
-  const PW = 326, PR = 34, PH = 110;
+  // Perjalanan saldo: garis "lunas" selalu tepat di tengah. Di atas = A berutang ke B, di bawah = B berutang ke A,
+  // masing-masing ditulis dengan nama orangnya. Garis & area berwarna orang yang sedang berutang. Geser jari untuk membaca tanggal.
+  const PW = 326, PR = 34, PH = 140;
   function pathGeo(s){
-    const P = s.path, n = P.length, w = PW - PR, top = niceMax(Math.max(...P.map(p => Math.abs(p.v)), 1));
-    return { P, n, w, top, x: i => n > 1 ? i / (n - 1) * w : w / 2, y: v => PH - Math.abs(v) / top * PH };
+    const P = s.path, n = P.length, w = PW - PR, top = niceMax(Math.max(...P.map(p => Math.abs(p.v)), 1)), mid = PH / 2;
+    return { P, n, w, top, mid, x: i => n > 1 ? i / (n - 1) * w : w / 2, y: v => mid - v / top * mid };
   }
   function pathChart(s){
-    const { P, n, w, top, x, y } = pathGeo(s);
-    // potong garis di titik nol supaya tiap potongan punya satu warna (orang yang berutang)
+    const { P, n, w, top, mid, x, y } = pathGeo(s);
+    // potong garis di titik lunas supaya tiap potongan punya satu warna (orang yang berutang)
     const pts = [];
     P.forEach((p, i) => {
       if (i && P[i - 1].v * p.v < 0) { const t = P[i - 1].v / (P[i - 1].v - p.v); pts.push({ X: x(i - 1) + t * (x(i) - x(i - 1)), v: 0 }); }
@@ -2090,12 +2091,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       cur.pts.push([pts[i].X, y(pts[i].v)]);
     }
     if (!segs.length) segs.push({ who: P[0].v > 0 ? 'A' : P[0].v < 0 ? 'B' : 'Z', pts: [[x(0), y(P[0].v)], [x(0), y(P[0].v)]] });
-    const col = w => w === 'A' ? 'dim' : w === 'B' ? 'del' : 'on2';
-    const d = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    const col = k => k === 'A' ? 'dim' : k === 'B' ? 'del' : 'on2';
+    const d = q => q.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
     return `<svg class="sch psvg" viewBox="0 0 ${PW} ${PH + 20}" role="img" aria-label="Perjalanan saldo">
-      <line x1="0" x2="${w + 4}" y1="${PH}" y2="${PH}" style="stroke:var(--line)"/><text x="${PW}" y="${PH + 4}" text-anchor="end">0</text>
       <line x1="0" x2="${w + 4}" y1="0" y2="0" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="4" text-anchor="end">${shortRp(top)}</text>
-      ${segs.map(g => `<path d="${d(g.pts)} L${g.pts[g.pts.length - 1][0].toFixed(1)},${PH} L${g.pts[0][0].toFixed(1)},${PH} Z" style="fill:var(--${col(g.who)})" opacity=".12"/>`).join('')}
+      <line x1="0" x2="${w + 4}" y1="${PH}" y2="${PH}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="${PH + 4}" text-anchor="end">${shortRp(top)}</text>
+      <text x="4" y="14" class="plab" style="fill:var(--dim)">${esc(NAME('A'))} utang ↑</text>
+      <text x="4" y="${PH - 6}" class="plab" style="fill:var(--del)">${esc(NAME('B'))} utang ↓</text>
+      ${segs.map(g => `<path d="${d(g.pts)} L${g.pts[g.pts.length - 1][0].toFixed(1)},${mid} L${g.pts[0][0].toFixed(1)},${mid} Z" style="fill:var(--${col(g.who)})" opacity=".12"/>`).join('')}
+      <line x1="0" x2="${w + 4}" y1="${mid}" y2="${mid}" style="stroke:var(--on2)" stroke-width="1"/><text x="${PW}" y="${mid + 4}" text-anchor="end" style="fill:var(--on);font-weight:600">lunas</text>
       ${segs.map(g => `<path d="${d(g.pts)}" fill="none" style="stroke:var(--${col(g.who)})" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
       <line class="pcur" x1="0" x2="0" y1="0" y2="${PH}" style="stroke:var(--on2)" stroke-width=".75" opacity="0"/>
       <circle class="pdot" cx="${x(n - 1).toFixed(1)}" cy="${y(P[n - 1].v).toFixed(1)}" r="4" style="fill:var(--${col(P[n - 1].v > 0 ? 'A' : P[n - 1].v < 0 ? 'B' : 'Z')})"/>
@@ -2104,7 +2108,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     </svg>`;
   }
   const dLabel = iso => { const [yy, mm, dd] = iso.split('-').map(Number); return `${dd} ${MON[mm - 1]}${yy !== new Date().getFullYear() ? ' ' + String(yy).slice(2) : ''}`; };
-  const balTxt = (v, d) => `<b>${esc(d)}</b>` + (Math.round(v) ? `<span class="pp">${av(v > 0 ? 'A' : 'B', 18)}<span class="ms" aria-hidden="true" style="font-size:16px">arrow_forward</span>${av(v > 0 ? 'B' : 'A', 18)}${fmt(Math.abs(v))}</span>` : '<span class="pp">lunas</span>');
+  const balTxt = (v, d) => `<b>${esc(d)}</b>` + (Math.round(v) ? `<span class="pp">${av(v > 0 ? 'A' : 'B', 18)}<span>${esc(NAME(v > 0 ? 'A' : 'B'))} utang <b>${fmt(Math.abs(v))}</b></span></span>` : '<span class="pp">lunas</span>');
   function bindPath(s){
     const svg = document.querySelector('#statsBody .psvg'), det = $('pDet'); if (!svg || !det) return;
     const { P, n, w, x, y } = pathGeo(s);

@@ -52,5 +52,5 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Every card follows the selected period; nothing uses its own window.
 - Charts are inline SVG in person colors (`--dim` / `--del`) with a light scale on the right (0 / half / top, rounded to nice values) and 11px `--on2` axis text. Lines stay thin: hairline dotted gridlines, a 1px solid baseline, 1px dashed average, 1.75px data line. Averages are a dashed brand line, explained once in the legend under the chart.
 - Tap/drag a chart to read a value; the reading replaces the legend line under the chart. No hint text.
-- Perjalanan saldo plots the size of the debt with 0 (lunas) always on the bottom line; up = more debt. The line and its faint area take the debtor's color and switch color where the direction flips. Drag to read a date; the reading shows avatar→avatar + amount.
+- Perjalanan saldo: the "lunas" line is always exactly in the middle (symmetric scale). Above = A owes B, below = B owes A, each half labeled in words with the person's name and color ("Dimbo utang ↑" / "Delpus utang ↓"). The line and its faint area take the debtor's color and switch where the direction flips. Drag to read a date ("12 Nov · Delpus utang Rp308.000").
 - No sentences that restate what a chart already shows (no "paling sering …").
