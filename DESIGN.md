@@ -33,7 +33,12 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 ## Interaction rules
 
-- One entry form. FAB tap opens it with focus on the amount (direct: the partner's share). The camera button inside the amount field scans a receipt. "Rincian per item" expands item rows; the big field then becomes "Total di struk", and × collapses back to a single amount.
+- One entry form, ordered what → how much → who → when: Keterangan (+ category chips), Rincian per item (when open), Nominal / "Total di struk", Yang bayar, pembagian preview (split only, after the payer because it depends on it), Tanggal. Fields with defaults (payer = me, date = today) sit at the bottom.
+- FAB tap opens the form with focus on Keterangan. Enter: Keterangan → Nominal → save.
+- Scan sits above everything because it fills every field: a slim "Foto struk" pill (camera, `capture=environment`) plus a gallery icon button. Hidden without a Gemini key and while editing.
+- Money fields use the phone keypad (`inputmode=tel`): digits only, live thousands dots, and a calculator (`+ − * / ( )`, evaluated on Enter/blur, live "= result" hint). iPhone's phone pad lacks those keys, so iOS alone gets an operator button row.
+- "Rincian per item" expands item rows (name is optional); the big field becomes "Total di struk" and suggests items + fee as its placeholder, used when left empty. × collapses back to a single amount.
+- Yang bayar is a compact two-pill row (avatar + name). Tanggal is chips: Hari ini · Kemarin · Tanggal lain (native date picker inside the third chip).
 - The Save button and the live owe pill sit in a sticky bottom bar. Enter moves to the next empty field or saves.
 - Form, sheets and Wrapped push one history layer, so Android back closes them. Sheets take focus, trap Tab and close on Esc.
 - Destructive or money actions confirm on a second tap. The confirm state shows avatar→avatar + amount.
