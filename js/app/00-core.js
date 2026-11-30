@@ -125,10 +125,8 @@ function evalField(el){
   $('dpick').addEventListener('click', e => { if (e.target === inp && inp.showPicker) { try { inp.showPicker(); e.preventDefault(); } catch (err) {} } });
   sync();
 })();
-// Kolom nominal: keypad telepon (angka + − * / ( ) di Android); huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
-// Kalkulator: "5.000+2.000" → "7.000" saat Enter/pindah kolom; hasil sementara tampil kecil di bawah kolom.
-// iPhone: keypad teleponnya tidak punya − / ( ), jadi di sana saja muncul baris tombol operator.
-const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Kolom nominal: keypad bawaan aplikasi (lihat KP di bawah); huruf dibuang; titik ribuan otomatis ("15000" → "15.000").
+// Kalkulator: "5.000+2.000" → "7.000" saat OK/pindah kolom; hasil sementara tampil kecil di bawah kolom.
 const groupDigits = v => { const d = String(v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; };
 const tidyCalc = v => String(v).replace(/[*xX]/g, '×').replace(/[\/:]/g, '÷').replace(/[−–]/g, '-')
   .replace(/[^\d+\-×÷()]/g, '')                     // titik lama ikut dibuang, nanti dipasang ulang
@@ -138,17 +136,14 @@ const tidyCalc = v => String(v).replace(/[*xX]/g, '×').replace(/[\/:]/g, '÷').
 const sig = t => t.replace(/\./g, '').length;      // posisi kursor dihitung tanpa titik ribuan
 const calcBar = document.createElement('div');
 calcBar.className = 'calcbar'; calcBar.setAttribute('role', 'toolbar'); calcBar.setAttribute('aria-label', 'Kalkulator');
-calcBar.innerHTML = IOS
-  ? [['+','Tambah'],['-','Kurang'],['×','Kali'],['÷','Bagi'],['(','Kurung buka'],[')','Kurung tutup']].map(([o, l]) => `<button type="button" data-op="${o}" aria-label="${l}">${o === '-' ? '−' : o}</button>`).join('')
-    + '<span class="cres n" aria-live="polite"></span><button type="button" data-op="=" aria-label="Hitung">=</button>'
-  : '<span class="cres n" aria-live="polite"></span>';
-if (!IOS) calcBar.classList.add('mini');
+calcBar.innerHTML = '<span class="cres n" aria-live="polite"></span>';
+calcBar.classList.add('mini');
 let calcEl = null;
 const calcShow = () => {
   const r = calcBar.querySelector('.cres'), v = calcEl ? calcEl.value : '';
   const n = /\d\)*[+\-×÷]\(*\d/.test(v) ? num(v.replace(/[+\-×÷(]+$/, '')) : NaN;   // kurung yang belum ditutup dianggap tertutup
   r.textContent = isFinite(n) && n >= 0 ? '= ' + fmtN(n) : '';
-  calcBar.classList.toggle('empty', !IOS && !r.textContent);
+  calcBar.classList.toggle('empty', !r.textContent);
 };
 calcBar.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus, keyboard tidak tertutup
 calcBar.addEventListener('click', e => {
@@ -180,6 +175,38 @@ document.addEventListener('focusout', e => {
   if (!e.target.matches || !e.target.matches('input[data-calc]')) return;
   evalField(e.target);
   if (e.target === calcEl) { calcEl = null; calcBar.remove(); }
+});
+// Keypad bawaan untuk semua kolom nominal (seperti aplikasi bank). Kolomnya inputmode="none", jadi keyboard HP tidak muncul;
+// keyboard fisik tetap bisa dipakai. Tombol: angka, 000, hapus, + − × ÷ ( ), dan OK (di Nominal form: Simpan).
+const KP = document.createElement('div');
+KP.className = 'kpad'; KP.setAttribute('role', 'group'); KP.setAttribute('aria-label', 'Keypad nominal');
+KP.innerHTML = [['1'], ['2'], ['3'], ['÷', 'op', 'Bagi'], ['4'], ['5'], ['6'], ['×', 'op', 'Kali'], ['7'], ['8'], ['9'], ['-', 'op', 'Kurang'],
+  ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok', 'OK']]
+  .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span id="kpOk">OK</span>' : k === '-' ? '−' : k}</button>`).join('');
+document.body.appendChild(KP);
+let kpEl = null;
+const kpShow = el => {
+  kpEl = el; $('kpOk').textContent = el.id === 'amount' && view === 'form' ? 'Simpan' : 'OK';
+  KP.classList.add('show'); document.body.classList.add('kpon');
+  setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+};
+const kpHide = () => { kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); };
+document.addEventListener('focusin', e => { const el = e.target; if (el.matches && el.matches('input[data-calc]')) kpShow(el); });
+document.addEventListener('focusout', e => {
+  if (!e.target.matches || !e.target.matches('input[data-calc]')) return;
+  setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches('input[data-calc]'))) kpHide(); }, 0);
+});
+KP.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus saat tombol ditekan
+KP.addEventListener('click', e => {
+  const b = e.target.closest('button'), el = kpEl; if (!b || !el) return;
+  const k = b.dataset.k, v = el.value;
+  let st = el.selectionStart == null ? v.length : el.selectionStart, en = el.selectionEnd == null ? st : el.selectionEnd;
+  if (k === 'ok') { evalField(el); if (el.id === 'amount' && view === 'form') enterSave(el); else el.blur(); return; }
+  if (k === 'del') {
+    if (st === en) { if (!st) return; st -= (v[st - 1] === '.' && st > 1) ? 2 : 1; }   // titik ribuan ikut angka di depannya
+    el.setRangeText('', st, en, 'end');
+  } else el.setRangeText(k, st, en, 'end');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches) return;

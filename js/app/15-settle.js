@@ -77,7 +77,7 @@ function renderPay(){
     </section>
     ${ro ? `<button class="btn raised" id="billWa" style="width:100%;margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
     <section class="card">
-      <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
+      <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
       <div id="payPart"></div>
     </section>
     <div id="paySum"></div>

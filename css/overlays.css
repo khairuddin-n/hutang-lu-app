@@ -194,3 +194,12 @@ body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
 .crop img{ position:absolute; left:0; top:0; max-width:none; user-select:none; -webkit-user-drag:none; pointer-events:none; }
 .cropmask{ position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 400px rgba(0,0,0,.55); border:2px solid rgba(255,255,255,.85); pointer-events:none; }
 .zoomrow{ display:flex; align-items:center; gap:10px; margin:16px 4px 0; color:var(--on2); } .zoomrow input{ flex:1; accent-color:var(--acc); }
+.kpad{ position:fixed; left:0; right:0; bottom:0; z-index:25; max-width:600px; margin:0 auto; background:var(--card); border-radius:24px 24px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,.08); padding:10px 10px calc(12px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; transform:translateY(105%); transition:transform .18s ease; }
+.kpad.show{ transform:none; }
+.kpad button{ height:52px; border:0; border-radius:14px; background:transparent; color:var(--on); font-family:inherit; font-size:22px; font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.kpad button:active{ background:var(--tile); }
+.kpad .op{ background:var(--brandsoft); color:var(--onbrandsoft); font-size:20px; } .kpad .op:active{ filter:brightness(.95); }
+.kpad .fn .ms{ font-size:24px; }
+.kpad .ok{ grid-column:span 2; background:var(--brand); color:var(--onbrand); font-size:16px; font-weight:700; } .kpad .ok:active{ background:var(--brand); filter:brightness(.92); }
+body.kpon{ padding-bottom:340px; }
+@media (prefers-reduced-motion: reduce){ .kpad{ transition:none; } }

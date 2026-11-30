@@ -71,7 +71,7 @@ function renderItems(){
     d.innerHTML = `
       <div class="r1">
         <div class="inp"><input placeholder="Item (opsional)" value="${esc(it.name)}" data-k="name" aria-label="Item ${i+1}, opsional"></div>
-        <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="tel" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
+        <div class="inp"><span class="pre">Rp</span><input class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" value="${esc(normAmt(it.price))}" data-k="price" aria-label="Harga item ${i+1}"></div>
       </div>
       <div class="r2">
         <div class="seg sm" role="group" aria-label="Pemilik item ${i+1}">
