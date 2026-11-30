@@ -370,6 +370,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .stickhd{ position:sticky; top:0; z-index:3; background:var(--page); padding-bottom:10px; }
   .stickhd .topbar{ position:static; }
   .pstrip{ margin:0; padding:0 16px; }
+  .pstrip .yr{ flex:none; align-self:center; font-size:12px; font-weight:700; color:var(--on2); padding:0 2px 0 6px; }
+  .pstrip .yr:first-child{ padding-left:0; }
   .pstrip .sep{ flex:none; width:1px; align-self:stretch; margin:6px 2px; background:var(--line); }
   .bdet{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:24px; margin-top:8px; font-size:13px; }
   .bdet b{ font-weight:600; } .bdet .pp{ display:flex; align-items:center; gap:6px; }
@@ -2040,7 +2042,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const y = v => H - v / top * H, bw = Math.min(cw * .72, 22);
     const today = new Date(), tKey = s.all ? S_NOW() : (s.ym === S_NOW() ? String(today.getDate()).padStart(2, '0') : '');
     const tick = s.all ? (n > 18 ? 3 : n > 9 ? 2 : 1) : 7;
-    const lab = (b, i) => s.all ? (i % tick === 0 || i === n - 1) : (i === 0 || (i + 1) % tick === 1 && i > 0 || i === n - 1) && !(i === n - 2);
+    const yrAt = i => s.all && / \d\d$/.test(s.bars[i] ? s.bars[i].label : '');
+    const lab = (b, i) => s.all ? (yrAt(i) || ((i % tick === 0 || i === n - 1) && !yrAt(i - 1) && !yrAt(i + 1)))
+                                : (i === 0 || (i + 1) % tick === 1 && i > 0 || i === n - 1) && !(i === n - 2);
     const grid = [0, .5, 1].map(f => `<line x1="0" x2="${W - R + 4}" y1="${y(top * f).toFixed(1)}" y2="${y(top * f).toFixed(1)}" style="stroke:var(--line)" stroke-width="${f ? .6 : 1}" ${f ? 'stroke-dasharray="1 4" opacity=".8"' : ''}/>
       <text x="${W}" y="${(y(top * f) + 4).toFixed(1)}" text-anchor="end">${f ? shortRp(top * f) : '0'}</text>`).join('');
     const avgY = y(s.avg);
@@ -2132,10 +2136,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function renderStats(s){
     // periode di bar judul
     if (s.months) {
-      const yNow = new Date().getFullYear(), list = s.months.slice().reverse();
+      // lebih dari satu tahun: nama tahun sebagai pemisah sebelum bulan pertamanya, chip cukup nama bulan
+      const list = s.months.slice().reverse(), multi = list.length && list[0].ym.slice(0, 4) !== list[list.length - 1].ym.slice(0, 4);
       $('mChips').innerHTML = list.map((m, i) => { const [y, mm] = m.ym.split('-').map(Number);
-        const lb = MON[mm - 1] + (y !== yNow ? ' ' + String(y).slice(2) : '');
-        return `<button class="chip" role="tab" data-ym="${m.ym}" aria-label="${esc(m.label)}">${lb}</button>`; }).join('') +
+        const yr = multi && (i === 0 || list[i - 1].ym.slice(0, 4) !== String(y)) ? `<span class="yr" aria-hidden="true">${y}</span>` : '';
+        return `${yr}<button class="chip" role="tab" data-ym="${m.ym}" aria-label="${esc(m.label)}">${MON[mm - 1]}</button>`; }).join('') +
         '<span class="sep" aria-hidden="true"></span><button class="chip" role="tab" data-ym="all">Semua</button>';
       $('mChips').querySelectorAll('.chip').forEach(b => b.onclick = () => loadStats(b.dataset.ym));
     }

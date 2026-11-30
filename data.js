@@ -412,7 +412,9 @@
       const ks = [];
       for (let [y, mm] = first.split('-').map(Number); `${y}-${pad(mm)}` <= lastK; mm === 12 ? (y++, mm = 1) : mm++) ks.push(`${y}-${pad(mm)}`);
       const by = {}; spend.forEach(t => add(by[t.date.slice(0, 7)] || (by[t.date.slice(0, 7)] = blank()), t));
-      bars = ks.map(k => Object.assign({ k, label: MON[Number(k.slice(5)) - 1] + (Number(k.slice(0, 4)) !== today.getFullYear() ? ' ' + k.slice(2, 4) : '') }, by[k] || blank()));
+      // lebih dari satu tahun: tahun ditulis di bulan pertama tiap tahun (dan batang pertama), selain itu cukup nama bulan
+      const multi = ks[0].slice(0, 4) !== ks[ks.length - 1].slice(0, 4);
+      bars = ks.map((k, i) => Object.assign({ k, label: MON[Number(k.slice(5)) - 1] + (multi && (i === 0 || k.slice(5) === '01') ? ' ' + k.slice(2, 4) : '') }, by[k] || blank()));
       avgLabel = 'bulan';
     } else {
       const nd = new Date(sy, sm, 0).getDate(), by = {};
