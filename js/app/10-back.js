@@ -5,6 +5,7 @@ const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.sho
 function ovlOpen(){ if (!ovl) { ovl = true; try { history.pushState({ hl: 1 }, ''); } catch (e) {} } }
 function ovlCheck(){ setTimeout(() => { if (ovl && !anyOverlay()) { ovl = false; history.back(); } }, 80); }
 window.addEventListener('popstate', () => {
+  if (camPop()) return;   // back milik kamera scan, bukan lapisan form
   if (!ovl) return;
   ovl = false;
   if (document.querySelector('.sheet.show')) closeSheet();

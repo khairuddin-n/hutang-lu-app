@@ -51,10 +51,12 @@ function camClose(fromBack){
   camStream = null; $('camV').srcObject = null;
   if (!fromBack) { camSkipPop = true; history.back(); }
 }
-window.addEventListener('popstate', e => {
-  if (camSkipPop) { camSkipPop = false; e.stopImmediatePropagation(); return; }
-  if (camOn) { camClose(true); e.stopImmediatePropagation(); }
-}, true);
+// dipanggil dari penangan back utama (harus lebih dulu, supaya form tidak ikut tertutup)
+function camPop(){
+  if (camSkipPop) { camSkipPop = false; return true; }
+  if (camOn) { camClose(true); return true; }
+  return false;
+}
 $('camX').onclick = () => camClose();
 $('camGal').onclick = () => { camClose(); $('scanFile').click(); };
 $('camShot').onclick = () => {
