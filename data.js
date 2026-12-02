@@ -562,7 +562,7 @@
   const geminiKey = () => { let k = ''; try { k = localStorage.getItem('hl_gemini') || ''; } catch (e) {} return k || String(md('hl_gemini', '') || ''); };
   async function setGeminiKey(k) {
     k = String(k || '').trim();
-    try { k ? localStorage.setItem('hl_gemini', k) : localStorage.removeItem('hl_gemini'); localStorage.removeItem('hl_gem_model'); } catch (e) {}
+    try { k ? localStorage.setItem('hl_gemini', k) : localStorage.removeItem('hl_gemini'); localStorage.removeItem('hl_gem_model2'); } catch (e) {}
     if (SID) { await load(); await setMd({ hl_gemini: k }); await load(); }
   }
   const ver = n => { const m = n.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
@@ -575,13 +575,14 @@
     return r.ok ? { code: 200, json: j } : { code: r.status, error: String((j && j.error && j.error.message) || r.status).slice(0, 140) };
   }
   async function models(key) {
-    try { const c = JSON.parse(localStorage.getItem('hl_gem_models') || 'null'); if (c && c.t > Date.now() - 6 * 3600e3) return c.list; } catch (e) {}
+    try { const c = JSON.parse(localStorage.getItem('hl_gem_models2') || 'null'); if (c && c.t > Date.now() - 6 * 3600e3) return c.list; } catch (e) {}
     const r = await gfetch(GEM + '?pageSize=200', key, null, 5000);
-    if (r.code !== 200) return ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    if (r.code !== 200) return ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
     const list = (r.json.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
-      .map(m => m.name.replace(/^models\//, '')).filter(n => /flash/i.test(n) && !/(tts|image|audio|live|embedding|exp|preview|latest)/i.test(n));
-    list.sort((a, b) => (ver(b) - ver(a)) || (/lite/i.test(a) - /lite/i.test(b)));
-    try { localStorage.setItem('hl_gem_models', JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+      .map(m => m.name.replace(/^models\//, '')).filter(n => /flash/i.test(n) && !/(tts|image|audio|live|embedding|exp|preview|latest|omni|transcribe|translate)/i.test(n));
+    // struk cukup dibaca model Flash-Lite (paling cepat); Flash biasa jadi cadangan. Di tiap kelompok, versi terbaru dulu.
+    list.sort((a, b) => (/lite/i.test(b) - /lite/i.test(a)) || (ver(b) - ver(a)));
+    try { localStorage.setItem('hl_gem_models2', JSON.stringify({ t: Date.now(), list })); } catch (e) {}
     return list.length ? list : ['gemini-2.5-flash'];
   }
   function clean(o, via) {
@@ -618,7 +619,11 @@
     if (!img || !(img.data || img.text)) throw new Error('Gambar kosong');
     const t0 = Date.now();
     let list = await models(key);
-    const lastM = localStorage.getItem('hl_gem_model');
+    // selang-seling Lite ↔ Flash: kalau Lite gagal membaca, cadangan berikutnya model yang lebih kuat
+    { const L = list.filter(m => /lite/i.test(m)), F = list.filter(m => !/lite/i.test(m)), mix = [];
+      for (let i = 0; i < Math.max(L.length, F.length); i++) { if (L[i]) mix.push(L[i]); if (F[i]) mix.push(F[i]); }
+      list = mix; }
+    const lastM = localStorage.getItem('hl_gem_model2');
     if (lastM) list = [lastM].concat(list.filter(m => m !== lastM));
     let res = { ok: false, error: 'Gemini tidak menjawab' };
     for (let i = 0; i < Math.min(3, list.length); i++) {
@@ -628,7 +633,7 @@
       // coba model berikutnya kalau model ini penuh/tidak ada, atau jawabannya tidak bisa dipakai
       if (res.ok || [0, 404, 429, 500, 502, 503, 504].indexOf(res.code) < 0) break;
     }
-    if (res.ok) { try { localStorage.setItem('hl_gem_model', res.via); } catch (e) {} res.via = 'gemini'; }
+    if (res.ok) { try { localStorage.setItem('hl_gem_model2', res.via); } catch (e) {} res.via = 'gemini'; }
     else if (res.code === 400 || res.code === 401 || res.code === 403) res.error = 'Kunci Gemini ditolak (' + res.code + '): ' + res.error;
     else if (res.code === 429) res.error = 'Kuota Gemini habis untuk kunci ini, coba lagi nanti (' + (res.model || '') + ')';
     else if (res.error) res.error = res.error + (res.model ? ' (' + res.model + (res.code ? ', ' + res.code : '') + ')' : '');
