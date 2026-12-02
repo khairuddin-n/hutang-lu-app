@@ -110,6 +110,8 @@
     if (!SID) throw Object.assign(new Error('Belum tersambung ke sheet'), { code: 'nosheet' });
     const [m, r] = await Promise.all([G.meta(SID), G.get(SID, [Q(TAB) + '!A1:J1', Q(TAB) + '!A2:J'])]);
     META = readMeta(m);
+    // kunci Gemini di sheet → salin ke HP (pulih sendiri setelah data browser dihapus)
+    try { const gk = md('hl_gemini', ''); if (gk && !localStorage.getItem('hl_gemini')) localStorage.setItem('hl_gemini', String(gk)); } catch (e) {}
     if (!META.tabs[TAB]) throw new Error(`Sheet "${META.title}" tidak punya tab "${TAB}"`);
     const head = (r.valueRanges[0].values || [])[0] || [];
     const rows = r.valueRanges[1].values || [];
