@@ -1200,9 +1200,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   let infoLoading = false;
   let LOADED_AT = 0;
+  // status scan struk ikut kunci Gemini yang baru terbaca dari sheet
+  function gemUI(){
+    $('scanBtn').classList.toggle('hide', !!state.edit || !HL.canScan());
+    $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
+  }
   function loadInfo(){
     if (infoLoading) return; infoLoading = true;
-    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); })
+    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); })
       .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
   // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
