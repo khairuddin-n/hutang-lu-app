@@ -1373,7 +1373,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // foto hanya diunduh kalau versinya berubah
   function syncPhotos(ver){
     if (!ver) return;
-    if (JSON.stringify(ver) === store.get('hl_photover')) return;
+    // foto di HP hilang (data browser dihapus sebagian / gagal disimpan) → ambil ulang walau versinya sama
+    const lost = ['A', 'B'].some(s => ver[s] && ver[s] !== '0' && !PHOTOS[s]);
+    if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return;
     API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); }).withFailureHandler(() => {}).getPhotos();
   }
   ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
