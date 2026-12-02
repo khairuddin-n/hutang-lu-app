@@ -1942,6 +1942,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function ovlOpen(){ if (!ovl) { ovl = true; try { history.pushState({ hl: 1 }, ''); } catch (e) {} } }
   function ovlCheck(){ setTimeout(() => { if (ovl && !anyOverlay()) { ovl = false; history.back(); } }, 80); }
   window.addEventListener('popstate', () => {
+    if (camPop()) return;   // back milik kamera scan, bukan lapisan form
     if (!ovl) return;
     ovl = false;
     if (document.querySelector('.sheet.show')) closeSheet();
@@ -2378,10 +2379,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     camStream = null; $('camV').srcObject = null;
     if (!fromBack) { camSkipPop = true; history.back(); }
   }
-  window.addEventListener('popstate', e => {
-    if (camSkipPop) { camSkipPop = false; e.stopImmediatePropagation(); return; }
-    if (camOn) { camClose(true); e.stopImmediatePropagation(); }
-  }, true);
+  // dipanggil dari penangan back utama (harus lebih dulu, supaya form tidak ikut tertutup)
+  function camPop(){
+    if (camSkipPop) { camSkipPop = false; return true; }
+    if (camOn) { camClose(true); return true; }
+    return false;
+  }
   $('camX').onclick = () => camClose();
   $('camGal').onclick = () => { camClose(); $('scanFile').click(); };
   $('camShot').onclick = () => {
