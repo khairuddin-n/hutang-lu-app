@@ -157,6 +157,21 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .hero .bar{ display:flex; align-items:center; gap:8px; height:60px; padding:0 8px 0 20px; }
   .hero .bar h1{ margin:0; flex:1; font:700 19px/1 var(--display); letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
   .hero .bar h1 i{ width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16); display:grid; place-items:center; font-style:normal; }
+  .hero .bar h1{ min-width:0; }
+  .bkbtn{ display:inline-flex; align-items:center; gap:4px; min-width:0; max-width:100%; height:40px; margin-left:-12px; padding:0 8px 0 12px; border:0; border-radius:20px; background:none; color:inherit; font:inherit; cursor:pointer; }
+  .bkbtn:active{ background:rgba(255,255,255,.14); }
+  .bkbtn .t{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .bkbtn .ms{ font-size:22px; opacity:.85; flex:none; }
+  .bkbtn[disabled]{ cursor:default; } .bkbtn[disabled] .ms{ display:none; }
+  .bkrow{ display:flex; align-items:center; gap:14px; width:100%; min-height:68px; border:0; border-bottom:1px solid var(--line); background:none; font-family:inherit; color:var(--on); text-align:left; padding:0 4px; cursor:pointer; }
+  .bkrow .pair{ display:flex; flex:none; } .bkrow .pair .av:first-child{ position:relative; z-index:1; box-shadow:0 0 0 2px var(--card); } .bkrow .pair .av + .av{ margin-left:-10px; }
+  .bkrow .m{ flex:1; min-width:0; } .bkrow .m b{ display:block; font-size:16px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .bkrow .m small{ display:block; font-size:13px; color:var(--on2); margin-top:2px; }
+  .bkrow .ck{ color:var(--pri); font-size:22px; flex:none; }
+  .bkadd{ display:flex; align-items:center; gap:14px; width:100%; min-height:60px; border:0; background:none; font-family:inherit; font-size:16px; font-weight:600; color:var(--pri); padding:0 4px; cursor:pointer; }
+  .bkadd .ms{ width:40px; height:40px; border-radius:50%; background:var(--brandsoft); display:grid; place-items:center; font-size:22px; flex:none; }
+  .av.bA{ background:#3949AB; border:2px solid #3949AB; } .av.bB{ background:#C2410C; border:2px solid #C2410C; }
+  html.dk .av.bA{ border-color:#7986CB; } html.dk .av.bB{ border-color:#F4703A; }
   .stale{ display:flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:600; padding:0 12px; height:32px; border-radius:16px; border:0; color:inherit; background:rgba(0,0,0,.18); cursor:default; }
   .stale.auth{ background:var(--onbrand); color:var(--brand); cursor:pointer; font-size:13px; height:36px; padding:0 14px 0 10px; }
   html.dk .stale.auth{ background:var(--pri); color:var(--onpri); }
@@ -632,7 +647,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <!-- ============ BERANDA ============ -->
 <div id="vHome">
   <div class="hero"><div class="wrap">
-    <div class="bar"><h1><i class="ms f" aria-hidden="true" style="font-size:18px">handshake</i>Hutang Lu</h1>
+    <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti buku"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
       <button class="stale hide" id="stale"><span class="ms" aria-hidden="true" id="staleI">cloud_off</span><span id="staleT"></span></button>
       <button class="ib" id="meBtn" aria-label="Profil & pengaturan"></button></div>
     <div class="who" id="who"><div class="sk" style="width:150px;height:44px;border-radius:22px"></div></div>
@@ -846,6 +861,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 </div></div>
 
 <!-- Sheet pilihan filter Riwayat -->
+<div class="sheet" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkH"><div class="in" tabindex="-1">
+  <div class="grab"></div>
+  <div class="ch" style="margin:6px 0 6px"><h2 id="bkH" style="font-size:18px">Buku</h2></div>
+  <div id="bkList"></div>
+  <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah buku</button>
+</div></div>
+
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fsT"><div class="in" tabindex="-1">
   <div class="grab"></div>
   <div class="ch" style="margin:6px 0 6px"><h2 id="fsT" style="font-size:18px"></h2></div>
@@ -960,6 +982,65 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (j === JSON.stringify(PHOTOS)) return;
     PHOTOS = ph; store.set('hl_photos', j); paintAvs();
   }
+
+  // ---------- Buku: satu buku = satu sheet. Data buku yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
+  const BK_KEYS = ['hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'by', 'hl_oldstate'];
+  const bkJSON = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
+  const bkList = () => bkJSON('hl_books', []).filter(x => typeof x === 'string');
+  function bkListed(sid){ if (!sid) return; const l = bkList(); if (!l.includes(sid)) { l.push(sid); store.set('hl_books', JSON.stringify(l)); } }
+  function bkSnap(){ const o = {}; BK_KEYS.forEach(k => { const v = store.get(k); if (v != null) o[k] = v; }); return o; }
+  function bkStash(){ const sid = store.get('hl_sid'); if (!sid) return null; bkListed(sid); store.set('hl_bk_' + sid, JSON.stringify(bkSnap())); return sid; }
+  function bkClear(){ store.del(...BK_KEYS); }
+  function bkOpen(sid){                       // pindah buku: simpan yang aktif, pasang yang dituju, muat ulang
+    bkStash(); bkClear();
+    const o = bkJSON('hl_bk_' + sid, {}); Object.keys(o).forEach(k => store.set(k, o[k]));
+    store.set('hl_sid', sid); store.del('hl_addbook', 'hl_prevbook');
+    location.replace(location.pathname);
+  }
+  function bkStartAdd(){                       // tambah buku: buku aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
+    const prev = bkStash(); bkClear();
+    store.set('hl_addbook', '1'); if (prev) store.set('hl_prevbook', prev);
+    location.replace(location.pathname);
+  }
+  function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else location.replace(location.pathname); }
+  const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
+  function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook'); }
+  // nama buku = kamu & pasangan
+  function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
+    const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
+  function paintBook(){
+    $('bkT').textContent = bkName(MEMS, ME);
+    $('bkBtn').disabled = RELAY;
+  }
+  function bkStatus(mems, info){
+    const s = info && info.summary; if (!s) return '';
+    const a = digits(s.netA), b = digits(s.netB), nm = p => (mems && mems[p] && mems[p].name) || p;
+    return a > 0 ? `${nm('A')} utang ${fmt(a)}` : b > 0 ? `${nm('B')} utang ${fmt(b)}` : 'Lunas';
+  }
+  function bkAv(p, mems, photos){
+    const n = (mems && mems[p] && mems[p].name) || '?';
+    return `<span class="av b${p}" style="width:36px;height:36px;font-size:15px;border-width:2px" aria-hidden="true">${photos && photos[p] ? `<img src="${esc(photos[p])}" alt="">` : `<b class="ini">${esc(n[0].toUpperCase())}</b>`}</span>`;
+  }
+  function openBooks(){
+    const cur = bkStash();
+    const rows = bkList().map(sid => {
+      const o = sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {});
+      let mems = {}; try { mems = JSON.parse(o.hl_mems || '{}') || {}; } catch (e) {}
+      let info = null; try { info = (JSON.parse(o.hl_info || 'null') || {}).info; } catch (e) {}
+      let ph = {}; try { ph = JSON.parse(o.hl_photos || '{}') || {}; } catch (e) {}
+      const me = /^[AB]$/.test(o.me || '') ? o.me : 'A', ot = me === 'A' ? 'B' : 'A';
+      const st = sid === cur && lastInfo ? bkStatus(mems, lastInfo) : bkStatus(mems, info);
+      return `<button class="bkrow" data-sid="${esc(sid)}" ${sid === cur ? 'aria-current="true"' : ''}>
+        <span class="pair">${bkAv(me, mems, ph)}${bkAv(ot, mems, ph)}</span>
+        <span class="m"><b>${esc(bkName(mems, me))}</b>${st ? `<small>${esc(st)}</small>` : ''}</span>
+        ${sid === cur ? '<span class="ms ck" aria-hidden="true">check</span>' : ''}</button>`;
+    }).join('');
+    $('bkList').innerHTML = rows;
+    $('bkList').querySelectorAll('.bkrow').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.sid !== cur) bkOpen(b.dataset.sid); });
+    showSheet('bkSheet');
+  }
+  $('bkBtn').onclick = () => { if (!RELAY) openBooks(); };
+  $('bkAdd').onclick = () => { closeSheet(); bkStartAdd(); };
 
   // Kategori dari keterangan (sama dengan Stats.js)
   // Urutan = urutan pilihan di layar. Kolom ke-4 = kata kunci tebakan otomatis (urutan cek: AUTO_ORDER).
@@ -1241,7 +1322,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const m = {}; list.forEach(x => { m[x.key] = { name: x.name, email: x.email }; });
     if (JSON.stringify(m) === JSON.stringify(MEMS)) return;
     MEMS = m; store.set('hl_mems', JSON.stringify(m));
-    paintAvs(); applyMe();
+    paintAvs(); applyMe(); paintBook();
   }
   $('meBtn').onclick = () => openSettings();
   // tap avatar di beranda, halaman Bayar, statistik → lihat foto (avatar di dalam baris transaksi tidak ikut)
@@ -1357,7 +1438,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   $('stOut').onclick = () => {
     const so = $('stOut'), t = so.querySelector('.m').firstChild;
     if (!so.classList.contains('arm')) { so.classList.add('arm'); t.textContent = Q.length ? `Yakin? ${Q.length} catatan offline ikut hilang` : 'Yakin keluar?'; return; }
-    HLG.signOut();
+    HLG.signOut(); bkForgetAll();
     store.del('hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
     location.replace(location.pathname);
   };
@@ -1454,7 +1535,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   };
   paintEye();
   function applyMe(){
-    $('meBtn').innerHTML = av(ME, 32);
+    $('meBtn').innerHTML = av(ME, 32); paintBook();
     document.querySelectorAll('#by button').forEach(b => {
       const t = b.lastChild; t.textContent = nm(b.dataset.v) + ' bayar';
     });
@@ -1904,7 +1985,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function closeSheet(){
     const was = !!document.querySelector('.sheet.show');
-    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet'].forEach(id => $(id).classList.remove('show'));
+    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet','bkSheet'].forEach(id => $(id).classList.remove('show'));
     document.body.classList.remove('sheeton');
     if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
     if (was) sheetFocus = null;
@@ -3141,7 +3222,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
       <div class="grow"></div>
       <button class="btn fill" id="suLogin"><span class="ms" aria-hidden="true" style="font-size:20px">login</span>Masuk dengan Google</button>
-      <div class="fine"><a href="privacy.html">Privasi</a></div>`);
+      <div class="fine"><a href="privacy.html">Privasi</a></div>`, bkAdding() ? bkCancel : null);
     $('suLogin').onclick = async () => {
       const b = $('suLogin'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
       try { await HLG.signIn({ prompt: store.get('hl_email') ? '' : 'select_account' }); afterLogin(); }
@@ -3153,7 +3234,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     su(`<h2>Ada masalah</h2><div class="err">${esc(e && e.message || e)}</div><div class="grow"></div>
       <button class="btn fill" id="suRetry">Coba lagi</button><button class="btn line" id="suOut">Ganti akun</button>`);
     $('suRetry').onclick = afterLogin;
-    $('suOut').onclick = () => { HLG.signOut(); store.del('hl_sid', 'hl_email'); HL.forget(); suWelcome(); };
+    $('suOut').onclick = () => { if (bkAdding()) return bkCancel(); HLG.signOut(); bkForgetAll(); store.del('hl_sid', 'hl_email'); HL.forget(); suWelcome(); };
   }
   let U = null;            // akun Google yang sedang masuk { email, name }
   async function afterLogin(){
@@ -3164,6 +3245,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (join) return suJoin(join);
       const sid = HL.sheetId();
       if (sid) { try { await HL.connect(sid); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); } }
+      if (bkAdding()) return suNone();
       const files = await HLG.findSheets();
       for (const f of files) {
         try { await HL.connect(f.id); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); }
@@ -3181,11 +3263,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     });
   }
   function suNone(msg){
-    su(`<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>
+    const add = bkAdding();
+    su(`${add ? '<h2>Buku baru</h2><p>Satu buku untuk kamu dan satu orang lain.</p>' : `<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>`}
       ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
       <button class="pick" id="suNew"><span class="ms" aria-hidden="true">add_circle</span><div class="m"><b>Buat baru</b><small>Sheet baru di Google Drive kamu</small></div></button>
       <button class="pick" id="suOld"><span class="ms" aria-hidden="true">folder_open</span><div class="m"><b>Pakai sheet yang sudah ada</b><small>Sheet dengan tab "Debt Tracker", milikmu atau yang dibagikan ke akun ini</small></div></button>
-      <div class="grow"></div><div class="fine">Diundang pasangan? Buka link undangan darinya.</div>`);
+      <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>`, add ? bkCancel : null);
     $('suNew').onclick = () => suCreate();
     $('suOld').onclick = pickExisting;
   }
@@ -3208,6 +3291,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     let doc;
     try { doc = await HLG.pick({ title: 'Pilih sheet Hutang Lu' }); } catch (e) { return suNone(e.message); }
     if (!doc) return suNone();
+    if (bkList().includes(doc.id)) return bkOpen(doc.id);      // sudah jadi buku: langsung buka
     suBusy('Memeriksa sheet…');
     try {
       const x = await HL.inspect(doc.id);
@@ -3222,7 +3306,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">mail</span></div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
       <p>Google akan menampilkan sheet yang dibagikan ke <b>${esc(U.email)}</b>. Pilih sheet itu supaya Hutang Lu boleh membukanya.</p>
       <div class="grow"></div><button class="btn fill" id="suOpen">Buka undangan</button><button class="btn line" id="suSkip">Bukan untuk saya</button>`);
-    $('suSkip').onclick = () => { store.del('hl_join'); afterLogin(); };
+    $('suSkip').onclick = () => { if (bkAdding()) return bkCancel(); store.del('hl_join'); afterLogin(); };
     $('suOpen').onclick = async () => {
       let doc;
       try { doc = await HLG.pick({ fileId: id, title: 'Buka undangan Hutang Lu' }); } catch (e) { return snack(e.message); }
@@ -3259,6 +3343,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function finish(slot, invite){
     ME = slot; store.set('me', slot);
+    bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook');
     HL.setMe(HL.meId(slot));
     setMembers(HL.members());
     lastInfo = null; CACHED_INFO = null; INFO_AT = 0; NEED_AUTH = false; paintStale();
@@ -3365,6 +3450,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     }
     HLG.init().catch(() => {});        // muat login Google lebih awal supaya ketukan "Masuk" langsung membuka jendela
     pendingJoin();
+    const join = store.get('hl_join');
+    if (HL.sheetId()) bkListed(HL.sheetId());
+    if (join && HL.sheetId() && ME) {                 // undangan masuk saat sudah punya buku → jadi buku baru
+      if (join === HL.sheetId()) store.del('hl_join');
+      else if (bkList().includes(join)) { store.del('hl_join'); return bkOpen(join); }
+      else return bkStartAdd();
+    }
     if (store.get('hl_join') || !HL.sheetId() || !ME) { HLG.token() ? afterLogin() : suWelcome(); return; }
     HL.setMe(HL.meId(ME));
     applyMe(); setSeg('by', 'by', defBy());
