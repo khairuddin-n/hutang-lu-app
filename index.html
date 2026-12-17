@@ -163,7 +163,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .bkbtn .t{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .bkbtn .ms{ font-size:22px; opacity:.85; flex:none; }
   .bkbtn[disabled]{ cursor:default; } .bkbtn[disabled] .ms{ display:none; }
-  .bkrow{ display:flex; align-items:center; gap:14px; width:100%; min-height:68px; border:0; border-bottom:1px solid var(--line); background:none; font-family:inherit; color:var(--on); text-align:left; padding:0 4px; cursor:pointer; }
+  .bkrow{ display:flex; align-items:center; border-bottom:1px solid var(--line); }
+  .bkgo{ flex:1; min-width:0; display:flex; align-items:center; gap:14px; min-height:68px; border:0; background:none; font-family:inherit; color:var(--on); text-align:left; padding:0 4px; cursor:pointer; }
+  .bkrow .ib{ width:44px; height:44px; margin-right:-10px; color:var(--on2); }
+  .bkdet .hd .ib .ms{ font-size:24px; }
+  .bkdet .hd{ display:flex; align-items:center; gap:4px; margin:0 0 14px -12px; } .bkdet .hd b{ font-size:18px; font-weight:700; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .bkrow .pair{ display:flex; flex:none; } .bkrow .pair .av:first-child{ position:relative; z-index:1; box-shadow:0 0 0 2px var(--card); } .bkrow .pair .av + .av{ margin-left:-10px; }
   .bkrow .m{ flex:1; min-width:0; } .bkrow .m b{ display:block; font-size:16px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .bkrow .m small{ display:block; font-size:13px; color:var(--on2); margin-top:2px; }
@@ -647,7 +651,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <!-- ============ BERANDA ============ -->
 <div id="vHome">
   <div class="hero"><div class="wrap">
-    <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti buku"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
+    <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti sheet"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
       <button class="stale hide" id="stale"><span class="ms" aria-hidden="true" id="staleI">cloud_off</span><span id="staleT"></span></button>
       <button class="ib" id="meBtn" aria-label="Profil & pengaturan"></button></div>
     <div class="who" id="who"><div class="sk" style="width:150px;height:44px;border-radius:22px"></div></div>
@@ -863,9 +867,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <!-- Sheet pilihan filter Riwayat -->
 <div class="sheet" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkH"><div class="in" tabindex="-1">
   <div class="grab"></div>
-  <div class="ch" style="margin:6px 0 6px"><h2 id="bkH" style="font-size:18px">Buku</h2></div>
-  <div id="bkList"></div>
-  <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah buku</button>
+  <div id="bkMain">
+    <div class="ch" style="margin:6px 0 6px"><h2 id="bkH" style="font-size:18px">Sheet</h2></div>
+    <div id="bkList"></div>
+    <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button>
+  </div>
+  <div class="bkdet hide" id="bkDet">
+    <div class="hd"><button class="ib" id="bkDetBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button><b id="bkDetT"></b></div>
+    <button class="row" id="bkRm"><span class="ms" aria-hidden="true">remove_circle_outline</span><div class="m"><span>Hapus dari app</span><div class="t2">Sheet tetap ada di Google Drive</div></div></button>
+    <button class="row" id="bkTrash"><span class="ms" aria-hidden="true">delete</span><div class="m"><span>Hapus sheet</span><div class="t2">Pindah ke sampah Google Drive</div></div></button>
+  </div>
 </div></div>
 
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fsT"><div class="in" tabindex="-1">
@@ -983,7 +994,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     PHOTOS = ph; store.set('hl_photos', j); paintAvs();
   }
 
-  // ---------- Buku: satu buku = satu sheet. Data buku yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
+  // ---------- Banyak sheet: data sheet yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
   const BK_KEYS = ['hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'by', 'hl_oldstate'];
   const bkJSON = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
   const bkList = () => bkJSON('hl_books', []).filter(x => typeof x === 'string');
@@ -991,21 +1002,22 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function bkSnap(){ const o = {}; BK_KEYS.forEach(k => { const v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function bkStash(){ const sid = store.get('hl_sid'); if (!sid) return null; bkListed(sid); store.set('hl_bk_' + sid, JSON.stringify(bkSnap())); return sid; }
   function bkClear(){ store.del(...BK_KEYS); }
-  function bkOpen(sid){                       // pindah buku: simpan yang aktif, pasang yang dituju, muat ulang
+  function bkOpen(sid){                       // pindah sheet: simpan yang aktif, pasang yang dituju, muat ulang
     bkStash(); bkClear();
     const o = bkJSON('hl_bk_' + sid, {}); Object.keys(o).forEach(k => store.set(k, o[k]));
     store.set('hl_sid', sid); store.del('hl_addbook', 'hl_prevbook');
     location.replace(location.pathname);
   }
-  function bkStartAdd(){                       // tambah buku: buku aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
+  function bkStartAdd(){                       // tambah sheet: sheet aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
     const prev = bkStash(); bkClear();
     store.set('hl_addbook', '1'); if (prev) store.set('hl_prevbook', prev);
     location.replace(location.pathname);
   }
   function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else location.replace(location.pathname); }
   const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
-  function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook'); }
-  // nama buku = kamu & pasangan
+  const bkNoPick = () => bkAdding() || store.get('hl_nopick') === '1';
+  function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
+  // nama sheet di app = kamu & pasangan
   function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
     const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
   function paintBook(){
@@ -1030,14 +1042,47 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       let ph = {}; try { ph = JSON.parse(o.hl_photos || '{}') || {}; } catch (e) {}
       const me = /^[AB]$/.test(o.me || '') ? o.me : 'A', ot = me === 'A' ? 'B' : 'A';
       const st = sid === cur && lastInfo ? bkStatus(mems, lastInfo) : bkStatus(mems, info);
-      return `<button class="bkrow" data-sid="${esc(sid)}" ${sid === cur ? 'aria-current="true"' : ''}>
+      const name = bkName(mems, me), q = (() => { try { return (JSON.parse(o.hl_queue || '[]') || []).length; } catch (e) { return 0; } })();
+      return `<div class="bkrow"><button class="bkgo" data-sid="${esc(sid)}" ${sid === cur ? 'aria-current="true"' : ''}>
         <span class="pair">${bkAv(me, mems, ph)}${bkAv(ot, mems, ph)}</span>
-        <span class="m"><b>${esc(bkName(mems, me))}</b>${st ? `<small>${esc(st)}</small>` : ''}</span>
-        ${sid === cur ? '<span class="ms ck" aria-hidden="true">check</span>' : ''}</button>`;
+        <span class="m"><b>${esc(name)}</b>${st ? `<small>${esc(st)}</small>` : ''}</span>
+        ${sid === cur ? '<span class="ms ck" aria-hidden="true">check</span>' : ''}</button>
+        <button class="ib" data-more="${esc(sid)}" data-name="${esc(name)}" data-q="${q}" aria-label="Opsi ${esc(name)}"><span class="ms" aria-hidden="true">more_vert</span></button></div>`;
     }).join('');
     $('bkList').innerHTML = rows;
-    $('bkList').querySelectorAll('.bkrow').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.sid !== cur) bkOpen(b.dataset.sid); });
+    $('bkList').querySelectorAll('.bkgo').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.sid !== cur) bkOpen(b.dataset.sid); });
+    $('bkList').querySelectorAll('[data-more]').forEach(b => b.onclick = () => bkDetail(b.dataset.more, b.dataset.name, +b.dataset.q));
+    bkView(false);
     showSheet('bkSheet');
+  }
+  function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); }
+  $('bkDetBack').onclick = () => bkView(false);
+  // opsi satu sheet: hapus dari app saja, atau sekalian buang sheetnya ke sampah Drive. Keduanya ketuk dua kali.
+  function bkDetail(sid, name, q){
+    $('bkDetT').textContent = name;
+    const arm = (id, label, yes, run) => {
+      const b = $(id), t = b.querySelector('.m > span');
+      b.classList.remove('arm'); t.textContent = label; b.disabled = false;
+      b.onclick = async () => {
+        if (!b.classList.contains('arm')) { b.classList.add('arm'); t.textContent = yes; return; }
+        b.disabled = true; t.textContent = 'Menghapus…';
+        try { await run(); } catch (e) { b.disabled = false; b.classList.remove('arm'); t.textContent = label; snack(errMsg(e)); }
+      };
+    };
+    const lost = q ? ` ${q} catatan offline ikut hilang` : '';
+    arm('bkRm', 'Hapus dari app', `Yakin hapus dari app?${lost}`, () => bkRemove(sid));
+    arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { await HLG.trashSheet(sid); bkRemove(sid); });
+    bkView(true);
+  }
+  function bkRemove(sid){
+    const cur = store.get('hl_sid');
+    store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid);
+    if (sid !== cur) { snack('Sheet dihapus dari app'); return openBooks(); }
+    bkClear(); closeSheet();
+    const next = bkList()[0];
+    if (next) return bkOpen(next);
+    store.set('hl_nopick', '1');          // tidak ada sheet lagi: jangan pilih sheet otomatis, tampilkan pilihan
+    location.replace(location.pathname);
   }
   $('bkBtn').onclick = () => { if (!RELAY) openBooks(); };
   $('bkAdd').onclick = () => { closeSheet(); bkStartAdd(); };
@@ -3245,7 +3290,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (join) return suJoin(join);
       const sid = HL.sheetId();
       if (sid) { try { await HL.connect(sid); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); } }
-      if (bkAdding()) return suNone();
+      if (bkNoPick()) return suNone();
       const files = await HLG.findSheets();
       for (const f of files) {
         try { await HL.connect(f.id); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); }
@@ -3263,12 +3308,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     });
   }
   function suNone(msg){
-    const add = bkAdding();
-    su(`${add ? '<h2>Buku baru</h2><p>Satu buku untuk kamu dan satu orang lain.</p>' : `<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>`}
+    const add = bkNoPick();
+    su(`${add ? '<h2>Sheet baru</h2><p>Satu sheet untuk kamu dan satu orang lain.</p>' : `<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>`}
       ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
       <button class="pick" id="suNew"><span class="ms" aria-hidden="true">add_circle</span><div class="m"><b>Buat baru</b><small>Sheet baru di Google Drive kamu</small></div></button>
       <button class="pick" id="suOld"><span class="ms" aria-hidden="true">folder_open</span><div class="m"><b>Pakai sheet yang sudah ada</b><small>Sheet dengan tab "Debt Tracker", milikmu atau yang dibagikan ke akun ini</small></div></button>
-      <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>`, add ? bkCancel : null);
+      <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>`, bkAdding() ? bkCancel : null);
     $('suNew').onclick = () => suCreate();
     $('suOld').onclick = pickExisting;
   }
@@ -3291,7 +3336,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     let doc;
     try { doc = await HLG.pick({ title: 'Pilih sheet Hutang Lu' }); } catch (e) { return suNone(e.message); }
     if (!doc) return suNone();
-    if (bkList().includes(doc.id)) return bkOpen(doc.id);      // sudah jadi buku: langsung buka
+    if (bkList().includes(doc.id)) return bkOpen(doc.id);      // sudah ada di app: langsung buka
     suBusy('Memeriksa sheet…');
     try {
       const x = await HL.inspect(doc.id);
@@ -3343,7 +3388,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function finish(slot, invite){
     ME = slot; store.set('me', slot);
-    bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook');
+    bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook', 'hl_nopick');
     HL.setMe(HL.meId(slot));
     setMembers(HL.members());
     lastInfo = null; CACHED_INFO = null; INFO_AT = 0; NEED_AUTH = false; paintStale();
@@ -3452,7 +3497,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     pendingJoin();
     const join = store.get('hl_join');
     if (HL.sheetId()) bkListed(HL.sheetId());
-    if (join && HL.sheetId() && ME) {                 // undangan masuk saat sudah punya buku → jadi buku baru
+    if (join && HL.sheetId() && ME) {                 // undangan masuk saat sudah punya sheet → jadi sheet baru
       if (join === HL.sheetId()) store.del('hl_join');
       else if (bkList().includes(join)) { store.del('hl_join'); return bkOpen(join); }
       else return bkStartAdd();
