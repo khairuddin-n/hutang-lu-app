@@ -978,7 +978,26 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const digits = s => { const m = String(s||'').replace(/[^\d]/g,''); return m ? parseInt(m,10) : 0; };
   // Foto profil (dari server, disimpan juga di HP supaya langsung tampil)
   let PHOTOS = {}; try { PHOTOS = JSON.parse(store.get('hl_photos') || '{}') || {}; } catch (e) {}
-  const face = p => PHOTOS[p] ? `<img src="${PHOTOS[p]}" alt="">` : `<b class="ini">${esc(ini(p))}</b>`;
+  // foto profil ikut ke semua sheet: diingat per email { email: { u, v } }, v = waktu foto diganti
+  let FACES = {}; try { FACES = JSON.parse(store.get('hl_faces') || '{}') || {}; } catch (e) {}
+  const faceKey = p => String((MEMS[p] && MEMS[p].email) || '').toLowerCase();
+  const faceOf = p => PHOTOS[p] || ((FACES[faceKey(p)] || {}).u) || '';
+  function rememberFaces(ph, ver){
+    let ch = false;
+    ['A', 'B'].forEach(s => { const e = faceKey(s), v = Number((ver || {})[s] || 0);
+      if (e && v && (!FACES[e] || v > FACES[e].v)) { FACES[e] = { u: (ph || {})[s] || '', v }; ch = true; } });
+    if (ch) { store.set('hl_faces', JSON.stringify(FACES)); paintAvs(); }
+  }
+  // foto saya di sheet ini lebih lama dari yang terakhir saya pasang di sheet lain → kirim ke sheet ini
+  let facePushing = false;
+  function pushMyFace(ver){
+    const f = FACES[faceKey(ME)];
+    if (RELAY || !ME || !f || facePushing || Number((ver || {})[ME] || 0) >= f.v) return;
+    facePushing = true;
+    API.run.withSuccessHandler(r => { facePushing = false; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); })
+      .withFailureHandler(() => { facePushing = false; }).setPhoto(f.u);
+  }
+  const face = p => faceOf(p) ? `<img src="${faceOf(p)}" alt="">` : `<b class="ini">${esc(ini(p))}</b>`;
   const av = (p, s=32) => `<span class="av ${p}" role="img" aria-label="${esc(NAME(p))}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.42)}px;border-width:${s >= 64 ? 4 : s <= 24 ? 2 : 2.5}px" title="${esc(NAME(p))}">${face(p)}</span>`;
   // gambar ulang semua avatar yang sudah ada di halaman
   const paintAvs = () => document.querySelectorAll('span.av.A, span.av.B').forEach(e => {
@@ -1030,8 +1049,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return a > 0 ? `${nm('A')} utang ${fmt(a)}` : b > 0 ? `${nm('B')} utang ${fmt(b)}` : 'Lunas';
   }
   function bkAv(p, mems, photos){
-    const n = (mems && mems[p] && mems[p].name) || '?';
-    return `<span class="av b${p}" style="width:36px;height:36px;font-size:15px;border-width:2px" aria-hidden="true">${photos && photos[p] ? `<img src="${esc(photos[p])}" alt="">` : `<b class="ini">${esc(n[0].toUpperCase())}</b>`}</span>`;
+    const n = (mems && mems[p] && mems[p].name) || '?', e = String((mems && mems[p] && mems[p].email) || '').toLowerCase();
+    const u = (photos && photos[p]) || ((FACES[e] || {}).u) || '';
+    return `<span class="av b${p}" style="width:36px;height:36px;font-size:15px;border-width:2px" aria-hidden="true">${u ? `<img src="${esc(u)}" alt="">` : `<b class="ini">${esc(n[0].toUpperCase())}</b>`}</span>`;
   }
   function openBooks(){
     const cur = bkStash();
@@ -1484,7 +1504,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const so = $('stOut'), t = so.querySelector('.m').firstChild;
     if (!so.classList.contains('arm')) { so.classList.add('arm'); t.textContent = Q.length ? `Yakin? ${Q.length} catatan offline ikut hilang` : 'Yakin keluar?'; return; }
     HLG.signOut(); bkForgetAll();
-    store.del('hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
+    store.del('hl_faces', 'hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
     location.replace(location.pathname);
   };
   // buang cache tampilan app lalu muat ulang dari internet
@@ -1497,7 +1517,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function savePhoto(url, btn){
     const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
     API.run
-      .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
+      .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
       .withFailureHandler(e => { btn.disabled = false; btn.innerHTML = h; snack(errMsg(e)); })
       .setPhoto(url);
   }
@@ -1506,8 +1526,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!ver) return;
     // foto di HP hilang (data browser dihapus sebagian / gagal disimpan) → ambil ulang walau versinya sama
     const lost = ['A', 'B'].some(s => ver[s] && ver[s] !== '0' && !PHOTOS[s]);
-    if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return;
-    API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); }).withFailureHandler(() => {}).getPhotos();
+    if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
+    API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
   }
   ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
   $('phCamIn').onchange = $('phFile').onchange = e => {
@@ -2846,8 +2866,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return new Promise(res => {
       const img = new Image();
       img.onload = () => res(img); img.onerror = () => res(null);
-      if (!PHOTOS[p]) return res(null);
-      img.src = PHOTOS[p];
+      if (!faceOf(p)) return res(null);
+      img.src = faceOf(p);
     });
   }
   // c = { title, date, from, to, amount, sub, sections:[{ head, rows:[{ l, r, col }] }] }
