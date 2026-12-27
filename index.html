@@ -48,10 +48,11 @@
     <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti sheet"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
       <button class="stale hide" id="stale"><span class="ms" aria-hidden="true" id="staleI">cloud_off</span><span id="staleT"></span></button>
       <button class="ib" id="meBtn" aria-label="Profil & pengaturan"></button></div>
-    <div class="who" id="who"><div class="sk" style="width:150px;height:44px;border-radius:22px"></div></div>
+    <div class="hrow"><div class="l">
     <div class="big n"><span id="bigAmt"><div class="sk" style="width:200px;height:44px"></div></span>
       <button class="ib" id="eyeBtn" aria-label="Sembunyikan nominal"><span class="ms" aria-hidden="true">visibility</span></button></div>
     <button class="paybtn hide" id="payBtn"><span class="ms" aria-hidden="true" style="font-size:20px">payments</span>Lunasi</button>
+    </div><div class="r"><div class="who" id="who"><div class="sk"></div><div class="sk"></div></div></div></div>
   </div></div>
   <div class="wrap main">
     <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div></button>
@@ -195,10 +196,17 @@
   </div>
 </div>
 
-<nav class="nav" id="nav"><div class="in">
+<nav class="nav" id="nav"><div class="in"><svg class="nb" aria-hidden="true"><path id="navP"/></svg>
   <button data-v="home" class="on"><i class="ms" aria-hidden="true">home</i>Beranda</button>
   <button data-v="hist"><i class="ms" aria-hidden="true">receipt_long</i>Riwayat</button>
-  <button class="add" id="addBtn" aria-label="Catat transaksi"><b><span class="ms" aria-hidden="true">add</span></b></button>
+  <button class="add" id="addBtn" aria-label="Catat transaksi"><svg class="coin" viewBox="0 0 64 68" aria-hidden="true">
+    <defs><linearGradient id="coR" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#F6F7F6"/><stop offset="1" stop-color="#DCE0DE"/></linearGradient>
+      <linearGradient id="coI" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--pri) 80%, #000)"/><stop offset=".5" style="stop-color:var(--pri)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--pri) 84%, #fff)"/></linearGradient></defs>
+    <path d="M3 31V36A29 29 0 0 0 61 36V31Z" fill="#B9C0BD"/><path id="coReed" stroke="#fff" stroke-width=".9" opacity=".6"/>
+    <g class="face"><circle cx="32" cy="31" r="29" fill="url(#coR)"/><circle cx="32" cy="31" r="28.3" fill="none" stroke="#fff" stroke-width="1.1" opacity=".75"/>
+      <circle cx="32" cy="31" r="24.6" fill="none" style="stroke:var(--pri)" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0 3.5129" opacity=".8"/>
+      <circle cx="32" cy="31" r="21" fill="url(#coI)" stroke="#7F8A86" stroke-opacity=".45" stroke-width=".8"/>
+      <path d="M32 23.8V40.8M23.5 32.3H40.5" style="stroke:color-mix(in srgb, var(--pri) 52%, #000)" stroke-width="4.4" stroke-linecap="round" opacity=".75"/><path d="M32 22.5V39.5M23.5 31H40.5" style="stroke:var(--onpri)" stroke-width="4.2" stroke-linecap="round"/></g></svg></button>
   <button data-v="stats"><i class="ms" aria-hidden="true">bar_chart</i>Statistik</button>
   <button data-v="pay" id="payTab"><i class="ms" aria-hidden="true">handshake</i><span>Lunasi</span></button>
 </div></nav>

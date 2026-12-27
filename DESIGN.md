@@ -27,7 +27,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 ## Signature moments
 
-- The hero shows only the net debt: avatar ┄┄▸ avatar, then the amount. Gross figures live on the Bayar page.
+- The hero shows only the net debt: amount and Bayar/Tagih on the left, debtor avatar ┄▾ creditor avatar stacked on the right. Gross figures live on the Bayar page. No eye button when settled.
+- Hero ground is banknote engraving (`guilloche`): fine wave lines plus one rosette behind the avatars, both in `--onbrand` at low opacity, drawn by script. The scalloped tear edge stays. Long amounts shrink (`fitBig`) instead of touching the avatars.
+- Nav is a floating bar with a notch (`navShape`) holding the + button, a smooth-edged coin: white rim with beads and a reeded side, center in `--pri`. Only the app color and white; no gold or silver. Pressing it pushes the face down.
 - Rp0 is the `LUNAS` stamp. It animates in once (scale + rotate) and is static after that. `prefers-reduced-motion` is respected globally for view transitions.
 - The money-flow "lane" (dashed line + arrowhead) is reused on the Bayar page.
 
@@ -42,7 +44,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - The Save button and the live owe pill sit in a sticky bottom bar. Enter moves to the next empty field or saves.
 - Form, sheets and Wrapped push one history layer, so Android back closes them. Sheets take focus, trap Tab and close on Esc.
 - Destructive or money actions confirm on a second tap. The confirm state shows avatar→avatar + amount.
-- Home renders from the cached `hl_info` first. A stale chip (`cloud_off` + age) shows until the server answers. Failed loads show "Coba lagi".
+- Home renders from the cached `hl_info` first. A chip shows only when offline (`cloud_off`) or when the data on screen is over 10 minutes old (`refresh` + age); tapping it reloads. Failed loads show "Coba lagi".
 - Sign-in screens (`#setup`) reuse the receipt slip as a header, show at most two choices as large `.pick` cards, and put the primary action at the bottom within thumb reach.
 - Avatars without a photo show the person's initial on their slot color. There are no illustrated faces.
 

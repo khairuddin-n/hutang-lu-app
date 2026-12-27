@@ -1,6 +1,13 @@
 /* Hero: struk berwarna aplikasi, tepi bawah bergerigi seperti kertas struk */
-.hero{ background:var(--brand); color:var(--onbrand); padding:0 0 34px; position:relative; }
-.hero::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:9px;
+.hero{ background:var(--brand); color:var(--onbrand); padding:0 0 40px; position:relative; overflow:hidden; }
+/* garis ukir seperti uang kertas: gelombang di seluruh latar, roset di belakang foto (digambar guilloche()) */
+.hero > .wrap{ position:relative; z-index:1; }
+.guil path{ fill:none; stroke:var(--onbrand); stroke-width:.7; opacity:.2; } html.dk .guil path{ opacity:.17; }
+.guil{ position:absolute; pointer-events:none; } .guil.wave{ inset:0; width:100%; height:100%; }
+.guil.rose{ z-index:-1; left:50%; top:50%; width:290px; height:290px; margin:-145px 0 0 -145px; animation:rose 1.1s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rose{ from{ transform:rotate(-24deg) scale(.92); opacity:0; } }
+.hrow{ display:flex; align-items:center; padding:8px 24px 0 0; } .hrow .l{ flex:1; min-width:0; } .hrow .r{ position:relative; flex:none; }
+.hero::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:9px; z-index:2; pointer-events:none;
   background:radial-gradient(circle at 7px 9px, var(--page) 5.5px, transparent 6px) 0 0/14px 9px repeat-x; }
 .hero .bar{ display:flex; align-items:center; gap:8px; height:60px; padding:0 8px 0 20px; }
 .hero .bar h1{ margin:0; flex:1; font:700 19px/1 var(--display); letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
@@ -24,15 +31,18 @@
 .bkadd .ms{ width:40px; height:40px; border-radius:50%; background:var(--brandsoft); display:grid; place-items:center; font-size:22px; flex:none; }
 .av.bA{ background:#3949AB; border:2px solid #3949AB; } .av.bB{ background:#C2410C; border:2px solid #C2410C; }
 html.dk .av.bA{ border-color:#7986CB; } html.dk .av.bB{ border-color:#F4703A; }
-.stale{ display:flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:600; padding:0 12px; height:32px; border-radius:16px; border:0; color:inherit; background:rgba(0,0,0,.18); cursor:default; }
+.stale{ display:flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:600; padding:0 12px; height:36px; border-radius:18px; border:0; color:inherit; background:rgba(0,0,0,.18); cursor:pointer; }
 .stale.auth{ background:var(--onbrand); color:var(--brand); cursor:pointer; font-size:13px; height:36px; padding:0 14px 0 10px; }
 html.dk .stale.auth{ background:var(--pri); color:var(--onpri); }
 .stale .ms{ font-size:16px; }
-.who{ display:flex; align-items:center; gap:10px; padding:14px 20px 0; min-height:58px; }
-.who .lane{ flex:none; width:44px; height:2px; border-radius:1px; background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); opacity:.55; position:relative; }
-.who .lane::after{ content:''; position:absolute; right:-2px; top:-4px; border:5px solid transparent; border-left:7px solid currentColor; border-right:0; }
-.who .pair{ display:flex; } .who .pair .av + .av{ margin-left:-12px; }
-.hero .big{ padding:8px 12px 0 20px; font:800 48px/1.05 var(--display); letter-spacing:-.03em; display:flex; align-items:center; gap:4px; font-variation-settings:'opsz' 96; }
+.who{ display:flex; flex-direction:column; align-items:center; width:64px; }
+.who .av{ box-shadow:0 0 0 3px var(--brand), 0 0 0 4.5px color-mix(in srgb, var(--onbrand) 55%, transparent); }
+.who .lane{ flex:none; width:2px; height:24px; margin:4px 0 8px; background:repeating-linear-gradient(180deg, currentColor 0 5px, transparent 5px 9px); opacity:.6; position:relative; }
+.who .lane::after{ content:''; position:absolute; left:-4px; bottom:-5px; border:5px solid transparent; border-top:7px solid currentColor; border-bottom:0; }
+.who .pair{ display:flex; flex-direction:column; } .who .pair .av + .av{ margin-top:-14px; }
+.who .sk{ width:56px; height:56px; border-radius:50%; } .who .sk + .sk{ margin-top:36px; }
+.hrow:has(.herr){ flex-direction:column-reverse; align-items:stretch; padding-right:0; } .hrow:has(.herr) .who{ width:auto; align-items:flex-start; padding:14px 20px 0; } .hrow:has(.herr) .rose{ display:none; }
+.hero .big{ padding:8px 0 0 20px; font:800 48px/1.05 var(--display); letter-spacing:-.03em; display:flex; align-items:center; gap:4px; font-variation-settings:'opsz' 96; }
 .hero .big .ib{ width:40px; height:40px; opacity:.8; } .hero .big .ib .ms{ font-size:22px; }
 .stamp{ display:inline-block; margin:2px 0 0 2px; padding:2px 14px 0; border:3px solid currentColor; border-radius:10px; font:800 34px/1.25 var(--display); letter-spacing:.12em; transform:rotate(-5deg); animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes stamp{ from{ opacity:0; transform:rotate(-5deg) scale(1.6); } }
@@ -73,20 +83,18 @@ html.dk .k-food{ background:#3A2A10; color:#FFC46B; } html.dk .k-car{ background
 .errc .m{ flex:1; min-width:0; } .errc b{ display:block; color:var(--on); font-weight:600; } .errc small{ display:block; font-size:12px; margin-top:2px; overflow-wrap:anywhere; }
 .errc .chip{ color:var(--on); }
 
-/* Nav: melayang (kaca buram, sudut bulat) */
+/* Nav: melayang, lekukan di tengah untuk tombol + berbentuk koin (bentuknya digambar navShape() sesuai lebar layar) */
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:5; background:transparent; pointer-events:none; padding:0 12px calc(10px + env(safe-area-inset-bottom)); }
-.nav .in{ pointer-events:auto; max-width:456px; margin:0 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); height:68px; border-radius:26px;
-  background:color-mix(in srgb, var(--card) 84%, transparent); -webkit-backdrop-filter:saturate(160%) blur(18px); backdrop-filter:saturate(160%) blur(18px);
-  box-shadow:0 10px 30px -8px rgba(40,28,14,.28), 0 0 0 1px var(--line); }
-html.dk .nav .in{ box-shadow:0 10px 30px -8px rgba(0,0,0,.7), 0 0 0 1px var(--line); }
-.nav button{ border:0; background:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; font-weight:600; color:var(--on2); cursor:pointer; font-family:inherit; }
-.nav button i{ width:52px; height:30px; border-radius:15px; display:grid; place-items:center; font-style:normal; transition:background .15s; }
-.nav button.on{ color:var(--on); } .nav button.on i{ background:var(--brandsoft); color:var(--onbrandsoft); }
-.nav .add{ position:relative; }
-.nav .add b{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:58px; height:58px; border-radius:20px; background:var(--pri); color:var(--onpri); display:grid; place-items:center;
-  box-shadow:0 10px 22px -6px color-mix(in srgb, var(--pri) 70%, #000); transition:transform .12s; }
-.nav .add b .ms{ font-size:30px; }
-.nav .add:active b{ transform:translateX(-50%) scale(.94); }
+.nav .in{ max-width:456px; margin:0 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); height:82px; padding-top:14px; position:relative; filter:drop-shadow(0 8px 14px rgba(40,28,14,.2)); }
+html.dk .nav .in{ filter:drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+.nav .nb{ position:absolute; left:0; top:0; width:100%; height:82px; z-index:-1; overflow:visible; } .nav .nb path{ fill:var(--card); stroke:var(--line); stroke-width:1; pointer-events:auto; }
+.nav button{ pointer-events:auto; position:relative; border:0; background:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; font-weight:600; color:var(--on2); cursor:pointer; font-family:inherit; }
+.nav button i{ width:52px; height:30px; display:grid; place-items:center; font-style:normal; }
+.nav button.on, .nav button.on i{ color:var(--pri); } .nav button.on i{ font-variation-settings:'FILL' 1; }
+.nav button[data-v]::after{ content:''; position:absolute; bottom:5px; width:18px; height:3px; border-radius:2px; background:var(--pri); transform:scaleX(0); transition:transform .2s ease; }
+.nav button.on::after{ transform:none; }
+.nav .coin{ position:absolute; left:50%; top:-32px; width:64px; height:68px; margin-left:-32px; overflow:visible; filter:drop-shadow(0 4px 5px rgba(30,20,10,.26)); }
+.nav .coin .face{ transition:transform .1s; } .nav .add:active .face{ transform:translateY(3.5px); }
 .addgrid{ display:flex; gap:10px; } .addgrid > button{ flex:1; }
 .addgrid button{ border:0; background:var(--tile); border-radius:20px; padding:16px 8px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; color:var(--on); cursor:pointer; min-width:0; }
 .addgrid button:active{ filter:brightness(.95); }

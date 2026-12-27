@@ -3,7 +3,7 @@
 let ME = null, lastInfo = null;
 if (store.get('hl_sid') && /^[AB]$/.test(store.get('me') || '')) ME = store.get('me');
 // Beranda dari cache HP dulu (langsung tampil walau sinyal jelek), lalu diganti data server
-let INFO_AT = 0, CACHED_INFO = null;
+let INFO_AT = 0, CACHED_INFO = null, infoLoading = false, loadOff = false;
 try { const c = JSON.parse(localStorage.getItem('hl_info') || 'null'); if (c && c.info) { lastInfo = CACHED_INFO = c.info; INFO_AT = c.t || 1; } } catch (e) {}
 let NEED_AUTH = false;
 function needAuth(){ NEED_AUTH = true; paintStale(); armAutoConnect(); }
@@ -21,16 +21,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function paintStale(){
   const el = document.getElementById('stale'); if (!el) return;
   el.classList.toggle('auth', NEED_AUTH);
-  el.disabled = !NEED_AUTH;
   if (NEED_AUTH){ el.classList.remove('hide'); $('staleI').textContent = 'sync'; $('staleT').textContent = 'Sambungkan'; el.setAttribute('aria-label', 'Sambungkan ke Google'); return; }
-  $('staleI').textContent = 'cloud_off';
-  el.classList.toggle('hide', !INFO_AT);
-  if (!INFO_AT) return;
-  const m = Math.max(1, Math.round((Date.now() - INFO_AT) / 60000));
-  $('staleT').textContent = m < 60 ? m + ' mnt' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hr';
-  el.setAttribute('aria-label', 'Data belum diperbarui');
+  // hanya muncul kalau benar-benar offline, atau data di layar sudah > 10 menit dan tidak sedang dimuat; ketuk = muat ulang
+  const off = !navigator.onLine || loadOff, m = INFO_AT ? Math.round((Date.now() - INFO_AT) / 60000) : 0;
+  el.classList.toggle('hide', !off && (infoLoading || m < 10));
+  $('staleI').textContent = off ? 'cloud_off' : 'refresh';
+  $('staleT').textContent = off ? 'Offline' : m < 60 ? m + ' mnt' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hari';
+  el.setAttribute('aria-label', off ? 'Offline, ketuk untuk coba lagi' : 'Data belum diperbarui, ketuk untuk muat ulang');
 }
-let infoLoading = false;
 let LOADED_AT = 0;
 // status scan struk ikut kunci Gemini yang baru terbaca dari sheet
 function gemUI(){
@@ -38,9 +36,9 @@ function gemUI(){
   $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
 }
 function loadInfo(){
-  if (infoLoading) return; infoLoading = true;
-  API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
-    .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
+  if (infoLoading) return; infoLoading = true; paintStale();
+  API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
+    .withFailureHandler(e => { infoLoading = false; loadOff = isOffline(e) && !isAuth(e); paintStale(); if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
 }
 // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
 let connecting = false;
@@ -50,8 +48,44 @@ async function connectGoogle(after){
   catch (e) { snack(e.message || 'Login gagal'); if (e && e.type === 'popup_failed_to_open') armAutoConnect(); }
   finally { connecting = false; }
 }
-document.getElementById('stale').onclick = () => { if (NEED_AUTH) connectGoogle(); };
+document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connectGoogle(); if (!navigator.onLine) return snack('Masih offline'); loadInfo(); };
+['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { loadOff = false; paintStale(); }));
 // gagal muat & belum ada cache: jangan skeleton selamanya
+// ---------- Hiasan hero & nav ----------
+// garis ukir (guilloche) seperti di uang kertas; dihitung sekali saat app dibuka
+(() => {
+  const T = Math.PI * 2, f = n => n.toFixed(1), svg = (cls, inner, box) => { const d = document.createElement('div');
+    d.innerHTML = `<svg class="guil ${cls}" aria-hidden="true"${box ? ` viewBox="${box}"` : ''}>${inner}</svg>`; return d.firstChild; };
+  let r = '', w = '';
+  [[112, 20, 9, 12], [66, 14, 12, 9], [38, 7, 8, 6]].forEach(([R, a, n, k]) => {      // jari-jari, ayunan, kelopak, jumlah garis
+    for (let j = 0; j < k; j++) for (let i = 0; i <= 360; i++) {
+      const t = T * i / 360, q = R + a * Math.sin(n * t + T * j / k);
+      r += (i ? 'L' : 'M') + f(145 + q * Math.cos(t)) + ' ' + f(145 + q * Math.sin(t));
+    }
+  });
+  for (let j = -1; j < 20; j++) for (let x = 0; x <= 390; x += 5)
+    w += (x ? 'L' : 'M') + x + ' ' + f(8 + j * 16 + 16 * Math.sin(T * x / 195 + j * .42) * Math.cos(T * x / 390));
+  const hero = document.querySelector('.hero');
+  hero.prepend(svg('wave', `<defs><pattern id="gw" width="390" height="320" patternUnits="userSpaceOnUse"><path d="${w}"/></pattern></defs><rect width="100%" height="100%" fill="url(#gw)"/>`));
+  hero.querySelector('.hrow .r').prepend(svg('rose', `<path d="${r}"/>`, '0 0 290 290'));
+  let e = ''; for (let i = 1; i < 44; i++) e += `M${f(32 + 29 * Math.cos(T * i / 88))} ${f(31 + 29 * Math.sin(T * i / 88))}v5`;
+  $('coReed').setAttribute('d', e);
+})();
+// nominal panjang mengecil secukupnya supaya tidak menabrak foto
+function fitBig(){
+  const a = $('bigAmt'), box = a.parentElement; box.style.fontSize = '';
+  if (a.querySelector('.stamp') || !box.clientWidth) return;
+  const room = box.clientWidth - 20 - 46, w = a.offsetWidth;
+  if (w > room) box.style.fontSize = Math.max(24, Math.floor(48 * room / w)) + 'px';
+}
+// badan nav dengan lekukan untuk koin, mengikuti lebar layar
+function navShape(){
+  const w = document.querySelector('.nav .in').clientWidth; if (!w) return; const c = w / 2;
+  $('navP').setAttribute('d', `M26 14H${c - 55}C${c - 41} 14 ${c - 36} 19 ${c - 32} 29A34 34 0 0 0 ${c + 32} 29C${c + 36} 19 ${c + 41} 14 ${c + 55} 14H${w - 26}A26 26 0 0 1 ${w} 40V56A26 26 0 0 1 ${w - 26} 82H26A26 26 0 0 1 0 56V40A26 26 0 0 1 26 14Z`);
+}
+navShape(); new ResizeObserver(() => { navShape(); fitBig(); }).observe(document.querySelector('.nav .in'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitBig());
+
 function heroError(e){
   const off = isOffline(e), au = isAuth(e);
   $('who').innerHTML = `<div class="herr"><span class="ms" aria-hidden="true">${au ? 'sync' : off ? 'cloud_off' : 'error'}</span>${au ? 'Belum tersambung' : off ? 'Offline' : 'Gagal memuat'}<button id="heroRetry">${au ? 'Sambungkan' : 'Coba lagi'}</button></div>`;
@@ -59,7 +93,7 @@ function heroError(e){
   errCard($('recentList'), e, () => $('heroRetry').click());
   $('recentList').firstChild.classList.remove('card');
   $('heroRetry').onclick = () => {
-    $('who').innerHTML = '<div class="sk" style="width:150px;height:44px;border-radius:22px"></div>';
+    $('who').innerHTML = '<div class="sk"></div><div class="sk"></div>';
     $('bigAmt').innerHTML = '<div class="sk" style="width:200px;height:44px"></div>'; $('eyeBtn').classList.remove('hide');
     $('recentList').innerHTML = '<div class="empty">Memuat…</div>';
     if (au) connectGoogle(); else if (RELAY && !HL.sheetId()) bootRelay(); else loadInfo();

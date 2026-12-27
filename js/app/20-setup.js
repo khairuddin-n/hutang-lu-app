@@ -149,7 +149,7 @@ function finish(slot, invite){
   HL.setMe(HL.meId(slot));
   setMembers(HL.members());
   lastInfo = null; CACHED_INFO = null; INFO_AT = 0; NEED_AUTH = false; paintStale();
-  $('who').innerHTML = '<div class="sk" style="width:150px;height:44px;border-radius:22px"></div>';
+  $('who').innerHTML = '<div class="sk"></div><div class="sk"></div>';
   $('bigAmt').innerHTML = '<div class="sk" style="width:200px;height:44px"></div>';
   $('recentList').innerHTML = '<div class="empty">Memuat…</div>';
   applyMe(); setSeg('by', 'by', defBy());

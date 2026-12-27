@@ -13,14 +13,14 @@ function renderInfo(info){
   if (nD > 0){ from='A'; to='B'; amt=nD; } else if (nP > 0){ from='B'; to='A'; amt=nP; }
   // satu jawaban saja: siapa → siapa, berapa. Rincian kotor ada di halaman Bayar.
   const wasZero = $('bigAmt').dataset.zero === '1';
-  $('who').innerHTML = from ? `${av(from, 44)}<span class="lane" aria-hidden="true"></span>${av(to, 44)}`
-    : `<span class="pair">${av(ME === 'B' ? 'B' : 'A', 44)}${av(ME === 'B' ? 'A' : 'B', 44)}</span>`;
+  $('who').innerHTML = from ? `${av(from, 56)}<span class="lane" aria-hidden="true"></span>${av(to, 56)}`
+    : `<span class="pair">${av(ME === 'B' ? 'B' : 'A', 56)}${av(ME === 'B' ? 'A' : 'B', 56)}</span>`;
   $('who').setAttribute('aria-label', from ? `${NAME(from)} utang ke ${NAME(to)}` : 'Semua lunas');
   $('who').setAttribute('role', 'img');
-  $('eyeBtn').classList.remove('hide');
+  $('eyeBtn').classList.toggle('hide', !from);      // lunas: tidak ada nominal yang perlu disembunyikan
   if (from) $('bigAmt').textContent = fmt(amt);
   else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`;
-  $('bigAmt').dataset.zero = from ? '0' : '1';
+  $('bigAmt').dataset.zero = from ? '0' : '1'; fitBig();
   $('payBtn').classList.toggle('hide', !from);
   // yang berutang: Bayar · yang ditalangin: Tagih
   const iOwe = from === ME;
