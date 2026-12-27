@@ -68,7 +68,7 @@ document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connect
   const hero = document.querySelector('.hero');
   hero.prepend(svg('wave', `<defs><pattern id="gw" width="390" height="320" patternUnits="userSpaceOnUse"><path d="${w}"/></pattern></defs><rect width="100%" height="100%" fill="url(#gw)"/>`));
   hero.querySelector('.hrow .r').prepend(svg('rose', `<path d="${r}"/>`, '0 0 290 290'));
-  let e = ''; for (let i = 1; i < 44; i++) e += `M${f(32 + 29 * Math.cos(T * i / 88))} ${f(31 + 29 * Math.sin(T * i / 88))}v5`;
+  let e = ''; for (let i = 1; i < 44; i++) e += `M${f(32 + 29 * Math.cos(T * i / 88))} ${f(31 + 29 * Math.sin(T * i / 88))}v3.5`;
   $('coReed').setAttribute('d', e);
 })();
 // nominal panjang mengecil secukupnya supaya tidak menabrak foto
