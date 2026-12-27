@@ -51,6 +51,42 @@ $('themeSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
 ['hl_start','hl_defby','hl_autohide','hl_chips'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
 const quickAmts = () => [100000, 200000, 300000, 500000, 1000000];
 
+// ---------- Tarik ke bawah di Beranda/Riwayat/Statistik/Lunasi = muat data terbaru (bukan memuat ulang app) ----------
+(() => {
+  const P = document.createElement('div'); P.className = 'ptr'; P.setAttribute('aria-hidden', 'true');
+  P.innerHTML = '<span class="ms">refresh</span>'; document.body.appendChild(P);
+  const MAX = 130, GO = 96;
+  let y0 = 0, x0 = 0, d = 0, on = false, dead = true, busy = false;
+  const ok = () => view !== 'form' && !document.querySelector('.sheet.show') && $('wr').classList.contains('hide') && !kpEl && window.scrollY <= 0;
+  const put = (t, o, rot) => { P.style.transform = `translateY(${t - 70}px) rotate(${rot}deg)`; P.style.opacity = o; };
+  const hide = () => { P.classList.add('back'); P.classList.remove('ready', 'busy'); put(0, 0, 0); setTimeout(() => P.classList.remove('back'), 220); };
+  document.addEventListener('touchstart', e => {
+    dead = busy || e.touches.length > 1 || !ok() || !!e.target.closest('.sheet, .kpad, #nav, input, textarea, .chips, [data-hscroll]');
+    if (dead) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (dead) return;
+    const t = e.touches[0], dy = t.clientY - y0, dx = Math.abs(t.clientX - x0);
+    if (!on) { if (Math.abs(dy) < 8 && dx < 8) return; if (dy <= 0 || dx > dy || window.scrollY > 0) { dead = true; return; } on = true; P.classList.remove('back'); }
+    d = Math.min(MAX, dy * 0.5); put(d, Math.min(1, d / GO), d * 4); P.classList.toggle('ready', d >= GO);
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', () => {
+    if (dead || !on) return; dead = true;
+    if (d < GO) return hide();
+    busy = true; P.classList.add('back', 'busy'); put(GO + 10, 1, 0);
+    try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+    const t0 = Date.now(), v = view;
+    loadInfo();
+    const wait = () => {
+      if (infoLoading && Date.now() - t0 < 15000) return setTimeout(wait, 150);
+      if (v === 'stats') loadStats(S ? S.ym : ''); else if (v === 'pay') loadPay();
+      setTimeout(() => { busy = false; hide(); }, Math.max(0, 500 - (Date.now() - t0)));
+    };
+    setTimeout(wait, 150);
+  });
+})();
+
 // ambil semua transaksi (pakai yang sudah dimuat kalau ada)
 function withHistory(cb){
   if (HS.all.length && !histStale) return cb(HS.all);
