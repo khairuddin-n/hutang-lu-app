@@ -4,7 +4,8 @@
 // (mis. pushState di dalam popstate) sebagai boleh dilewati, sehingga back berikutnya bisa langsung menutup app.
 let depth = 0, skipPop = 0, syncT = 0;
 const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.show') || !$('wr').classList.contains('hide');
-const layerCount = () => (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+// tab selain Beranda juga satu lapisan: back dari Riwayat/Statistik/Lunasi kembali ke Beranda dulu
+const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
 function ovlSync(){
   clearTimeout(syncT);
   const n = layerCount();
@@ -22,6 +23,7 @@ window.addEventListener('popstate', () => {
   if (document.querySelector('.sheet.show')) closeSheet();
   else if (!$('wr').classList.contains('hide')) closeWrapped();
   else if (view === 'form') closeFormKeep();
+  else if (view !== 'home') setView('home');
 });
 
 function startEdit(r){
