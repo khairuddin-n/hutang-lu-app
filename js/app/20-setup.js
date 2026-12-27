@@ -24,7 +24,7 @@ function suWelcome(msg){
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div class="grow"></div>
     <button class="btn fill" id="suLogin"><span class="ms" aria-hidden="true" style="font-size:20px">login</span>Masuk dengan Google</button>
-    <div class="fine"><a href="privacy.html">Privasi</a></div>`);
+    <div class="fine"><a href="privacy.html">Privasi</a></div>`, bkAdding() ? bkCancel : null);
   $('suLogin').onclick = async () => {
     const b = $('suLogin'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
     try { await HLG.signIn({ prompt: store.get('hl_email') ? '' : 'select_account' }); afterLogin(); }
@@ -36,7 +36,7 @@ function suFail(e){
   su(`<h2>Ada masalah</h2><div class="err">${esc(e && e.message || e)}</div><div class="grow"></div>
     <button class="btn fill" id="suRetry">Coba lagi</button><button class="btn line" id="suOut">Ganti akun</button>`);
   $('suRetry').onclick = afterLogin;
-  $('suOut').onclick = () => { HLG.signOut(); store.del('hl_sid', 'hl_email'); HL.forget(); suWelcome(); };
+  $('suOut').onclick = () => { if (bkAdding()) return bkCancel(); HLG.signOut(); bkForgetAll(); store.del('hl_sid', 'hl_email'); HL.forget(); suWelcome(); };
 }
 let U = null;            // akun Google yang sedang masuk { email, name }
 async function afterLogin(){
@@ -47,6 +47,7 @@ async function afterLogin(){
     if (join) return suJoin(join);
     const sid = HL.sheetId();
     if (sid) { try { await HL.connect(sid); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); } }
+    if (bkNoPick()) return suNone();
     const files = await HLG.findSheets();
     for (const f of files) {
       try { await HL.connect(f.id); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); }
@@ -64,11 +65,12 @@ function suChoose(files){
   });
 }
 function suNone(msg){
-  su(`<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>
+  const add = bkNoPick();
+  su(`${add ? '<h2>Sheet baru</h2><p>Satu sheet untuk kamu dan satu orang lain.</p>' : `<h2>Mulai catatan</h2><p>Belum ada sheet Hutang Lu di akun <b>${esc(U.email)}</b>.</p>`}
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <button class="pick" id="suNew"><span class="ms" aria-hidden="true">add_circle</span><div class="m"><b>Buat baru</b><small>Sheet baru di Google Drive kamu</small></div></button>
     <button class="pick" id="suOld"><span class="ms" aria-hidden="true">folder_open</span><div class="m"><b>Pakai sheet yang sudah ada</b><small>Sheet dengan tab "Debt Tracker", milikmu atau yang dibagikan ke akun ini</small></div></button>
-    <div class="grow"></div><div class="fine">Diundang pasangan? Buka link undangan darinya.</div>`);
+    <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>`, bkAdding() ? bkCancel : null);
   $('suNew').onclick = () => suCreate();
   $('suOld').onclick = pickExisting;
 }
@@ -91,6 +93,7 @@ async function pickExisting(){
   let doc;
   try { doc = await HLG.pick({ title: 'Pilih sheet Hutang Lu' }); } catch (e) { return suNone(e.message); }
   if (!doc) return suNone();
+  if (bkList().includes(doc.id)) return bkOpen(doc.id);      // sudah ada di app: langsung buka
   suBusy('Memeriksa sheet…');
   try {
     const x = await HL.inspect(doc.id);
@@ -105,7 +108,7 @@ function suJoin(id){
   su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">mail</span></div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
     <p>Google akan menampilkan sheet yang dibagikan ke <b>${esc(U.email)}</b>. Pilih sheet itu supaya Hutang Lu boleh membukanya.</p>
     <div class="grow"></div><button class="btn fill" id="suOpen">Buka undangan</button><button class="btn line" id="suSkip">Bukan untuk saya</button>`);
-  $('suSkip').onclick = () => { store.del('hl_join'); afterLogin(); };
+  $('suSkip').onclick = () => { if (bkAdding()) return bkCancel(); store.del('hl_join'); afterLogin(); };
   $('suOpen').onclick = async () => {
     let doc;
     try { doc = await HLG.pick({ fileId: id, title: 'Buka undangan Hutang Lu' }); } catch (e) { return snack(e.message); }
@@ -142,6 +145,7 @@ function pickMe(){
 }
 function finish(slot, invite){
   ME = slot; store.set('me', slot);
+  bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook', 'hl_nopick');
   HL.setMe(HL.meId(slot));
   setMembers(HL.members());
   lastInfo = null; CACHED_INFO = null; INFO_AT = 0; NEED_AUTH = false; paintStale();
@@ -248,6 +252,13 @@ function boot(){
   }
   HLG.init().catch(() => {});        // muat login Google lebih awal supaya ketukan "Masuk" langsung membuka jendela
   pendingJoin();
+  const join = store.get('hl_join');
+  if (HL.sheetId()) bkListed(HL.sheetId());
+  if (join && HL.sheetId() && ME) {                 // undangan masuk saat sudah punya sheet → jadi sheet baru
+    if (join === HL.sheetId()) store.del('hl_join');
+    else if (bkList().includes(join)) { store.del('hl_join'); return bkOpen(join); }
+    else return bkStartAdd();
+  }
   if (store.get('hl_join') || !HL.sheetId() || !ME) { HLG.token() ? afterLogin() : suWelcome(); return; }
   HL.setMe(HL.meId(ME));
   applyMe(); setSeg('by', 'by', defBy());

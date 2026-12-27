@@ -803,8 +803,18 @@
   }
 
   const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, settle, undoSettle, scanReceipt };
+  // panggilan ke sheet dijalankan bergiliran, supaya callOn (sheet lain) tidak bercampur dengan sheet aktif
+  let LOCK = Promise.resolve();
+  const locked = job => { const p = LOCK.then(job, job); LOCK = p.catch(() => {}); return p; };
   window.HL = {
-    call: (fn, args) => { const f = FNS[fn]; if (!f) return Promise.reject(new Error('Perintah tidak dikenal: ' + fn)); return f.apply(null, args || []); },
+    call: (fn, args) => { const f = FNS[fn]; if (!f) return Promise.reject(new Error('Perintah tidak dikenal: ' + fn));
+      return fn === 'scanReceipt' ? f.apply(null, args || []) : locked(() => f.apply(null, args || [])); },
+    // jalankan satu perintah di sheet lain lalu kembalikan sheet aktif
+    callOn: (sid, me, fn, args) => locked(async () => {
+      const f = FNS[fn]; if (!f) throw new Error('Perintah tidak dikenal: ' + fn);
+      const keep = [SID, DB, META, ME]; SID = sid; DB = null; META = null; ME = me || '';
+      try { return await f.apply(null, args || []); } finally { SID = keep[0]; DB = keep[1]; META = keep[2]; ME = keep[3]; }
+    }),
     connect, create, inspect, claim, whoByEmail, importOldState,
     members: () => (DB ? members() : []),
     setMe: slot => { ME = slot || ''; },

@@ -8,9 +8,10 @@ window.addEventListener('popstate', () => {
   if (camPop()) return;   // back milik kamera scan, bukan lapisan form
   if (!ovl) return;
   ovl = false;
+  if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); if (anyOverlay()) ovlOpen(); return; }   // back pertama: turunkan keypad saja
   if (document.querySelector('.sheet.show')) closeSheet();
   else if (!$('wr').classList.contains('hide')) closeWrapped();
-  else if (view === 'form') closeForm();
+  else if (view === 'form') closeFormKeep();
   if (anyOverlay()) ovlOpen();
 });
 
@@ -40,6 +41,15 @@ function startEdit(r){
     renderMode();
   }
   setView('form');
+  state.editSrc = r; state.editInit = JSON.stringify(formVals());
+}
+// isian form saat ini (untuk mengembalikan edit yang tertutup lewat back)
+const formVals = () => ({ mode: state.mode, by: state.by, cat: state.cat || null, desc: $('desc').value, amount: $('amount').value,
+  fee: $('fee').value, date: $('date').value, items: JSON.parse(JSON.stringify(state.items || [])) });
+function applyVals(v){
+  $('desc').value = v.desc; $('amount').value = v.amount; $('fee').value = v.fee; $('date').value = v.date;
+  setSeg('by', 'by', v.by); state.cat = v.cat; setSeg('mode', 'mode', v.mode); state.items = v.items;
+  renderMode(); if (v.mode === 'split') renderItems(); renderCatPick();
 }
 
 // isi baris sheet → data untuk addEntry (dipakai untuk membatalkan edit/hapus)

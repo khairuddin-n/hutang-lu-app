@@ -31,7 +31,26 @@ const MONF = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus'
 const digits = s => { const m = String(s||'').replace(/[^\d]/g,''); return m ? parseInt(m,10) : 0; };
 // Foto profil (dari server, disimpan juga di HP supaya langsung tampil)
 let PHOTOS = {}; try { PHOTOS = JSON.parse(store.get('hl_photos') || '{}') || {}; } catch (e) {}
-const face = p => PHOTOS[p] ? `<img src="${PHOTOS[p]}" alt="">` : `<b class="ini">${esc(ini(p))}</b>`;
+// foto profil ikut ke semua sheet: diingat per email { email: { u, v } }, v = waktu foto diganti
+let FACES = {}; try { FACES = JSON.parse(store.get('hl_faces') || '{}') || {}; } catch (e) {}
+const faceKey = p => String((MEMS[p] && MEMS[p].email) || '').toLowerCase();
+const faceOf = p => PHOTOS[p] || ((FACES[faceKey(p)] || {}).u) || '';
+function rememberFaces(ph, ver){
+  let ch = false;
+  ['A', 'B'].forEach(s => { const e = faceKey(s), v = Number((ver || {})[s] || 0);
+    if (e && v && (!FACES[e] || v > FACES[e].v)) { FACES[e] = { u: (ph || {})[s] || '', v }; ch = true; } });
+  if (ch) { store.set('hl_faces', JSON.stringify(FACES)); paintAvs(); }
+}
+// foto saya di sheet ini lebih lama dari yang terakhir saya pasang di sheet lain → kirim ke sheet ini
+let facePushing = false;
+function pushMyFace(ver){
+  const f = FACES[faceKey(ME)];
+  if (RELAY || !ME || !f || facePushing || Number((ver || {})[ME] || 0) >= f.v) return;
+  facePushing = true;
+  API.run.withSuccessHandler(r => { facePushing = false; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); })
+    .withFailureHandler(() => { facePushing = false; }).setPhoto(f.u);
+}
+const face = p => faceOf(p) ? `<img src="${faceOf(p)}" alt="">` : `<b class="ini">${esc(ini(p))}</b>`;
 const av = (p, s=32) => `<span class="av ${p}" role="img" aria-label="${esc(NAME(p))}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.42)}px;border-width:${s >= 64 ? 4 : s <= 24 ? 2 : 2.5}px" title="${esc(NAME(p))}">${face(p)}</span>`;
 // gambar ulang semua avatar yang sudah ada di halaman
 const paintAvs = () => document.querySelectorAll('span.av.A, span.av.B').forEach(e => {
@@ -46,6 +65,100 @@ function setPhotos(ph){
   if (j === JSON.stringify(PHOTOS)) return;
   PHOTOS = ph; store.set('hl_photos', j); paintAvs();
 }
+
+// ---------- Banyak sheet: data sheet yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
+const BK_KEYS = ['hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'by', 'hl_oldstate'];
+const bkJSON = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
+const bkList = () => bkJSON('hl_books', []).filter(x => typeof x === 'string');
+function bkListed(sid){ if (!sid) return; const l = bkList(); if (!l.includes(sid)) { l.push(sid); store.set('hl_books', JSON.stringify(l)); } }
+function bkSnap(){ const o = {}; BK_KEYS.forEach(k => { const v = store.get(k); if (v != null) o[k] = v; }); return o; }
+function bkStash(){ const sid = store.get('hl_sid'); if (!sid) return null; bkListed(sid); store.set('hl_bk_' + sid, JSON.stringify(bkSnap())); return sid; }
+function bkClear(){ store.del(...BK_KEYS); }
+function bkOpen(sid){                       // pindah sheet: simpan yang aktif, pasang yang dituju, muat ulang
+  bkStash(); bkClear();
+  const o = bkJSON('hl_bk_' + sid, {}); Object.keys(o).forEach(k => store.set(k, o[k]));
+  store.set('hl_sid', sid); store.del('hl_addbook', 'hl_prevbook');
+  location.replace(location.pathname);
+}
+function bkStartAdd(){                       // tambah sheet: sheet aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
+  const prev = bkStash(); bkClear();
+  store.set('hl_addbook', '1'); if (prev) store.set('hl_prevbook', prev);
+  location.replace(location.pathname);
+}
+function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else location.replace(location.pathname); }
+const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
+const bkNoPick = () => bkAdding() || store.get('hl_nopick') === '1';
+function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
+// nama sheet di app = kamu & pasangan
+function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
+  const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
+function paintBook(){
+  $('bkT').textContent = bkName(MEMS, ME);
+  $('bkBtn').disabled = RELAY;
+}
+function bkStatus(mems, info){
+  const s = info && info.summary; if (!s) return '';
+  const a = digits(s.netA), b = digits(s.netB), nm = p => (mems && mems[p] && mems[p].name) || p;
+  return a > 0 ? `${nm('A')} utang ${fmt(a)}` : b > 0 ? `${nm('B')} utang ${fmt(b)}` : 'Lunas';
+}
+function bkAv(p, mems, photos){
+  const n = (mems && mems[p] && mems[p].name) || '?', e = String((mems && mems[p] && mems[p].email) || '').toLowerCase();
+  const u = (photos && photos[p]) || ((FACES[e] || {}).u) || '';
+  return `<span class="av b${p}" style="width:36px;height:36px;font-size:15px;border-width:2px" aria-hidden="true">${u ? `<img src="${esc(u)}" alt="">` : `<b class="ini">${esc(n[0].toUpperCase())}</b>`}</span>`;
+}
+function openBooks(){
+  const cur = bkStash();
+  const rows = bkList().map(sid => {
+    const o = sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {});
+    let mems = {}; try { mems = JSON.parse(o.hl_mems || '{}') || {}; } catch (e) {}
+    let info = null; try { info = (JSON.parse(o.hl_info || 'null') || {}).info; } catch (e) {}
+    let ph = {}; try { ph = JSON.parse(o.hl_photos || '{}') || {}; } catch (e) {}
+    const me = /^[AB]$/.test(o.me || '') ? o.me : 'A', ot = me === 'A' ? 'B' : 'A';
+    const st = sid === cur && lastInfo ? bkStatus(mems, lastInfo) : bkStatus(mems, info);
+    const name = bkName(mems, me), q = (() => { try { return (JSON.parse(o.hl_queue || '[]') || []).length; } catch (e) { return 0; } })();
+    return `<div class="bkrow"><button class="bkgo" data-sid="${esc(sid)}" ${sid === cur ? 'aria-current="true"' : ''}>
+      <span class="pair">${bkAv(me, mems, ph)}${bkAv(ot, mems, ph)}</span>
+      <span class="m"><b>${esc(name)}</b>${st ? `<small>${esc(st)}</small>` : ''}</span>
+      ${sid === cur ? '<span class="ms ck" aria-hidden="true">check</span>' : ''}</button>
+      <button class="ib" data-more="${esc(sid)}" data-name="${esc(name)}" data-q="${q}" aria-label="Opsi ${esc(name)}"><span class="ms" aria-hidden="true">more_vert</span></button></div>`;
+  }).join('');
+  $('bkList').innerHTML = rows;
+  $('bkList').querySelectorAll('.bkgo').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.sid !== cur) bkOpen(b.dataset.sid); });
+  $('bkList').querySelectorAll('[data-more]').forEach(b => b.onclick = () => bkDetail(b.dataset.more, b.dataset.name, +b.dataset.q));
+  bkView(false);
+  showSheet('bkSheet');
+}
+function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); }
+$('bkDetBack').onclick = () => bkView(false);
+// opsi satu sheet: hapus dari app saja, atau sekalian buang sheetnya ke sampah Drive. Keduanya ketuk dua kali.
+function bkDetail(sid, name, q){
+  $('bkDetT').textContent = name;
+  const arm = (id, label, yes, run) => {
+    const b = $(id), t = b.querySelector('.m > span');
+    b.classList.remove('arm'); t.textContent = label; b.disabled = false;
+    b.onclick = async () => {
+      if (!b.classList.contains('arm')) { b.classList.add('arm'); t.textContent = yes; return; }
+      b.disabled = true; t.textContent = 'Menghapus…';
+      try { await run(); } catch (e) { b.disabled = false; b.classList.remove('arm'); t.textContent = label; snack(errMsg(e)); }
+    };
+  };
+  const lost = q ? ` ${q} catatan offline ikut hilang` : '';
+  arm('bkRm', 'Hapus dari app', `Yakin hapus dari app?${lost}`, () => bkRemove(sid));
+  arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { await HLG.trashSheet(sid); bkRemove(sid); });
+  bkView(true);
+}
+function bkRemove(sid){
+  const cur = store.get('hl_sid');
+  store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid);
+  if (sid !== cur) { snack('Sheet dihapus dari app'); return openBooks(); }
+  bkClear(); closeSheet();
+  const next = bkList()[0];
+  if (next) return bkOpen(next);
+  store.set('hl_nopick', '1');          // tidak ada sheet lagi: jangan pilih sheet otomatis, tampilkan pilihan
+  location.replace(location.pathname);
+}
+$('bkBtn').onclick = () => { if (!RELAY) openBooks(); };
+$('bkAdd').onclick = () => { closeSheet(); bkStartAdd(); };
 
 // Kategori dari keterangan (sama dengan Stats.js)
 // Urutan = urutan pilihan di layar. Kolom ke-4 = kata kunci tebakan otomatis (urutan cek: AUTO_ORDER).
@@ -181,13 +294,14 @@ document.addEventListener('focusout', e => {
 const KP = document.createElement('div');
 KP.className = 'kpad'; KP.setAttribute('role', 'group'); KP.setAttribute('aria-label', 'Keypad nominal');
 KP.innerHTML = [['1'], ['2'], ['3'], ['÷', 'op', 'Bagi'], ['4'], ['5'], ['6'], ['×', 'op', 'Kali'], ['7'], ['8'], ['9'], ['-', 'op', 'Kurang'],
-  ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok', 'OK']]
-  .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span id="kpOk">OK</span>' : k === '-' ? '−' : k}</button>`).join('');
+  ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok hidekp', 'Tutup keypad']]
+  .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span class="ms" aria-hidden="true">keyboard_hide</span>' : k === '-' ? '−' : k}</button>`).join('');
 document.body.appendChild(KP);
 let kpEl = null;
 const kpShow = el => {
-  kpEl = el; $('kpOk').textContent = el.id === 'amount' && view === 'form' ? 'Simpan' : 'OK';
+  kpEl = el;
   KP.classList.add('show'); document.body.classList.add('kpon');
+  document.documentElement.style.setProperty('--kph', KP.offsetHeight + 'px');
   setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
 };
 const kpHide = () => { kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); };
@@ -199,9 +313,10 @@ document.addEventListener('focusout', e => {
 KP.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus saat tombol ditekan
 KP.addEventListener('click', e => {
   const b = e.target.closest('button'), el = kpEl; if (!b || !el) return;
+  try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
   const k = b.dataset.k, v = el.value;
   let st = el.selectionStart == null ? v.length : el.selectionStart, en = el.selectionEnd == null ? st : el.selectionEnd;
-  if (k === 'ok') { evalField(el); if (el.id === 'amount' && view === 'form') enterSave(el); else el.blur(); return; }
+  if (k === 'ok') { evalField(el); el.blur(); return; }
   if (k === 'del') {
     if (st === en) { if (!st) return; st -= (v[st - 1] === '.' && st > 1) ? 2 : 1; }   // titik ribuan ikut angka di depannya
     el.setRangeText('', st, en, 'end');

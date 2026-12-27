@@ -200,5 +200,9 @@ body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
 .kpad .op{ background:var(--brandsoft); color:var(--onbrandsoft); font-size:20px; } .kpad .op:active{ filter:brightness(.95); }
 .kpad .fn .ms{ font-size:24px; }
 .kpad .ok{ grid-column:span 2; background:var(--brand); color:var(--onbrand); font-size:16px; font-weight:700; } .kpad .ok:active{ background:var(--brand); filter:brightness(.92); }
-body.kpon{ padding-bottom:340px; }
-@media (prefers-reduced-motion: reduce){ .kpad{ transition:none; } }
+body.kpon{ padding-bottom:420px; }
+.savebar{ transition:bottom .18s ease; }
+body.kpon .savebar{ bottom:var(--kph, 0px); z-index:26; }
+.kpad .ok.hidekp{ background:var(--tile); color:var(--on); } .kpad .ok.hidekp:active{ background:var(--tile); filter:brightness(.95); }
+.kpad .ok.hidekp .ms{ font-size:26px; }
+@media (prefers-reduced-motion: reduce){ .kpad, .savebar{ transition:none; } }

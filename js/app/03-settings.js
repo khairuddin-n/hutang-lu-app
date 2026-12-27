@@ -96,8 +96,8 @@ $('stGemOk').onclick = async () => {
 $('stOut').onclick = () => {
   const so = $('stOut'), t = so.querySelector('.m').firstChild;
   if (!so.classList.contains('arm')) { so.classList.add('arm'); t.textContent = Q.length ? `Yakin? ${Q.length} catatan offline ikut hilang` : 'Yakin keluar?'; return; }
-  HLG.signOut();
-  store.del('hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
+  HLG.signOut(); bkForgetAll();
+  store.del('hl_faces', 'hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
   location.replace(location.pathname);
 };
 // buang cache tampilan app lalu muat ulang dari internet
@@ -110,7 +110,7 @@ $('stReload').onclick = async () => {
 function savePhoto(url, btn){
   const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   API.run
-    .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
+    .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
     .withFailureHandler(e => { btn.disabled = false; btn.innerHTML = h; snack(errMsg(e)); })
     .setPhoto(url);
 }
@@ -119,8 +119,8 @@ function syncPhotos(ver){
   if (!ver) return;
   // foto di HP hilang (data browser dihapus sebagian / gagal disimpan) → ambil ulang walau versinya sama
   const lost = ['A', 'B'].some(s => ver[s] && ver[s] !== '0' && !PHOTOS[s]);
-  if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return;
-  API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); }).withFailureHandler(() => {}).getPhotos();
+  if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
+  API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
 }
 ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
 $('phCamIn').onchange = $('phFile').onchange = e => {

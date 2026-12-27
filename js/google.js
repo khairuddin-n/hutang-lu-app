@@ -157,6 +157,7 @@
     fileInfo: id => api(`${DRIVE}/files/${enc(id)}?fields=id,name,appProperties,trashed,capabilities(canEdit,canShare)`),
     createSheet: name => api(`${DRIVE}/files?fields=id,name`, { method: 'POST',
       body: { name, mimeType: 'application/vnd.google-apps.spreadsheet', appProperties: { app: 'hutanglu' } } }),
+    trashSheet: id => api(`${DRIVE}/files/${enc(id)}?fields=id`, { method: 'PATCH', body: { trashed: true } }),
     tagSheet: id => api(`${DRIVE}/files/${enc(id)}?fields=id`, { method: 'PATCH', body: { appProperties: { app: 'hutanglu' } } }),
     share: (id, email, msg) => api(`${DRIVE}/files/${enc(id)}/permissions?sendNotificationEmail=true&emailMessage=${enc(msg)}&fields=id`,
       { method: 'POST', body: { type: 'user', role: 'writer', emailAddress: email } }),

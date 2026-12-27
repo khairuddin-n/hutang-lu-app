@@ -45,7 +45,7 @@
 <!-- ============ BERANDA ============ -->
 <div id="vHome">
   <div class="hero"><div class="wrap">
-    <div class="bar"><h1><i class="ms f" aria-hidden="true" style="font-size:18px">handshake</i>Hutang Lu</h1>
+    <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti sheet"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
       <button class="stale hide" id="stale"><span class="ms" aria-hidden="true" id="staleI">cloud_off</span><span id="staleT"></span></button>
       <button class="ib" id="meBtn" aria-label="Profil & pengaturan"></button></div>
     <div class="who" id="who"><div class="sk" style="width:150px;height:44px;border-radius:22px"></div></div>
@@ -259,6 +259,20 @@
 </div></div>
 
 <!-- Sheet pilihan filter Riwayat -->
+<div class="sheet" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkH"><div class="in" tabindex="-1">
+  <div class="grab"></div>
+  <div id="bkMain">
+    <div class="ch" style="margin:6px 0 6px"><h2 id="bkH" style="font-size:18px">Sheet</h2></div>
+    <div id="bkList"></div>
+    <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button>
+  </div>
+  <div class="bkdet hide" id="bkDet">
+    <div class="hd"><button class="ib" id="bkDetBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button><b id="bkDetT"></b></div>
+    <button class="row" id="bkRm"><span class="ms" aria-hidden="true">remove_circle_outline</span><div class="m"><span>Hapus dari app</span><div class="t2">Sheet tetap ada di Google Drive</div></div></button>
+    <button class="row" id="bkTrash"><span class="ms" aria-hidden="true">delete</span><div class="m"><span>Hapus sheet</span><div class="t2">Pindah ke sampah Google Drive</div></div></button>
+  </div>
+</div></div>
+
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fsT"><div class="in" tabindex="-1">
   <div class="grab"></div>
   <div class="ch" style="margin:6px 0 6px"><h2 id="fsT" style="font-size:18px"></h2></div>

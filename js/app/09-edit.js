@@ -42,7 +42,7 @@ function refreshCats(){
 }
 function closeSheet(){
   const was = !!document.querySelector('.sheet.show');
-  $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet'].forEach(id => $(id).classList.remove('show'));
+  $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet','bkSheet'].forEach(id => $(id).classList.remove('show'));
   document.body.classList.remove('sheeton');
   if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
   if (was) sheetFocus = null;

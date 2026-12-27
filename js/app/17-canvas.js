@@ -4,8 +4,8 @@ function faceImg(p){
   return new Promise(res => {
     const img = new Image();
     img.onload = () => res(img); img.onerror = () => res(null);
-    if (!PHOTOS[p]) return res(null);
-    img.src = PHOTOS[p];
+    if (!faceOf(p)) return res(null);
+    img.src = faceOf(p);
   });
 }
 // c = { title, date, from, to, amount, sub, sections:[{ head, rows:[{ l, r, col }] }] }

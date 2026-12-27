@@ -39,7 +39,7 @@ function gemUI(){
 }
 function loadInfo(){
   if (infoLoading) return; infoLoading = true;
-  API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); })
+  API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
     .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
 }
 // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
@@ -73,7 +73,7 @@ function setMembers(list){
   const m = {}; list.forEach(x => { m[x.key] = { name: x.name, email: x.email }; });
   if (JSON.stringify(m) === JSON.stringify(MEMS)) return;
   MEMS = m; store.set('hl_mems', JSON.stringify(m));
-  paintAvs(); applyMe();
+  paintAvs(); applyMe(); paintBook();
 }
 $('meBtn').onclick = () => openSettings();
 // tap avatar di beranda, halaman Bayar, statistik → lihat foto (avatar di dalam baris transaksi tidak ikut)

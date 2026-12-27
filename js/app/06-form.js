@@ -132,7 +132,7 @@ function calc(){
 function todayIso(){ const t = new Date(); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); return t.toISOString().slice(0,10); }
 
 function resetForm(){
-  state.edit = null; state.cat = null;
+  state.edit = null; state.cat = null; state.editSrc = null; state.editInit = null;
   $('formTitle').textContent = 'Catat';
   try { localStorage.removeItem('hl_draft'); } catch (e) {}
   $('editinfo').classList.add('hide');

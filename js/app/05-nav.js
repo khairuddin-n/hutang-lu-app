@@ -19,6 +19,20 @@ function setView(v){
 }
 document.querySelectorAll('#nav button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
 function closeForm(){ resetForm(); setView(lastTab); }
+// ditutup lewat back: isian tidak dibuang, disimpan sebagai draf dan bisa dilanjutkan
+function closeFormKeep(){
+  if (state.edit) {                      // edit tertutup lewat back: perubahan bisa dikembalikan
+    const cur = formVals(), src = state.editSrc, changed = JSON.stringify(cur) !== state.editInit;
+    closeForm();
+    if (changed && src) snack('Perubahan dibuang', 'Kembalikan', () => { startEdit(src); applyVals(cur); });
+    return;
+  }
+  saveDraft(); let d = null; try { d = localStorage.getItem('hl_draft'); } catch (e) {}
+  closeForm();
+  if (!d) return;
+  try { localStorage.setItem('hl_draft', d); } catch (e) {}
+  snack('Draf disimpan', 'Lanjutkan', () => restoreDraft());
+}
 // rincian per item: kolom besar jadi "Total di struk"; tutup = kembali ke nominal saja
 $('itemsOpen').onclick = () => {
   setSeg('mode', 'mode', 'split'); renderMode();
@@ -35,7 +49,7 @@ function openNew(k, quiet){
 
 // Tombol tengah: tap = Catat · tahan = pilih Catat / Rincian per item / Scan struk
 let fabLP = null, fabHeld = false;
-$('addBtn').onclick = () => openNew('direct');
+$('addBtn').onclick = () => { if (!restoreDraft()) openNew('direct'); };
 document.querySelectorAll('#addSheet [data-add]').forEach(b => b.onclick = () => {
   const k = b.dataset.add;
   closeSheet();
