@@ -67,4 +67,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - At most one rosette (`ROSE` / `.wm`) per page, and never behind a list, a chart or an input.
 - Statistik: the total sits in the header; chart cards stay plain so numbers read well.
 - Catat: one slip (`.slip`) whose sections are split by tear lines. Lunasi: a receipt (`.pap`) printed from a slot (`.slot`) once per visit; settled = short receipt with the LUNAS stamp.
+- Riwayat, Statistik and Lunasi draw at once from the local copy (`HL.peek` via `swr()`), then refresh behind; never show a loading card when a copy exists.
+- The receipt prints slowly (3s, jagged end first) once per app session, then 0.9s; a tap finishes it.
+- Decorations must not widen the page: check that `innerWidth` equals the device width, not only `scrollWidth - innerWidth`.
 - `.bleed` stretches the header past the 600px column; `.edge` adds the scalloped bottom.

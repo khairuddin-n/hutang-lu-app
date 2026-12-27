@@ -683,9 +683,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .gh{ background:var(--brand) !important; color:var(--onbrand); }
   .gh::before{ content:''; position:absolute; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; pointer-events:none; background:var(--onbrand); opacity:.2; -webkit-mask:var(--wave) 50% var(--wy, 0)/390px 320px; mask:var(--wave) 50% var(--wy, 0)/390px 320px; }
   .gh > *{ position:relative; } .gh :focus-visible{ outline-color:var(--onbrand); }
-  .gh.bleed{ box-shadow:0 0 0 100vmax var(--brand); clip-path:inset(0 -100vmax); }
-  .gh.edge::after{ content:''; position:absolute; bottom:-7px; left:calc(50% - 50vw); width:100vw; height:16px; pointer-events:none; background:radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 16px repeat-x; }
-  .gh.edge:not(.bleed){ clip-path:inset(0); }
+  .gh.bleed{ border-image:linear-gradient(var(--brand) 0 0) fill 0 / 0 / 0 100vw; }      /* tanpa clip-path: tepi yang dipotong menyisakan garis tipis di layar rapat */
+  .gh.edge::after{ content:''; position:absolute; bottom:-2px; left:calc(50% - 50vw); width:100vw; height:11px; pointer-events:none; background:linear-gradient(var(--edge, var(--page)) 0 0) 0 100%/100% 2px no-repeat, radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 16px repeat-x; }
+ 
   html.dk .gh::before{ opacity:.15; }
   .gz{ position:relative; height:116px; margin-bottom:-116px; --wy:-60px; } .gz + *{ position:relative; }
   /* kertas struk: ujung bawah bergerigi (gigi digambar di bawah kartu, tanpa mask supaya gulir tetap ringan) */
@@ -727,7 +727,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .pap{ margin:-6px 8px 23px; padding:26px 18px 18px; border-radius:0; } .pap::before{ content:''; position:absolute; left:0; right:0; top:0; height:14px; background:linear-gradient(rgba(0,0,0,.2), transparent); }
   /* seperti printer struk: ujung bergerigi keluar dulu, turun baris demi baris dengan jeda pendek. --o = bagian yang masih di dalam mesin */
   @property --o{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
-  .pap.print{ transform:translateY(calc(var(--o) * -1)); clip-path:inset(var(--o) -12px -12px); animation:print 3s linear both; } .pap.print.quick{ animation-duration:.9s; }
+  .pap.print{ transform:translateY(calc(var(--o) * -1)); clip-path:inset(var(--o) -12px -12px); animation:print 3s linear both; } .pap.print.prq{ animation-duration:.9s; }
   @keyframes print{ 0%, 5%{ --o:100%; } 20%{ --o:80%; } 25%{ --o:80%; } 40%{ --o:59%; } 45%{ --o:59%; } 60%{ --o:38%; } 65%{ --o:38%; } 80%{ --o:17%; } 85%{ --o:17%; } 100%{ --o:0%; } }
   .pap .wmb{ position:absolute; left:0; right:0; top:0; height:min(216px, 100%); overflow:hidden; } .pap .wm{ width:300px; height:300px; left:50%; margin-left:-150px; top:-52px; } .pap > *{ position:relative; } .pap > .wmb{ position:absolute; }
   .pap .fl{ display:flex; align-items:center; justify-content:center; gap:16px; } .pap .fl .av{ cursor:pointer; box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in srgb, var(--pri) 45%, transparent); }
@@ -2962,7 +2962,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // Kerangka halaman Bayar. Bagian yang berubah saat mengetik digambar di paintPay(), jadi kolom nominal tidak ikut dibuat ulang.
   function renderPay(){
-    const body = $('payBody'), pr = !P.print ? '' : P.printed ? ' print quick' : ' print';      // struk tercetak saat halaman dibuka: pelan sekali per buka app, sesudahnya cepat
+    const body = $('payBody'), pr = !P.print ? '' : P.printed ? ' print prq' : ' print';      // struk tercetak saat halaman dibuka: pelan sekali per buka app, sesudahnya cepat
     if (P.print) P.printed = true; P.print = false;
     $('shareBtn').classList.toggle('hide', !P.payer);
     if (!P.payer){
