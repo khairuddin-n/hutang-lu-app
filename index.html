@@ -640,8 +640,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .kpad .op{ background:var(--brandsoft); color:var(--onbrandsoft); font-size:20px; } .kpad .op:active{ filter:brightness(.95); }
   .kpad .fn .ms{ font-size:24px; }
   .kpad .ok{ grid-column:span 2; background:var(--brand); color:var(--onbrand); font-size:16px; font-weight:700; } .kpad .ok:active{ background:var(--brand); filter:brightness(.92); }
-  body.kpon{ padding-bottom:340px; }
-  @media (prefers-reduced-motion: reduce){ .kpad{ transition:none; } }
+  body.kpon{ padding-bottom:420px; }
+  .savebar{ transition:bottom .18s ease; }
+  body.kpon .savebar{ bottom:var(--kph, 0px); z-index:26; }
+  .kpad .ok.hidekp{ background:var(--tile); color:var(--on); } .kpad .ok.hidekp:active{ background:var(--tile); filter:brightness(.95); }
+  .kpad .ok.hidekp .ms{ font-size:26px; }
+  @media (prefers-reduced-motion: reduce){ .kpad, .savebar{ transition:none; } }
 </style>
 </head>
 <body>
@@ -1241,13 +1245,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const KP = document.createElement('div');
   KP.className = 'kpad'; KP.setAttribute('role', 'group'); KP.setAttribute('aria-label', 'Keypad nominal');
   KP.innerHTML = [['1'], ['2'], ['3'], ['÷', 'op', 'Bagi'], ['4'], ['5'], ['6'], ['×', 'op', 'Kali'], ['7'], ['8'], ['9'], ['-', 'op', 'Kurang'],
-    ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok', 'OK']]
-    .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span id="kpOk">OK</span>' : k === '-' ? '−' : k}</button>`).join('');
+    ['000'], ['0'], ['del', 'fn', 'Hapus'], ['+', 'op', 'Tambah'], ['(', 'op', 'Kurung buka'], [')', 'op', 'Kurung tutup'], ['ok', 'ok hidekp', 'Tutup keypad']]
+    .map(([k, c, l]) => `<button type="button" data-k="${k}" class="${c || ''}"${l ? ` aria-label="${l}"` : ''}>${k === 'del' ? '<span class="ms" aria-hidden="true">backspace</span>' : k === 'ok' ? '<span class="ms" aria-hidden="true">keyboard_hide</span>' : k === '-' ? '−' : k}</button>`).join('');
   document.body.appendChild(KP);
   let kpEl = null;
   const kpShow = el => {
-    kpEl = el; $('kpOk').textContent = el.id === 'amount' && view === 'form' ? 'Simpan' : 'OK';
+    kpEl = el;
     KP.classList.add('show'); document.body.classList.add('kpon');
+    document.documentElement.style.setProperty('--kph', KP.offsetHeight + 'px');
     setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
   };
   const kpHide = () => { kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); };
@@ -1261,7 +1266,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const b = e.target.closest('button'), el = kpEl; if (!b || !el) return;
     const k = b.dataset.k, v = el.value;
     let st = el.selectionStart == null ? v.length : el.selectionStart, en = el.selectionEnd == null ? st : el.selectionEnd;
-    if (k === 'ok') { evalField(el); if (el.id === 'amount' && view === 'form') enterSave(el); else el.blur(); return; }
+    if (k === 'ok') { evalField(el); el.blur(); return; }
     if (k === 'del') {
       if (st === en) { if (!st) return; st -= (v[st - 1] === '.' && st > 1) ? 2 : 1; }   // titik ribuan ikut angka di depannya
       el.setRangeText('', st, en, 'end');
@@ -1631,6 +1636,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   document.querySelectorAll('#nav button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
   function closeForm(){ resetForm(); setView(lastTab); }
+  // ditutup lewat back: isian tidak dibuang, disimpan sebagai draf dan bisa dilanjutkan
+  function closeFormKeep(){
+    if (state.edit) return closeForm();
+    saveDraft(); let d = null; try { d = localStorage.getItem('hl_draft'); } catch (e) {}
+    closeForm();
+    if (!d) return;
+    try { localStorage.setItem('hl_draft', d); } catch (e) {}
+    snack('Draf disimpan', 'Lanjutkan', () => restoreDraft());
+  }
   // rincian per item: kolom besar jadi "Total di struk"; tutup = kembali ke nominal saja
   $('itemsOpen').onclick = () => {
     setSeg('mode', 'mode', 'split'); renderMode();
@@ -1647,7 +1661,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // Tombol tengah: tap = Catat · tahan = pilih Catat / Rincian per item / Scan struk
   let fabLP = null, fabHeld = false;
-  $('addBtn').onclick = () => openNew('direct');
+  $('addBtn').onclick = () => { if (!restoreDraft()) openNew('direct'); };
   document.querySelectorAll('#addSheet [data-add]').forEach(b => b.onclick = () => {
     const k = b.dataset.add;
     closeSheet();
@@ -2091,9 +2105,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (camPop()) return;   // back milik kamera scan, bukan lapisan form
     if (!ovl) return;
     ovl = false;
+    if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); if (anyOverlay()) ovlOpen(); return; }   // back pertama: turunkan keypad saja
     if (document.querySelector('.sheet.show')) closeSheet();
     else if (!$('wr').classList.contains('hide')) closeWrapped();
-    else if (view === 'form') closeForm();
+    else if (view === 'form') closeFormKeep();
     if (anyOverlay()) ovlOpen();
   });
 
@@ -3206,7 +3221,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   $('amount').oninput = () => { if (state.mode === 'split') calc(); else renderDirect(); };
   $('fee').oninput = calc;
   $('addItem').onclick = () => addItem();
-  $('save').onclick = save;
+  $('save').addEventListener('pointerdown', e => { if (kpEl) e.preventDefault(); });
+  $('save').onclick = () => { if (kpEl) { evalField(kpEl); kpEl.blur(); } save(); };
   renderMode();
   renderCatPick();
   if (Q.length) renderRecent();
