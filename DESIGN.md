@@ -87,7 +87,6 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - The browser's permission box cannot be styled. `camAsk()` shows our own screen first while the permission is still open, and explains how to unblock it once it is blocked. Gallery is always offered.
 - Shutter, sign-in and add button are the same coin (`coinSvg(icon)`). While a receipt is read, its photo sits under a moving scan line; the filled form then prints out.
 - Transaction detail is a small receipt on the engraved ground: amount first, debtor to payer, category, then actions. Settled = LUNAS stamp, no actions.
-- Plain pickers (category, period, sheets) stay plain on purpose.
 
 ## Same thing, different wording
 - `HL.group(desc)` gives one name to entries that mean the same ("Naspad" → Nasi padang, "Gocar pulang" → Gocar). Used by Paling sering, Wrapped and the Riwayat search only. The sheet and the lists keep what the user typed.
@@ -104,3 +103,12 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Same paper look as the pages: engraved header, page-colored ground, two white cards. Card one = theme and color, card two = one list with tear lines. No section titles, no separate gray boxes.
 - Changing the photo is rare, so it hides behind the camera badge on the avatar (Kamera / Galeri / Hapus). Email sits under the name.
 - All nine colors stay on one row.
+
+## Panels, loading, empty (3.9.0)
+- Every bottom panel has the page color as ground; its content is a white card with tear lines (`.plist`). The photo viewer and transaction detail use the engraved ground.
+- Loading = gray receipt rows (`.skr`), never the word "Memuat". Empty = a coin with an icon and a few words (`none(icon, text)`). A sheet with no entries shows Rp0, not LUNAS.
+- Lunasi rows carry one amount only.
+
+## Wrapped (3.9.0)
+- One year as one receipt: engraved ground in the app color, paper fed from a slot below the controls, coins for winners, coin stacks for weekdays, LUNAS and year stamps. No gradients, no colors outside brand, white, ink and the two person colors.
+- `WR.slides[i](g, t)` draws page i at t seconds on a 360-wide canvas, content between y 40 and 600. `wrRender` places it, shrinks it on short screens and also makes the 1080×1920 share image (t = end state). Still layers go through `wrLayer`.

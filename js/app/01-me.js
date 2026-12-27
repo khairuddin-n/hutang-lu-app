@@ -112,6 +112,7 @@ function coinSvg(icon){
   return c.outerHTML.replace(/\b(coR|coI|coReed)\b/g, '$1' + k);
 }
 const RCD = `<div class="rcd"><i class="h"></i>${[46, 58, 38, 52, 44].map(w => `<div><i style="width:${w}%"></i><i style="width:20%"></i></div>`).join('')}<div class="t"><i style="width:26%"></i><i style="width:34%"></i></div></div>`;
+const none = (ic, t) => `<div class="none">${coinSvg(ic)}<div>${t}</div></div>`;      // daftar kosong
 // koin di nav dilempar: tanda catatan masuk
 function toss(){ const n = $('nav'); play(n, 'up', 1000); play(n.querySelector('.coin'), 'toss', 1000); }
 
@@ -139,7 +140,7 @@ function heroError(e){
   $('heroRetry').onclick = () => {
     $('who').innerHTML = '<div class="sk"></div><div class="sk"></div>';
     $('bigAmt').innerHTML = '<div class="sk" style="width:200px;height:44px"></div>'; $('eyeBtn').classList.remove('hide');
-    $('recentList').innerHTML = '<div class="empty">Memuat…</div>';
+    $('recentList').innerHTML = '<div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div>';
     if (au) connectGoogle(); else if (RELAY && !HL.sheetId()) bootRelay(); else loadInfo();
   };
 }

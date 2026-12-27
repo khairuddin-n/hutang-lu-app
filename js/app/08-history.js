@@ -35,7 +35,7 @@ $('hq').oninput = () => { clearTimeout(HS.t); HS.t = setTimeout(() => { HS.q = $
 function loadHist(bg){
   swr('getHistory', [], (rows, bg) => { const n = bg ? HS.shown : 0, y = window.scrollY; HS.all = rows || []; histStale = false; filterHist(); if (!bg) enter($('histList'));
       if (n > HS.shown) { while (HS.shown < Math.min(n, HS.list.length)) moreHist(); } if (bg) window.scrollTo(0, y); },
-    () => { $('histList').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
+    () => { $('histList').innerHTML = '<section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section>'; },
     e => errCard($('histList'), e, () => loadHist()), bg);
 }
 function filterHist(){
@@ -47,7 +47,7 @@ function filterHist(){
   const filtered = HS.q || HS.st || HS.by || HS.cat;
   $('histCount').textContent = filtered ? `${HS.list.length} dari ${HS.all.length}` : `${HS.all.length} transaksi`;
   HS.shown = 0; $('histList').innerHTML = '';
-  if (!HS.list.length){ $('histList').innerHTML = '<section class="card"><div class="empty">Tidak ada yang cocok</div></section>'; return; }
+  if (!HS.list.length){ $('histList').innerHTML = '<section class="card">' + none('search', 'Tidak ada yang cocok') + '</section>'; return; }
   moreHist();
 }
 // tampilkan bertahap (60 baris per tahap) supaya ringan

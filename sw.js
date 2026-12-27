@@ -2,7 +2,7 @@
 // File app diambil dari internet dulu supaya selalu versi terbaru, tapi maksimal 2,5 dtk; lebih lama dari itu pakai salinan di HP.
 // Font dari cache dulu. Panggilan Google API (Sheets, Drive, login, Gemini) tidak pernah di-cache.
 // Naikkan VERSION setiap rilis.
-const VERSION = '3.8.0';
+const VERSION = '3.9.0';
 const CACHE = 'hutang-lu-' + VERSION;
 let slowAt = 0;            // kapan halaman terakhir dibuka dari salinan karena internet lambat
 const SHARE = 'hl-share';   // isi yang dibagikan dari app lain, diambil index.html lalu dihapus
@@ -18,6 +18,7 @@ const SHELL = [
   './css/scan.css',
   './css/home.css',
   './css/settings.css',
+  './css/panels.css',
   './js/theme.js',
   './js/config.js',
   './js/google.js',

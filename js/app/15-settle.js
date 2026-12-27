@@ -8,7 +8,7 @@ function loadPay(bg){
   swr('getSettle', [], (d, bg) => {
       if (bg && (P.partial || P.assist || kpEl || document.querySelector('#payGo.arm, #payGo:disabled'))) { payStale = true; return; }      // sedang diisi: jangan diganti di tengah jalan
       setPay(d, true, bg); },
-    () => { $('payBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
+    () => { $('payBody').innerHTML = '<section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section>'; },
     e => errCard($('payBody'), e, () => loadPay()), bg);
 }
 
@@ -159,7 +159,7 @@ function paintPay(){
         <span class="ck">${inn ? '<span class="ms" aria-hidden="true">check</span>' : ''}</span>
         ${cicBy(r.desc, r.by, 32)}
         <div class="m"><div class="t1">${esc(r.desc)}</div><div class="t2">${esc(r.label)}</div></div>
-        <div class="e n"><span class="c-${r.by}">${sign>0?'':'−'}${fmt(r.amt)}</span><small>${P.cum[i+1]<0?'−':''}${fmt(Math.abs(P.cum[i+1]))}</small></div>
+        <div class="e n"><span class="c-${r.by}">${sign>0?'':'−'}${fmt(r.amt)}</span></div>
       </button>`; }).join('') +
     (!P.all && P.rows.length > lim ? `<button class="more" id="payAll">Lihat semua (${P.rows.length})</button>` : '');
 

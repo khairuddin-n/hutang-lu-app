@@ -191,7 +191,7 @@ body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
 .wrban{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:20px; padding:16px; margin-bottom:12px; color:#fff; background:linear-gradient(135deg, var(--wr1), var(--wr2)); font-size:16px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
 .wrban .ms{ font-size:28px; } .wrban small{ display:block; font-size:13px; font-weight:400; opacity:.85; margin-top:2px; }
 .wr{ position:fixed; inset:0; z-index:40; background:#000; display:flex; align-items:center; justify-content:center; }
-.wr canvas{ width:min(100vw, calc(100vh * 9 / 16)); height:auto; aspect-ratio:9/16; display:block; touch-action:manipulation; cursor:pointer; }
+.wr canvas{ width:min(100vw, calc(100dvh * .62)); height:100dvh; display:block; touch-action:manipulation; cursor:pointer; }
 .wrbars{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:calc(min(100vw, 100vh * 9 / 16) - 24px); display:flex; gap:4px; z-index:2; }
 .wrbars i{ flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.35); } .wrbars i.on{ background:#fff; }
 .wrtop{ position:absolute; top:calc(18px + env(safe-area-inset-top)); right:max(4px, calc(50vw - min(100vw, 100vh * 9 / 16) / 2 + 4px)); display:flex; color:#fff; z-index:2; }

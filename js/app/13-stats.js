@@ -22,7 +22,7 @@ function loadStats(ym, bg){
       const box = $('statsBody'), t = $('stTot'); order(box, '.sch:not(.psvg) .bg', 40); order(box, '.wdg i', 7); enter(box); play(box, 'grow', 1700); if (t) roll(t, t.textContent, was); },
     () => {      // belum ada salinan di HP: kerangka dengan bentuk yang sama, supaya kepala halaman tidak melompat
       const d = new Date(); if (!S) $('mTitle').textContent = MONF[d.getMonth()] + ' ' + d.getFullYear();
-      $('statsBody').innerHTML = '<section class="sth gh bleed edge"><div class="ch"><h2>Total talangan</h2></div><div class="sk" style="width:190px;height:35px;margin:2px 0 14px"></div><div class="sk" style="height:12px"></div><div class="sk" style="width:120px;height:20px;margin-top:8px"></div></section><section class="card"><div class="empty">Memuat…</div></section>';
+      $('statsBody').innerHTML = '<section class="sth gh bleed edge"><div class="ch"><h2>Total talangan</h2></div><div class="sk" style="width:190px;height:35px;margin:2px 0 14px"></div><div class="sk" style="height:12px"></div><div class="sk" style="width:120px;height:20px;margin-top:8px"></div></section><section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section>';
     }, e => errCard($('statsBody'), e, () => loadStats(ym)), bg);
 }
 // Pilih periode: lembar bawah berisi tahun (‹ 2026 ›), 12 bulan (bulan tanpa data redup), dan Semua waktu
@@ -162,7 +162,7 @@ function renderStats(s){
   $('mTitle').textContent = s.all ? 'Semua waktu' : s.title;
   $('mPrev').disabled = s.all || s.prevYm < s.minYm;
   $('mNext').disabled = s.all || s.nextYm > s.maxYm;
-  if (s.empty){ $('statsBody').innerHTML = '<section class="card"><div class="empty">Belum ada data</div></section>'; return; }
+  if (s.empty){ $('statsBody').innerHTML = '<section class="card">' + none('bar_chart', 'Belum ada data') + '</section>'; return; }
   const c = s.cur, p = s.prev, tot = x => x.del + x.dim;
   const ct = tot(c), pt = tot(p), chg = pt ? ct/pt - 1 : 0;
   const maxC = Math.max(...s.cats.map(x => x.total), 1);

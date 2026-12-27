@@ -19,6 +19,7 @@ function renderInfo(info){
   $('who').setAttribute('role', 'img');
   $('eyeBtn').classList.toggle('hide', !from);      // lunas: tidak ada nominal yang perlu disembunyikan
   if (from) { const a = $('bigAmt'), t = fmt(amt), was = a.dataset.t; if (t !== was || !a.textContent) roll(a, t, was); a.dataset.t = t; }
+  else if (info.recent && !info.recent.length) $('bigAmt').textContent = fmt(0);
   else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`, $('bigAmt').dataset.t = '', $('bigAmt').removeAttribute('aria-label'), clearTimeout($('bigAmt')._rl);
   $('bigAmt').dataset.zero = from ? '0' : '1'; fitBig();
   $('payBtn').classList.toggle('hide', !from);
@@ -74,7 +75,7 @@ function renderRecent(){
       <div class="v n">${fmt(l.paid)}</div><div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>`;
     return;
   }
-  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : '<div class="empty">Belum ada transaksi</div>'))
+  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : none('receipt_long', 'Belum ada transaksi')))
     + (more ? `<button class="tx moretx" id="moreTx"><span class="m">${O.n - 4} lainnya</span><b class="n">${rest < 0 ? '−' : ''}${fmt(Math.abs(rest))}</b></button>` : '')
     + (O && O.n ? `<div class="rtot"><span>Total</span><span class="n">${fmt(Math.abs(net))}</span></div>` : '');
   if (more) $('moreTx').onclick = $('seeAll').onclick;

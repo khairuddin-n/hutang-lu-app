@@ -151,7 +151,7 @@ function finish(slot, invite){
   lastInfo = null; CACHED_INFO = null; INFO_AT = 0; NEED_AUTH = false; paintStale();
   $('who').innerHTML = '<div class="sk"></div><div class="sk"></div>';
   $('bigAmt').innerHTML = '<div class="sk" style="width:200px;height:44px"></div>';
-  $('recentList').innerHTML = '<div class="empty">Memuat…</div>';
+  $('recentList').innerHTML = '<div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div>';
   applyMe(); setSeg('by', 'by', defBy());
   suDone(); setView('home'); loadInfo();
   const o = MEMS[other(slot)];

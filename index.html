@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="css/scan.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/panels.css">
 </head>
 <body>
 <div class="snack" id="snack" role="status"></div>
@@ -64,7 +65,7 @@
     <section class="card hide badrows" id="badRows"></section>
     <section class="card paper" id="recCard">
       <div class="ch"><h2 id="recH">Belum lunas</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
-      <div id="recentList"><div class="empty">Memuat…</div></div>
+      <div id="recentList"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></div>
     </section>
     <section class="card hide" id="calCard"></section>
     <div style="height:110px"></div>
@@ -79,7 +80,7 @@
       <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">search</span><input id="hq" type="search" autocomplete="off" placeholder="Cari transaksi"></div>
       <div class="chips" id="hf"></div>
     </div>
-    <div style="padding:0 16px" id="histList"><section class="card"><div class="empty">Memuat…</div></section></div>
+    <div style="padding:0 16px" id="histList"><section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section></div>
     <div id="histMore" style="height:1px"></div>
     <div style="height:110px"></div>
   </div>
@@ -98,7 +99,7 @@
       </div>
     </div>
     <div style="padding:0 16px">
-      <div id="statsBody"><section class="card"><div class="empty">Memuat…</div></section></div>
+      <div id="statsBody"><section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section></div>
       <div style="height:96px"></div>
     </div>
   </div>
@@ -207,7 +208,7 @@
       <button class="ib hide" id="shareBtn" aria-label="Bagikan ke WhatsApp"><span class="ms" aria-hidden="true">share</span></button>
     </header>
     <div class="gz gh bleed edge"></div>
-    <div style="padding:4px 16px 0" id="payBody"><section class="card"><div class="empty">Memuat…</div></section></div>
+    <div style="padding:4px 16px 0" id="payBody"><section class="card"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></section></div>
     <div style="height:110px"></div>
   </div>
 </div>
@@ -228,7 +229,7 @@
 </div></nav>
 
 <!-- Sheet lihat foto (orang lain) -->
-<div class="sheet" id="photoSheet" role="dialog" aria-modal="true" aria-label="Foto profil"><div class="in" tabindex="-1">
+<div class="sheet" id="photoSheet" role="dialog" aria-modal="true" aria-label="Foto profil"><div class="in gh" tabindex="-1">
   <div class="grab"></div>
   <div style="display:flex;justify-content:center;margin-bottom:18px" id="phAv"></div>
 </div></div>
@@ -289,8 +290,8 @@
   <div class="grab"></div>
   <div id="bkMain">
     <div class="ch" style="margin:6px 0 6px"><h2 id="bkH" style="font-size:18px">Sheet</h2></div>
-    <div id="bkList"></div>
-    <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button>
+    <div class="plist"><div id="bkList"></div>
+    <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button></div>
   </div>
   <div class="bkdet hide" id="bkDet">
     <div class="hd"><button class="ib" id="bkDetBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button><b id="bkDetT"></b></div>
@@ -302,7 +303,7 @@
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fsT"><div class="in" tabindex="-1">
   <div class="grab"></div>
   <div class="ch" style="margin:6px 0 6px"><h2 id="fsT" style="font-size:18px"></h2></div>
-  <div id="fsList"></div>
+  <div id="fsList" class="plist"></div>
 </div></div>
 
 <!-- Sheet tambah -->
