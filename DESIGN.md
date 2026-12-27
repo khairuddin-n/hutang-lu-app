@@ -77,5 +77,8 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - General motion stays under about 0.4s: tabs slide in from their side, cards rise in order, charts grow, buttons give when pressed.
 - `play(el, cls, ms)` adds a class for one run. Background refreshes must never replay an entrance. Use transform, opacity or clip-path, and keep everything inside `prefers-reduced-motion: no-preference`.
 
+## Notifications
+- `snack(msg, action, fn)` is a small engraved ticket: a coin with an icon chosen from the message (`snIcon`), then the action on a stub behind a tear line. It hops in while the coin turns once; tapping the action tears the stub off. Never a plain dark bar or a system dialog.
+
 ## Shared cards
 - `drawCard` draws the Lunasi receipt on canvas from the same engraving (`GUIL`). Bill = title, names, months or details; proof = LUNAS stamp or what is left. The caption carries the amount and the `#bayar` link.

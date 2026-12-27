@@ -142,12 +142,17 @@ html.dk .k-sport{ background:#0F2D33; color:#7FD3E3; } html.dk .k-health{ backgr
 
 .spin{ width:18px; height:18px; border-radius:50%; border:2.5px solid currentColor; border-right-color:transparent; animation:sp .7s linear infinite; flex:none; }
 @keyframes sp{ to{ transform:rotate(360deg);} }
-.snack{ position:fixed; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); max-width:568px; margin:0 auto; background:#2A2622; color:#F5F0E8; padding:14px 16px; border-radius:12px; font-size:14px; box-shadow:0 4px 12px rgba(0,0,0,.2); opacity:0; transform:translateY(8px); transition:all .2s; pointer-events:none; z-index:20; }
-.snack.show{ opacity:1; transform:none; }
+/* Notif: karcis kecil. Kiri = koin + pesan, kanan = sobekan aksi; dua potong terpisah supaya aksinya bisa benar-benar disobek */
+.snack{ position:fixed; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); width:fit-content; max-width:min(568px, calc(100vw - 32px)); margin:0 auto; display:flex; align-items:stretch; color:var(--onbrand); font-size:14px; line-height:1.35; filter:drop-shadow(0 0 .5px color-mix(in srgb, var(--onbrand) 60%, transparent)) drop-shadow(0 6px 12px rgba(20,14,6,.3)); visibility:hidden; opacity:0; transform:translateY(14px); transition:opacity .18s, transform .18s, visibility 0s .18s; pointer-events:none; z-index:20; }
+.snack.show{ visibility:visible; opacity:1; transform:none; transition:none; }
 body.sheeton .snack{ bottom:auto; top:calc(12px + env(safe-area-inset-top)); }
+.snack > *{ position:relative; background:var(--brand); min-width:0; } .snack > *::before{ content:''; position:absolute; inset:0; background:var(--onbrand); opacity:.18; -webkit-mask:var(--wave) 0 -60px/390px 320px; mask:var(--wave) 0 -60px/390px 320px; pointer-events:none; }
+.sn-l{ display:flex; align-items:center; gap:12px; padding:11px 18px 11px 12px; border-radius:14px; } .sn-l > *{ position:relative; } .sn-l span:last-child{ overflow-wrap:anywhere; }
+.snack.act .sn-l{ flex:1; border-radius:14px 0 0 14px; padding-right:14px; --n:radial-gradient(circle 7px at 100% 0, transparent 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 7px at 100% 100%, transparent 97%, #000) 0 100%/100% 51% no-repeat; -webkit-mask:var(--n); mask:var(--n); }
+.snackbtn{ flex:none; border:0; border-radius:0 14px 14px 0; padding:0 18px 0 16px; color:inherit; font:700 14px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor:pointer; --n:radial-gradient(circle 7px at 0 0, transparent 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 7px at 0 100%, transparent 97%, #000) 0 100%/100% 51% no-repeat; -webkit-mask:var(--n); mask:var(--n); }
+.snackbtn::after{ content:''; position:absolute; left:-1px; top:10px; bottom:10px; border-left:2px dashed color-mix(in srgb, var(--onbrand) 50%, transparent); }
+.sn-c{ flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--onbrand); color:var(--brand); box-shadow:inset 0 0 0 2px var(--onbrand), inset 0 0 0 3px color-mix(in srgb, var(--brand) 35%, var(--onbrand)); } .sn-c .ms{ font-size:18px; }
 .sheet .in:focus{ outline:none; }
-.snack{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.snackbtn{ border:0; background:none; color:var(--accl); font-size:14px; font-weight:600; cursor:pointer; padding:4px 0; flex:none; text-transform:uppercase; letter-spacing:.3px; }
 .scanbtn.pulse{ animation:pulse 0.8s ease-in-out 3; }
 @keyframes pulse{ 50%{ box-shadow:0 0 0 6px var(--brandsoft); } }
 .tip{ all:unset; cursor:pointer; display:inline-grid; place-items:center; width:36px; height:36px; margin:-7px -7px -7px -3px; vertical-align:middle; border-radius:50%; color:var(--on2); -webkit-tap-highlight-color:transparent; }
@@ -156,7 +161,7 @@ body.sheeton .snack{ bottom:auto; top:calc(12px + env(safe-area-inset-top)); }
 .lbl .tip{ margin:-10px -8px -10px -2px; }
 .tip:focus-visible{ outline:2px solid var(--acc); outline-offset:-6px; }
 .sc-s:empty{ display:none; }
-#tipBox{ position:fixed; z-index:90; max-width:260px; padding:9px 12px; border-radius:12px; background:var(--on, #1f1f1f); color:var(--page, #fff); font-size:13px; line-height:1.45; box-shadow:0 4px 16px rgba(0,0,0,.2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
+#tipBox{ position:fixed; z-index:90; max-width:260px; padding:9px 12px; border-radius:12px; background:var(--card); color:var(--on); border:1.5px dashed var(--outline); font-size:13px; line-height:1.45; box-shadow:0 4px 16px rgba(0,0,0,.2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
 #tipBox.show{ opacity:1; transform:none; }
 /* Layar masuk */
 .setup{ position:fixed; inset:0; z-index:30; background:var(--page); overflow-y:auto; }

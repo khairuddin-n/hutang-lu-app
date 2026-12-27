@@ -376,10 +376,22 @@ function errCard(box, e, retry){
 }
 
 // snack(pesan) atau snack(pesan, 'Batalkan', fungsi)
+// ikon koin mengikuti jenis pesannya
+const SN = [[/gagal|ditolak|tidak bisa|tidak terbaca|belum benar|error|salah|harus beda/i, 'priority_high'], [/offline|koneksi|sinyal|belum terkirim/i, 'cloud_off'], [/^(dihapus|sheet dihapus|foto dihapus|perubahan dibuang)/i, 'delete'],
+  [/draf|dipulihkan/i, 'edit_note'], [/^(dibatalkan|dikembalikan|perubahan dibatalkan|pelunasan dibatalkan)/i, 'undo'], [/disalin/i, 'content_copy'], [/disembunyikan/i, 'visibility_off'], [/ditampilkan/i, 'visibility'], [/diekspor/i, 'download'],
+  [/^(lunas|tercatat)/i, 'handshake'], [/belum|lengkapi|isi |tidak ada|email kamu|pilih|sudah tercatat/i, 'info']];
+const snIcon = m => (SN.find(x => x[0].test(m)) || [0, 'check'])[1];
 function snack(msg, act, fn){
   const t = $('snack'), hide = () => { t.classList.remove('show'); t.style.pointerEvents = 'none'; };
-  t.innerHTML = `<span>${esc(msg)}</span>` + (act ? `<button class="snackbtn">${esc(act)}</button>` : '');
-  t.classList.add('show'); t.style.pointerEvents = act ? 'auto' : 'none';
-  if (act) t.querySelector('.snackbtn').onclick = () => { hide(); clearTimeout(t._h); fn(); };
+  const w = (t._torn || 0) - Date.now(); clearTimeout(t._q);
+  if (w > 0) { t._q = setTimeout(snack, w, msg, act, fn); return; }      // tunggu sobekan yang lama selesai
+  msg = String(msg == null ? '' : msg);
+  t.innerHTML = `<div class="sn-l"><span class="sn-c" aria-hidden="true"><span class="ms">${snIcon(msg)}</span></span><span>${esc(msg)}</span></div>` + (act ? `<button class="snackbtn">${esc(act)}</button>` : '');
+  t.classList.toggle('act', !!act); t.classList.add('show'); play(t, 'in', 700); t.style.pointerEvents = act ? 'auto' : 'none';
+  if (act) t.querySelector('.snackbtn').onclick = e => {      // aksinya disobek, karcisnya menyusul hilang
+    clearTimeout(t._h); t.style.pointerEvents = 'none'; const b = e.currentTarget;
+    if (CALM.matches) hide(); else { b.classList.add('off'); t._torn = Date.now() + 300; t._h = setTimeout(hide, 280); }
+    fn();
+  };
   clearTimeout(t._h); t._h = setTimeout(hide, act ? 6000 : 3000);
 }

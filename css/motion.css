@@ -39,6 +39,10 @@
   @keyframes tl{ 40%{ transform:translateX(-3px); } to{ transform:translateX(-7px); } } @keyframes tr{ 35%{ transform:rotate(5deg) translateX(3px); opacity:1; } to{ transform:rotate(26deg) translate(38px, 26px); opacity:0; } }
   /* kartu bagikan tercetak */
   .shimg.out{ animation:unroll .75s cubic-bezier(.3,.6,.2,1) both; } @keyframes unroll{ from{ clip-path:inset(0 0 100% 0 round 16px); transform:translateY(-10px); } to{ clip-path:inset(0 0 0 0 round 16px); } }
+  /* notif: karcis meloncat keluar, koinnya berputar sekali */
+  .snack.in{ animation:snin .42s cubic-bezier(.2,1.35,.4,1) both; } body.sheeton .snack.in{ animation-name:sninT; } @keyframes snin{ from{ opacity:0; transform:translateY(34px) scale(.92); } 45%{ opacity:1; } } @keyframes sninT{ from{ opacity:0; transform:translateY(-34px) scale(.92); } 45%{ opacity:1; } }
+  .snack.in .sn-c{ animation:spinc .62s cubic-bezier(.2,.7,.3,1) .06s both; } @keyframes spinc{ from{ transform:rotateY(-360deg) scale(.6); } to{ transform:none; } }
+  .snackbtn.off{ transform-origin:0 100%; animation:tr .3s cubic-bezier(.4,0,.7,.6) forwards; }
   /* tombol terasa ditekan */
   .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
   .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
