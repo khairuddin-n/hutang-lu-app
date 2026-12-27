@@ -29,7 +29,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 - The hero shows only the net debt: amount and Bayar/Tagih on the left, debtor avatar ┄▾ creditor avatar stacked on the right. Gross figures live on the Bayar page. No eye button when settled.
 - Hero ground is banknote engraving (`guilloche`): fine wave lines plus one rosette behind the avatars, both in `--onbrand` at low opacity, drawn by script. The scalloped tear edge stays. Long amounts shrink (`fitBig`) instead of touching the avatars.
-- Nav is a floating bar with a notch (`navShape`) holding the + button, a smooth-edged coin: white rim with beads and a reeded side, center in `--pri`. Only the app color and white; no gold or silver. Pressing it pushes the face down.
+- Nav is a floating bar with a notch (`navShape`) holding the + button, a smooth-edged coin: thin white rim and reeded side, center in `--pri` with a ring of beads. Only the app color and white; no gold or silver. Pressing it pushes the face down.
 - Rp0 is the `LUNAS` stamp. It animates in once (scale + rotate) and is static after that. `prefers-reduced-motion` is respected globally for view transitions.
 - The money-flow "lane" (dashed line + arrowhead) is reused on the Bayar page.
 
