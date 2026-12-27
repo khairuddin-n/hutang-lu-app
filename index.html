@@ -135,7 +135,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       --shadow:none; --fab-shadow:0 2px 6px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.4);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{ margin:0; background:var(--page); overflow-x:hidden; }
+  html,body{ margin:0; background:var(--page); } html{ overflow-x:hidden; }      /* jangan di body juga: body jadi wadah gulir sendiri dan sentuhan bisa macet */
   body{ font-family:'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--on); font-size:16px; caret-color:var(--acc); accent-color:var(--acc); -webkit-font-smoothing:antialiased; }
   ::selection{ background:var(--brandsoft); color:var(--onbrandsoft); }
   :focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
@@ -509,9 +509,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .sheet .grab{ width:36px; height:4px; border-radius:2px; background:var(--outline); margin:10px auto 18px; }
   /* lembar: gulir tidak tembus ke halaman di belakang (juga tidak memicu tarik-untuk-muat-ulang); tarik ke bawah dari atas = tutup */
   .sheet .in{ overscroll-behavior-y:contain; }
-  html.nopull, html.nopull body{ overscroll-behavior-y:none; }
+  html.nopull{ overscroll-behavior-y:none; }
   /* tarik untuk memuat data terbaru (pengganti tarik-untuk-muat-ulang browser, yang memuat ulang seluruh app) */
-  html, body{ overscroll-behavior-y:none; }
+  html{ overscroll-behavior-y:none; }
   .ptr{ position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 10px); z-index:12; width:40px; height:40px; margin-left:-20px; border-radius:50%; background:var(--card); color:var(--pri); box-shadow:0 2px 10px rgba(0,0,0,.18); display:grid; place-items:center; transform:translateY(-70px); opacity:0; pointer-events:none; }
   .ptr.back{ transition:transform .2s ease, opacity .2s ease; }
   .ptr .ms{ font-size:24px; transition:color .15s; } .ptr.ready .ms{ color:var(--brand); }
@@ -1567,19 +1567,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const ok = () => view !== 'form' && !document.querySelector('.sheet.show') && $('wr').classList.contains('hide') && !kpEl && window.scrollY <= 0;
     const put = (t, o, rot) => { P.style.transform = `translateY(${t - 70}px) rotate(${rot}deg)`; P.style.opacity = o; };
     const hide = () => { P.classList.add('back'); P.classList.remove('ready', 'busy'); put(0, 0, 0); setTimeout(() => P.classList.remove('back'), 220); };
+    const stop = () => { on = false; dead = true; if (!busy) hide(); };
+    // pendengar gerakannya pasif: gulir halaman tidak pernah menunggu atau ditahan kode ini (overscroll browser sudah dimatikan di CSS)
     document.addEventListener('touchstart', e => {
       dead = busy || e.touches.length > 1 || !ok() || !!e.target.closest('.sheet, .kpad, #nav, input, textarea, .chips, [data-hscroll]');
-      if (dead) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
+      if (on) stop();
+  if (dead) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
     }, { passive: true });
     document.addEventListener('touchmove', e => {
       if (dead) return;
       const t = e.touches[0], dy = t.clientY - y0, dx = Math.abs(t.clientX - x0);
       if (!on) { if (Math.abs(dy) < 8 && dx < 8) return; if (dy <= 0 || dx > dy || window.scrollY > 0) { dead = true; return; } on = true; P.classList.remove('back'); }
-      d = Math.min(MAX, dy * 0.5); put(d, Math.min(1, d / GO), d * 4); P.classList.toggle('ready', d >= GO);
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
+      if (dy <= 0 || window.scrollY > 0) return stop();      // jari berbalik naik: batal, halaman bergulir biasa
+  d = Math.min(MAX, dy * 0.5); put(d, Math.min(1, d / GO), d * 4); P.classList.toggle('ready', d >= GO);
+    }, { passive: true });
+    document.addEventListener('touchcancel', () => { if (on && !dead) stop(); });
     document.addEventListener('touchend', () => {
-      if (dead || !on) return; dead = true;
+      if (dead || !on) return; dead = true; on = false;
       if (d < GO) return hide();
       busy = true; P.classList.add('back', 'busy'); put(GO + 10, 1, 0);
       try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
@@ -2224,7 +2228,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (!s || e.touches.length > 1 || e.target.closest('.crop, input[type=range]')) { sh = null; return; }
       sh = s; inn = s.querySelector('.in'); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; on = false; dead = false;
     }, { passive: true });
-    document.addEventListener('touchmove', e => {
+    const back = () => { const s = sh; sh = null; on = false; if (s) { s.classList.remove('drag'); s.style.transform = ''; } };
+    // hanya di dalam lembar: pendengar non-pasif di seluruh dokumen membuat gulir halaman utama menunggu JS
+    document.querySelectorAll('.sheet').forEach(el => el.addEventListener('touchmove', e => {
       if (!sh || dead) return;
       const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
       if (!on) {
@@ -2234,9 +2240,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         if (d <= 0 || dx > Math.abs(d) || inn.scrollTop > 0) { dead = true; return; }
         on = true; sh.classList.add('drag');
       }
-      dy = Math.max(0, d); sh.style.transform = `translateY(${dy}px)`;
+      if (d <= 0) return back();      // jari berbalik naik: isi lembar bergulir biasa
+      dy = d; sh.style.transform = `translateY(${dy}px)`;
       if (e.cancelable) e.preventDefault();
-    }, { passive: false });
+    }, { passive: false }));
+    document.addEventListener('touchcancel', () => { if (on) back(); else sh = null; });
     document.addEventListener('touchend', () => {
       if (!sh || !on) { sh = null; return; }
       const s = sh, fast = dy / Math.max(1, Date.now() - t0) > 0.6;
