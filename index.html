@@ -603,12 +603,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   .spin{ width:18px; height:18px; border-radius:50%; border:2.5px solid currentColor; border-right-color:transparent; animation:sp .7s linear infinite; flex:none; }
   @keyframes sp{ to{ transform:rotate(360deg);} }
-  .snack{ position:fixed; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); max-width:568px; margin:0 auto; background:#2A2622; color:#F5F0E8; padding:14px 16px; border-radius:12px; font-size:14px; box-shadow:0 4px 12px rgba(0,0,0,.2); opacity:0; transform:translateY(8px); transition:all .2s; pointer-events:none; z-index:20; }
-  .snack.show{ opacity:1; transform:none; }
+  /* Notif: karcis kecil. Kiri = koin + pesan, kanan = sobekan aksi; dua potong terpisah supaya aksinya bisa benar-benar disobek */
+  .snack{ position:fixed; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); width:fit-content; max-width:min(568px, calc(100vw - 32px)); margin:0 auto; display:flex; align-items:stretch; color:var(--onbrand); font-size:14px; line-height:1.35; filter:drop-shadow(0 0 .5px color-mix(in srgb, var(--onbrand) 60%, transparent)) drop-shadow(0 6px 12px rgba(20,14,6,.3)); visibility:hidden; opacity:0; transform:translateY(14px); transition:opacity .18s, transform .18s, visibility 0s .18s; pointer-events:none; z-index:20; }
+  .snack.show{ visibility:visible; opacity:1; transform:none; transition:none; }
   body.sheeton .snack{ bottom:auto; top:calc(12px + env(safe-area-inset-top)); }
+  .snack > *{ position:relative; background:var(--brand); min-width:0; } .snack > *::before{ content:''; position:absolute; inset:0; background:var(--onbrand); opacity:.18; -webkit-mask:var(--wave) 0 -60px/390px 320px; mask:var(--wave) 0 -60px/390px 320px; pointer-events:none; }
+  .sn-l{ display:flex; align-items:center; gap:12px; padding:11px 18px 11px 12px; border-radius:14px; } .sn-l > *{ position:relative; } .sn-l span:last-child{ overflow-wrap:anywhere; }
+  .snack.act .sn-l{ flex:1; border-radius:14px 0 0 14px; padding-right:14px; --n:radial-gradient(circle 7px at 100% 0, transparent 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 7px at 100% 100%, transparent 97%, #000) 0 100%/100% 51% no-repeat; -webkit-mask:var(--n); mask:var(--n); }
+  .snackbtn{ flex:none; border:0; border-radius:0 14px 14px 0; padding:0 18px 0 16px; color:inherit; font:700 14px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor:pointer; --n:radial-gradient(circle 7px at 0 0, transparent 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 7px at 0 100%, transparent 97%, #000) 0 100%/100% 51% no-repeat; -webkit-mask:var(--n); mask:var(--n); }
+  .snackbtn::after{ content:''; position:absolute; left:-1px; top:10px; bottom:10px; border-left:2px dashed color-mix(in srgb, var(--onbrand) 50%, transparent); }
+  .sn-c{ flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--onbrand); color:var(--brand); box-shadow:inset 0 0 0 2px var(--onbrand), inset 0 0 0 3px color-mix(in srgb, var(--brand) 35%, var(--onbrand)); } .sn-c .ms{ font-size:18px; }
   .sheet .in:focus{ outline:none; }
-  .snack{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .snackbtn{ border:0; background:none; color:var(--accl); font-size:14px; font-weight:600; cursor:pointer; padding:4px 0; flex:none; text-transform:uppercase; letter-spacing:.3px; }
   .scanbtn.pulse{ animation:pulse 0.8s ease-in-out 3; }
   @keyframes pulse{ 50%{ box-shadow:0 0 0 6px var(--brandsoft); } }
   .tip{ all:unset; cursor:pointer; display:inline-grid; place-items:center; width:36px; height:36px; margin:-7px -7px -7px -3px; vertical-align:middle; border-radius:50%; color:var(--on2); -webkit-tap-highlight-color:transparent; }
@@ -617,7 +622,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .lbl .tip{ margin:-10px -8px -10px -2px; }
   .tip:focus-visible{ outline:2px solid var(--acc); outline-offset:-6px; }
   .sc-s:empty{ display:none; }
-  #tipBox{ position:fixed; z-index:90; max-width:260px; padding:9px 12px; border-radius:12px; background:var(--on, #1f1f1f); color:var(--page, #fff); font-size:13px; line-height:1.45; box-shadow:0 4px 16px rgba(0,0,0,.2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
+  #tipBox{ position:fixed; z-index:90; max-width:260px; padding:9px 12px; border-radius:12px; background:var(--card); color:var(--on); border:1.5px dashed var(--outline); font-size:13px; line-height:1.45; box-shadow:0 4px 16px rgba(0,0,0,.2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
   #tipBox.show{ opacity:1; transform:none; }
   /* Layar masuk */
   .setup{ position:fixed; inset:0; z-index:30; background:var(--page); overflow-y:auto; }
@@ -776,6 +781,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     @keyframes tl{ 40%{ transform:translateX(-3px); } to{ transform:translateX(-7px); } } @keyframes tr{ 35%{ transform:rotate(5deg) translateX(3px); opacity:1; } to{ transform:rotate(26deg) translate(38px, 26px); opacity:0; } }
     /* kartu bagikan tercetak */
     .shimg.out{ animation:unroll .75s cubic-bezier(.3,.6,.2,1) both; } @keyframes unroll{ from{ clip-path:inset(0 0 100% 0 round 16px); transform:translateY(-10px); } to{ clip-path:inset(0 0 0 0 round 16px); } }
+    /* notif: karcis meloncat keluar, koinnya berputar sekali */
+    .snack.in{ animation:snin .42s cubic-bezier(.2,1.35,.4,1) both; } body.sheeton .snack.in{ animation-name:sninT; } @keyframes snin{ from{ opacity:0; transform:translateY(34px) scale(.92); } 45%{ opacity:1; } } @keyframes sninT{ from{ opacity:0; transform:translateY(-34px) scale(.92); } 45%{ opacity:1; } }
+    .snack.in .sn-c{ animation:spinc .62s cubic-bezier(.2,.7,.3,1) .06s both; } @keyframes spinc{ from{ transform:rotateY(-360deg) scale(.6); } to{ transform:none; } }
+    .snackbtn.off{ transform-origin:0 100%; animation:tr .3s cubic-bezier(.4,0,.7,.6) forwards; }
     /* tombol terasa ditekan */
     .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
     .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
@@ -1474,11 +1483,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
 
   // snack(pesan) atau snack(pesan, 'Batalkan', fungsi)
+  // ikon koin mengikuti jenis pesannya
+  const SN = [[/gagal|ditolak|tidak bisa|tidak terbaca|belum benar|error|salah|harus beda/i, 'priority_high'], [/offline|koneksi|sinyal|belum terkirim/i, 'cloud_off'], [/^(dihapus|sheet dihapus|foto dihapus|perubahan dibuang)/i, 'delete'],
+    [/draf|dipulihkan/i, 'edit_note'], [/^(dibatalkan|dikembalikan|perubahan dibatalkan|pelunasan dibatalkan)/i, 'undo'], [/disalin/i, 'content_copy'], [/disembunyikan/i, 'visibility_off'], [/ditampilkan/i, 'visibility'], [/diekspor/i, 'download'],
+    [/^(lunas|tercatat)/i, 'handshake'], [/belum|lengkapi|isi |tidak ada|email kamu|pilih|sudah tercatat/i, 'info']];
+  const snIcon = m => (SN.find(x => x[0].test(m)) || [0, 'check'])[1];
   function snack(msg, act, fn){
     const t = $('snack'), hide = () => { t.classList.remove('show'); t.style.pointerEvents = 'none'; };
-    t.innerHTML = `<span>${esc(msg)}</span>` + (act ? `<button class="snackbtn">${esc(act)}</button>` : '');
-    t.classList.add('show'); t.style.pointerEvents = act ? 'auto' : 'none';
-    if (act) t.querySelector('.snackbtn').onclick = () => { hide(); clearTimeout(t._h); fn(); };
+    const w = (t._torn || 0) - Date.now(); clearTimeout(t._q);
+    if (w > 0) { t._q = setTimeout(snack, w, msg, act, fn); return; }      // tunggu sobekan yang lama selesai
+    msg = String(msg == null ? '' : msg);
+    t.innerHTML = `<div class="sn-l"><span class="sn-c" aria-hidden="true"><span class="ms">${snIcon(msg)}</span></span><span>${esc(msg)}</span></div>` + (act ? `<button class="snackbtn">${esc(act)}</button>` : '');
+    t.classList.toggle('act', !!act); t.classList.add('show'); play(t, 'in', 700); t.style.pointerEvents = act ? 'auto' : 'none';
+    if (act) t.querySelector('.snackbtn').onclick = e => {      // aksinya disobek, karcisnya menyusul hilang
+      clearTimeout(t._h); t.style.pointerEvents = 'none'; const b = e.currentTarget;
+      if (CALM.matches) hide(); else { b.classList.add('off'); t._torn = Date.now() + 300; t._h = setTimeout(hide, 280); }
+      fn();
+    };
     clearTimeout(t._h); t._h = setTimeout(hide, act ? 6000 : 3000);
   }
 
