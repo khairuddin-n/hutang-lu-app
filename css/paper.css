@@ -23,7 +23,6 @@ html.dk .gh::before{ opacity:.15; }
 .wrban::before{ content:''; position:absolute; inset:0; background:#fff; opacity:.2; -webkit-mask:var(--wave) 0 -90px/390px 320px; mask:var(--wave) 0 -90px/390px 320px; }
 .wrban::after{ content:''; position:absolute; right:60px; top:8px; bottom:8px; border-left:2px dashed rgba(255,255,255,.42); }
 .wrban > *{ position:relative; } .wrban .go{ position:absolute; right:19px; top:50%; margin-top:-12px; font-size:24px; line-height:1; }
-#monthCard{ position:relative; overflow:hidden; } #monthCard > *{ position:relative; } #monthCard .wm{ position:absolute; width:172px; height:172px; right:-58px; top:-34px; }
 /* Riwayat */
 #vHist .hbar{ --wy:-60px; padding-bottom:22px; } #histCount{ opacity:.85; } #histList{ padding-top:12px !important; }
 .hbar .inp, .pbar .pbtn, #vForm .payer button{ background:color-mix(in srgb, var(--onbrand) 16%, var(--brand)); }

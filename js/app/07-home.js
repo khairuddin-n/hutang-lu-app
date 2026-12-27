@@ -33,25 +33,10 @@ function renderInfo(info){
   setCatMap(info.catMap);
   if (info.sheetUrl) store.set('hl_sheet', info.sheetUrl);
   renderBad(info.bad || []);
-  state.recent = info.recent || [];
+  state.recent = info.open && info.open.n ? info.open.rows : info.recent || [];
   renderRecent();
 
-  const m = info.month;
-  $('monthCard').classList.toggle('hide', !m);
-  if (m){
-    const chg = m.prev ? m.total / m.prev - 1 : 0;
-    $('monthCard').innerHTML = `${ROSE}<button class="mcard">
-      <div class="m"><div style="font-size:13px;color:var(--on2)">Talangan bulan ini</div>
-        <div class="v n">${fmt(m.total)}</div>
-        <div class="t2 n">${m.n} transaksi${m.prev ? ` · <span class="${chg>0?'up':'down'}">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}%</span>` : ''}</div></div>
-      <span class="ms" aria-hidden="true" style="color:var(--on2)">chevron_right</span></button>
-      ${m.total > 0 ? (() => {
-        const a = ME === 'B' ? ['B', m.del] : ['A', m.dim], b = ME === 'B' ? ['A', m.dim] : ['B', m.del];
-        const pa = a[1] / (m.total || 1) * 100;
-        return `<div class="split2"><i class="bg-${a[0]}" style="width:${pa}%"></i><i class="bg-${b[0]}" style="width:${100-pa}%"></i></div>
-          <div class="split2l n"><span style="display:flex;align-items:center;gap:6px">${av(a[0], 20)}<b>${fmt(a[1])}</b></span><span style="display:flex;align-items:center;gap:6px"><b>${fmt(b[1])}</b>${av(b[0], 20)}</span></div>`; })() : ''}`;
-    $('monthCard').querySelector('button').onclick = () => setView('stats');
-  }
+  renderCal();
   histStale = true; payStale = true;
   if (view === 'hist') loadHist(true);          // misalnya habis hapus dari tab Riwayat
   if (view === 'stats' && S) loadStats(S.ym, true);
@@ -72,12 +57,27 @@ function renderBad(bad){
 
 // Terakhir: catatan offline yang belum terkirim tampil paling atas
 function renderRecent(){
-  const rec = state.recent.slice(0, 5);
+  const I = lastInfo || {}, O = I.open, more = O && O.n > 5, rec = state.recent.slice(0, more ? 4 : 5);
+  const net = I.summary ? digits(I.summary.netB) - digits(I.summary.netA) : 0, cr = net < 0 ? 'B' : 'A';   // cr = yang ditalangin; transaksi yang dibayar lawannya mengurangi
+  const sgn = r => (r.by === cr ? 1 : -1), rest = more ? Math.abs(net) - Math.round(rec.reduce((a, r) => a + sgn(r) * (r.by === 'B' ? r.raw.H : r.raw.I), 0)) : 0;
   const pend = Q.map((x, qi) => { const p = x.payload, d = p.date.split('-').map(Number);
     return `<button class="tx pend ${x.err ? 'qerr' : ''}" data-q="${qi}" aria-label="${esc(p.desc)}, ${x.err ? 'gagal terkirim' : 'belum terkirim'}">${cicBy(p.desc, p.by)}
       <div class="m"><div class="t1">${esc(p.desc)}</div><div class="t2 n">${d[2]} ${MON[d[1]-1]}</div></div>
       <div class="e n"><b class="c-${p.by}">${fmt(p.mode==='split' ? p.total : p.amount)}</b><small><span class="ms" aria-hidden="true" style="font-size:16px">${x.err ? 'error' : 'cloud_off'}</span></small></div></button>`; }).join('');
-  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true)).join('') : (pend ? '' : '<div class="empty">Belum ada transaksi</div>'));
+  const done = O && !O.n && !Q.length && I.lastPay;      // semua lunas: struk pelunasan terakhir
+  $('recH').textContent = done ? 'Pelunasan terakhir' : O && (O.n || Q.length) ? 'Belum lunas' : 'Terakhir';
+  $('seeAll').textContent = done ? 'Riwayat bayar' : 'Lihat semua';
+  $('seeAll').onclick = () => { if (done) return setView('pay'); if (O && O.n) { HS.st = 'open'; histStale = true; } setView('hist'); };
+  if (done) {
+    const l = I.lastPay;
+    $('recentList').innerHTML = `<div class="lastpay"><div class="fl">${av(l.payer, 40)}<span class="lane2" aria-hidden="true"></span>${av(other(l.payer), 40)}</div>
+      <div class="v n">${fmt(l.paid)}</div><div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>`;
+    return;
+  }
+  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : '<div class="empty">Belum ada transaksi</div>'))
+    + (more ? `<button class="tx moretx" id="moreTx"><span class="m">${O.n - 4} lainnya</span><b class="n">${rest < 0 ? '−' : ''}${fmt(Math.abs(rest))}</b></button>` : '')
+    + (O && O.n ? `<div class="rtot"><span>Total</span><span class="n">${fmt(Math.abs(net))}</span></div>` : '');
+  if (more) $('moreTx').onclick = $('seeAll').onclick;
   bindTx($('recentList'), state.recent);
   if (state.newRow) { const i = rec.findIndex(r => r.row === state.newRow); state.newRow = 0; const e = i >= 0 && $('recentList').querySelector(`.tx[data-i="${i}"]`); if (e && !CALM.matches) { e.classList.add('fresh'); setTimeout(() => e.classList.remove('fresh'), 4000); } }
   $('recentList').querySelectorAll('.tx[data-q]').forEach(el => el.onclick = () => {
@@ -89,7 +89,7 @@ function renderRecent(){
 const ago = d => d == null ? '' : d < 1 ? 'hari ini' : d < 45 ? `${d} hari lalu` : `${Math.floor(d / 30.4)} bulan lalu`;
 
 // Satu baris transaksi (dipakai beranda & riwayat)
-function txHtml(r, i, src, showDate){
+function txHtml(r, i, src, showDate, minus){
   // warna nominal = warna orang yang bayar (sama dengan avatar kecil di ikon)
   const w = r.raw, owed = r.by==='B' ? w.H : w.I;
   const d = /^\d{4}-\d{2}-\d{2}$/.test(w.date) ? w.date.split('-').map(Number) : null;
@@ -97,8 +97,33 @@ function txHtml(r, i, src, showDate){
   return `<button class="tx ${r.paid?'paid':''}" data-i="${i}" aria-label="${esc(r.desc)}, ${dt}, dibayar ${esc(NAME(r.by))}, bagian ${esc(NAME(other(r.by)))} ${fmt(owed)}${r.paid ? ', lunas' : ''}">
     ${cicBy(r.desc, r.by)}
     <div class="m"><div class="t1">${esc(r.desc)}</div><div class="t2 n">${dt}</div></div>
-    <div class="e n"><b class="${r.paid?'':'c-'+r.by}">${fmt(owed)}</b>${r.paid ? '<small style="color:var(--pri);display:flex;justify-content:flex-end"><span class="ms" aria-label="Lunas" style="font-size:16px">check_circle</span></small>' : ''}</div>
+    <div class="e n"><b class="${r.paid?'':'c-'+r.by}">${minus ? '−' : ''}${fmt(owed)}</b>${r.paid ? '<small style="color:var(--pri);display:flex;justify-content:flex-end"><span class="ms" aria-label="Lunas" style="font-size:16px">check_circle</span></small>' : ''}</div>
   </button>`;
 }
 function bindTx(box, list){ box.querySelectorAll('.tx[data-i]').forEach(el => el.onclick = () => openSheet(list[+el.dataset.i])); }
-$('seeAll').onclick = () => setView('hist');
+
+// Kalender bulan ini: warna = siapa yang bayar, ketuk tanggal → isinya
+function renderCal(){
+  const C = lastInfo && lastInfo.cal, box = $('calCard'); box.classList.toggle('hide', !C); if (!C) return;
+  const [y, m] = C.ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), pad = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const now = new Date(), today = now.getFullYear() === y && now.getMonth() + 1 === m ? now.getDate() : 99, D = {};
+  C.rows.forEach(r => { const d = +r.raw.date.slice(8); (D[d] = D[d] || []).push(r); });
+  const val = r => r.by === 'B' ? r.raw.H : r.raw.I, sum = L => Math.round(L.reduce((a, r) => a + val(r), 0));
+  if (state.calYm !== C.ym || !D[state.calDay]) state.calDay = 0; state.calYm = C.ym;
+  let h = ['S','S','R','K','J','S','M'].map(x => `<span class="wd" aria-hidden="true">${x}</span>`).join('');
+  for (let d = 1; d <= last; d++) {
+    const L = D[d], st = d === 1 && pad ? ` style="grid-column-start:${pad + 1}"` : '';
+    if (!L) { h += `<span class="d ${d > today ? 'fut' : d === today ? 'now' : ''}"${st}>${d}</span>`; continue; }
+    const a = L.some(r => r.by === 'A'), b = L.some(r => r.by === 'B');
+    h += `<button class="d ${a && b ? 'both' : a ? 'bg-A' : 'bg-B'}" data-d="${d}"${st} aria-pressed="${state.calDay === d}" aria-label="${d} ${MONF[m - 1]}, ${L.length} transaksi, ${fmt(sum(L))}">${d}</button>`;
+  }
+  box.innerHTML = `<button class="ch calh"><h2>${MONF[m - 1]}</h2><span class="n">${fmt(sum(C.rows))}<span class="ms" aria-hidden="true">chevron_right</span></span></button><div class="cal n">${h}</div><div id="calDay"></div>`;
+  box.querySelector('.calh').onclick = () => setView('stats');
+  const day = () => {
+    const L = D[state.calDay] || [];
+    box.querySelectorAll('.d[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === state.calDay));
+    $('calDay').innerHTML = L.map((r, i) => txHtml(r, i, 'cal', true)).join(''); $('calDay').className = L.length ? 'on' : ''; bindTx($('calDay'), L);
+  };
+  box.querySelectorAll('.d[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; state.calDay = state.calDay === d ? 0 : d; day(); });
+  day();
+}

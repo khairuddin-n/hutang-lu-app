@@ -43,7 +43,7 @@ html.dk .stale.auth{ background:var(--pri); color:var(--onpri); }
 .who .sk{ width:56px; height:56px; border-radius:50%; } .who .sk + .sk{ margin-top:36px; }
 .hrow:has(.herr){ flex-direction:column-reverse; align-items:stretch; padding-right:0; } .hrow:has(.herr) .who{ width:auto; align-items:flex-start; padding:14px 20px 0; } .hrow:has(.herr) .rose{ display:none; }
 .hero .big{ padding:8px 0 0 20px; font:800 48px/1.05 var(--display); letter-spacing:-.03em; display:flex; align-items:center; gap:4px; font-variation-settings:'opsz' 96; }
-.hero .big .ib{ width:40px; height:40px; opacity:.8; } .hero .big .ib .ms{ font-size:22px; }
+#bigAmt{ flex:none; white-space:nowrap; } .hero .big .ib{ flex:none; width:40px; height:40px; opacity:.8; } .hero .big .ib .ms{ font-size:22px; }
 .stamp{ display:inline-block; margin:2px 0 0 2px; padding:2px 14px 0; border:3px solid currentColor; border-radius:10px; font:800 34px/1.25 var(--display); letter-spacing:.12em; transform:rotate(-5deg); animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes stamp{ from{ opacity:0; transform:rotate(-5deg) scale(1.6); } }
 .sk{ background:rgba(255,255,255,.22); border-radius:6px; height:1em; }

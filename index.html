@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/scan.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
 <div class="snack" id="snack" role="status"></div>
@@ -60,11 +61,11 @@
   <div class="wrap main">
     <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div><span class="ms go" aria-hidden="true">chevron_right</span></button>
     <section class="card hide badrows" id="badRows"></section>
-    <section class="card hide" id="monthCard"></section>
-    <section class="card paper">
-      <div class="ch"><h2>Terakhir</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
+    <section class="card paper" id="recCard">
+      <div class="ch"><h2 id="recH">Belum lunas</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
       <div id="recentList"><div class="empty">Memuat…</div></div>
     </section>
+    <section class="card hide" id="calCard"></section>
     <div style="height:110px"></div>
   </div>
 </div>

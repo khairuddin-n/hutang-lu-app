@@ -84,3 +84,10 @@ test('nasi ayam penyet = ayam penyet, terpisah dari ayam goreng', () => {
   const HL = loadApp(makeSheet({ rows: [] }).HLG);
   assert.deepStrictEqual(['Nasi Ayam Penyet', 'Ayam Goreng', 'Ayam Penyet', 'Ayam Penyet Cabe Ijo'].map(HL.group), ['Ayam penyet', 'Ayam goreng', 'Ayam penyet', 'Ayam penyet']);
 });
+
+test('beranda: struk belum lunas dan kalender bulan ini', async () => {
+  const { HLG } = makeSheet({ rows: [row(daysAgo(0), 'Bubur', B, 10000), row(daysAgo(0), 'Parkir', A, 4000)] });
+  const i = await loadApp(HLG).call('getInfo', []);
+  assert.strictEqual(i.open.n, 2); assert.strictEqual(i.open.rows[0].desc, 'Parkir');
+  assert.strictEqual(i.cal.rows.length, 2); assert.strictEqual(i.summary.netA, 6000); assert.strictEqual(i.lastPay, null);
+});

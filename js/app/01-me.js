@@ -100,7 +100,7 @@ function roll(el, txt, prev){
     return `<span class="rd" aria-hidden="true"><i>${ch}</i><span style="--y:${(-100 * (seq.length - 1) / seq.length).toFixed(3)}%;--t:${(.55 + k * .07).toFixed(2)}s">${seq.map(d => `<b>${d}</b>`).join('')}</span></span>`;
   }).join('');
   // dihitung sejak benar-benar terlihat (Beranda bisa sedang tersembunyi di balik form)
-  const done = () => { if (!el.offsetParent) return el._rl = setTimeout(done, 300); el._rl = setTimeout(() => { el.textContent = txt; el.removeAttribute('aria-label'); }, 700 + n * 70); };
+  const done = () => { if (!el.offsetParent) return el._rl = setTimeout(done, 300); el._rl = setTimeout(() => { el.textContent = txt; el.removeAttribute('aria-label'); if (el.id === 'bigAmt') fitBig(); }, 700 + n * 70); };
   done();
 }
 // koin yang sama dengan tombol +, dengan ikon lain di tengahnya (id gradasi dibuat unik: yang di nav bisa sedang tersembunyi)

@@ -92,3 +92,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 ## Same thing, different wording
 - `HL.group(desc)` gives one name to entries that mean the same ("Naspad" → Nasi padang, "Gocar pulang" → Gocar). Used by Paling sering, Wrapped and the Riwayat search only. The sheet and the lists keep what the user typed.
 - Add spellings to `ALIAS` and families to `FAM` in data.js. Too-general words (`UMUM`) never absorb longer names.
+
+## Home
+- Two cards under the hero: the receipt, then this month's calendar. Nothing here repeats Statistik or Riwayat as is.
+- Receipt "Belum lunas": newest unpaid entries (5, or 4 + "n lainnya") and a Total equal to the hero amount. Entries that reduce the debt carry a minus. All settled → "Pelunasan terakhir" (payer → receiver, amount, date); no second LUNAS stamp, the hero already has it.
+- Calendar: a filled date = someone paid, in that person's color, split when both did. Tap a date to list it, tap again to close. The header shows the month total and opens Statistik.
+- `fitBig()` keeps the hero amount clear of the avatars; it needs `#bigAmt` to be `flex:none; white-space:nowrap`.

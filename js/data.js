@@ -302,13 +302,22 @@
     return DB.names.map((n, i) => { const k = i ? 'B' : 'A'; return { key: k, id: k, name: n, email: String(em[k] || '') }; });
   }
   const photoVer = () => { const v = s => { const p = md('hl_photo_' + s, null); return p && p.v ? String(p.v) : '0'; }; return { A: v('A'), B: v('B') }; };
+  // beranda: struk "Belum lunas" (5 terbaru, sisanya dijumlah di layar) dan kalender bulan ini
+  function openInfo() {
+    const L = DB.tx.filter(t => !t.paid && owed(t) > 0).reverse();
+    return { n: L.length, rows: L.slice(0, 5).map(txRow) };
+  }
+  function calInfo() {
+    const ym = todayIso().slice(0, 7);
+    return { ym, rows: DB.tx.filter(t => t.date.slice(0, 7) === ym && t.desc && !ADJ.test(t.desc) && owed(t) > 0).map(txRow) };
+  }
   function info() {
     let a = 0;                                   // > 0: A utang ke B
     DB.tx.forEach(t => { if (!t.paid) a += (t.by === 'B' ? 1 : -1) * owed(t); });
     a = Math.round(a);
     return {
       recent: DB.tx.slice(-RECENT).reverse().map(txRow),
-      month: monthInfo(), suggest: suggest(), catMap: md('hl_cat', {}),
+      month: monthInfo(), cal: calInfo(), open: openInfo(), lastPay: settleData().log[0] || null, suggest: suggest(), catMap: md('hl_cat', {}),
       sheetUrl: 'https://docs.google.com/spreadsheets/d/' + SID + '/edit',
       bad: DB.bad.slice(0, 50),
       photoVer: photoVer(),

@@ -1,7 +1,4 @@
 /* Beranda: bulan ini */
-.mcard{ display:flex; align-items:center; gap:14px; width:100%; border:0; background:none; padding:0; font:inherit; text-align:left; color:var(--on); cursor:pointer; }
-.mcard .m{ flex:1; min-width:0; } .mcard .t2{ font-size:13px; color:var(--on2); margin-top:3px; }
-.mcard .v{ font:800 26px/1.15 var(--display); letter-spacing:-.02em; margin-top:2px; }
 .split2{ display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--tile); margin:12px 0 6px; }
 .split2 i{ display:block; }
 .split2l{ display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--on2); }

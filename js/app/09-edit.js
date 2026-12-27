@@ -36,7 +36,7 @@ function pickCatSheet(name){
 }
 // gambar ulang semua tempat yang menampilkan kategori
 function refreshCats(){
-  if (lastInfo) renderRecent();
+  if (lastInfo) { renderRecent(); renderCal(); }
   if (HS.all.length) filterHist();
   if (P.rows.length) renderPay();
   statsStale = true; if (view === 'stats') loadStats(S ? S.ym : '');
