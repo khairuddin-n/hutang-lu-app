@@ -1,12 +1,27 @@
+// ---------- Tampilkan dulu dari data di HP, perbarui di belakang ----------
+// Riwayat, Statistik, dan Lunasi dihitung dari salinan sheet terakhir (HL.peek), jadi langsung tampil tanpa menunggu internet.
+// Salinan > 1 menit: ambil yang baru di belakang, gambar ulang hanya kalau isinya berubah. bg = penyegaran, bukan dibuka pengguna.
+const SEEN = {}, SEQ = {};
+function swr(fn, args, draw, wait, fail, bg){
+  const id = SEQ[fn] = (SEQ[fn] || 0) + 1, key = d => JSON.stringify([args, d]), p = HL.peek && HL.peek(fn, args);
+  if (p) {
+    const k = key(p.data);
+    if (!bg || SEEN[fn] !== k) { SEEN[fn] = k; draw(p.data, bg); }
+    if (Date.now() - p.at < 60000 || infoLoading) return;      // sedang memuat info: renderInfo() yang menyegarkan
+  } else if (!bg) wait();
+  API.run.withSuccessHandler(d => { if (id !== SEQ[fn]) return; const k = key(d); if ((p || bg) && SEEN[fn] === k) return; SEEN[fn] = k; draw(d, !!p || bg); })
+    .withFailureHandler(e => { if (id !== SEQ[fn]) return; if (isAuth(e)) needAuth(); if (!p && !bg) fail(e); })[fn](...args);
+}
+
 // ---------- Statistik ----------
 const CAT_ICON = Object.fromEntries(CATS.map(c => [c[0], [c[1], c[2]]]));
 let statsMonth = '';     // bulan terakhir yang dilihat, untuk kembali dari "Semua"
-function loadStats(ym){
-  $('statsBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
-  API.run
-    .withSuccessHandler(s=>{ statsStale=false; S=s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); })
-    .withFailureHandler(e => errCard($('statsBody'), e, () => loadStats(ym)))
-    .getStats(ym || '');
+function loadStats(ym, bg){
+  swr('getStats', [ym || ''], s => { statsStale = false; S = s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); },
+    () => {      // belum ada salinan di HP: kerangka dengan bentuk yang sama, supaya kepala halaman tidak melompat
+      const d = new Date(); if (!S) $('mTitle').textContent = MONF[d.getMonth()] + ' ' + d.getFullYear();
+      $('statsBody').innerHTML = '<section class="sth gh bleed edge"><div class="ch"><h2>Total talangan</h2></div><div class="sk" style="width:190px;height:35px;margin:2px 0 14px"></div><div class="sk" style="height:12px"></div><div class="sk" style="width:120px;height:20px;margin-top:8px"></div></section><section class="card"><div class="empty">Memuat…</div></section>';
+    }, e => errCard($('statsBody'), e, () => loadStats(ym)), bg);
 }
 // Pilih periode: lembar bawah berisi tahun (‹ 2026 ›), 12 bulan (bulan tanpa data redup), dan Semua waktu
 const PER = { months: [], y: 0 };
@@ -153,7 +168,7 @@ function renderStats(s){
   const WD = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'], wmax = Math.max(...s.wd), wtop = wmax > 0 ? s.wd.indexOf(wmax) : -1;
   const P = s.path, h = s.habit;
   $('statsBody').innerHTML = `
-    <section class="sth gh bleed edge">${ROSE}
+    <section class="sth gh bleed edge"><div class="wmb">${ROSE}</div>
       <div class="ch"><h2>Total talangan</h2>${!s.all && pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
       <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
       ${ct > 0 ? `<div class="split2">${pp.map(k => `<i class="bg-${k}" style="width:${share(k)/ct*100}%"></i>`).join('')}</div>

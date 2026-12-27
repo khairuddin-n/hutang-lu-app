@@ -53,7 +53,9 @@ function renderInfo(info){
     $('monthCard').querySelector('button').onclick = () => setView('stats');
   }
   histStale = true; payStale = true;
-  if (view === 'hist') loadHist();          // misalnya habis hapus dari tab Riwayat
+  if (view === 'hist') loadHist(true);          // misalnya habis hapus dari tab Riwayat
+  if (view === 'stats' && S) loadStats(S.ym, true);
+  if (view === 'pay') loadPay(true);
   renderSuggest();
 }
 

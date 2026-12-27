@@ -4,17 +4,23 @@
 const P = { rows: [], log: [], payer: null, to: null, total: 0, cum: [0], k: 0, amount: 0, typed: '' };
 $('payBtn').onclick = () => setView('pay');
 
-function loadPay(){
-  $('payBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
-  API.run.withSuccessHandler(d => setPay(d, true)).withFailureHandler(e => errCard($('payBody'), e, loadPay)).getSettle();
+function loadPay(bg){
+  swr('getSettle', [], (d, bg) => {
+      if (bg && (P.partial || P.assist || kpEl || document.querySelector('#payGo.arm, #payGo:disabled'))) { payStale = true; return; }      // sedang diisi: jangan diganti di tengah jalan
+      setPay(d, true, bg); },
+    () => { $('payBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
+    e => errCard($('payBody'), e, () => loadPay()), bg);
 }
+
+// ketuk layar = struk langsung keluar semua, tidak perlu menunggu
+$('vPay').addEventListener('pointerdown', () => { const x = document.querySelector('.pap.print'); if (x) x.classList.remove('print'); });
 
 $('assistBtn').onclick = () => {
   P.assist = !P.assist;
   if (P.assist){ P.k = P.rows.length; P.amount = P.total; P.typed = fmtN(P.total); }
   renderPay(); window.scrollTo(0, 0);
 };
-function setPay(d, fresh){
+function setPay(d, fresh, bg){
   payStale = false;
   if (fresh) P.assist = false;
   P.rows = d.rows || []; P.log = d.log || [];
@@ -24,7 +30,7 @@ function setPay(d, fresh){
   P.total = Math.round(Math.abs(T));
   let c = 0;
   P.cum = [0].concat(P.rows.map(r => Math.round(c += (r.by !== P.payer ? r.amt : -r.amt))));
-  if (fresh){ P.print = view === 'pay'; P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
+  if (fresh){ P.print = view === 'pay' && !bg; P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
   renderPay();
 }
 
@@ -54,7 +60,8 @@ const setTyped = v => { P.typed = v ? fmtN(v) : ''; const x = $('payAmt'); if (x
 
 // Kerangka halaman Bayar. Bagian yang berubah saat mengetik digambar di paintPay(), jadi kolom nominal tidak ikut dibuat ulang.
 function renderPay(){
-  const body = $('payBody'), pr = P.print ? ' print' : ''; P.print = false;      // struk "tercetak" hanya saat halaman dibuka
+  const body = $('payBody'), pr = !P.print ? '' : P.printed ? ' print prq' : ' print';      // struk tercetak saat halaman dibuka: pelan sekali per buka app, sesudahnya cepat
+  if (P.print) P.printed = true; P.print = false;
   $('shareBtn').classList.toggle('hide', !P.payer);
   if (!P.payer){
     $('assistBtn').classList.add('hide');

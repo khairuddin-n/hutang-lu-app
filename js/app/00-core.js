@@ -149,7 +149,7 @@ function bkDetail(sid, name, q){
 }
 function bkRemove(sid){
   const cur = store.get('hl_sid');
-  store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid);
+  store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid, 'hl_db');
   if (sid !== cur) { snack('Sheet dihapus dari app'); return openBooks(); }
   bkClear(); closeSheet();
   const next = bkList()[0];

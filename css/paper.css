@@ -1,20 +1,20 @@
 /* ---------- Kertas berharga: kepala halaman hijau berukir, isi kertas struk ---------- */
 /* garis ukir samar di latar halaman (diam, tidak ikut bergulir); bentuknya --wave dari guilloche() */
-body{ background:none; }
+body{ background:none; overflow-x:clip; }      /* clip (bukan hidden): tidak membuat wadah gulir, tapi hiasan tidak bisa melebarkan halaman */
 body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:var(--pri); opacity:.085; -webkit-mask:var(--wave) 50% 0/390px 320px; mask:var(--wave) 50% 0/390px 320px; }
 span.av b{ color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
 /* kepala hijau; .bleed = selebar layar walau isinya dibatasi 600px */
 .gh{ background:var(--brand) !important; color:var(--onbrand); }
 .gh::before{ content:''; position:absolute; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; pointer-events:none; background:var(--onbrand); opacity:.2; -webkit-mask:var(--wave) 50% var(--wy, 0)/390px 320px; mask:var(--wave) 50% var(--wy, 0)/390px 320px; }
 .gh > *{ position:relative; } .gh :focus-visible{ outline-color:var(--onbrand); }
-.gh.bleed{ box-shadow:0 0 0 100vmax var(--brand); clip-path:inset(0 -100vmax); }
-.gh.edge::after{ content:''; position:absolute; bottom:0; left:calc(50% - 50vw); width:100vw; height:9px; pointer-events:none; background:radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 9px repeat-x; }
-.gh.edge.bleed{ clip-path:inset(0 -100vmax 1px); } #vStats:has(.sth) .stickhd{ clip-path:inset(0 -100vmax); }
+.gh.bleed{ border-image:linear-gradient(var(--brand) 0 0) fill 0 / 0 / 0 100vw; }      /* tanpa clip-path: tepi yang dipotong menyisakan garis tipis di layar rapat */
+.gh.edge::after{ content:''; position:absolute; bottom:-2px; left:calc(50% - 50vw); width:100vw; height:11px; pointer-events:none; background:linear-gradient(var(--edge, var(--page)) 0 0) 0 100%/100% 2px no-repeat, radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 16px repeat-x; }
+
 html.dk .gh::before{ opacity:.15; }
 .gz{ position:relative; height:116px; margin-bottom:-116px; --wy:-60px; } .gz + *{ position:relative; }
 /* kertas struk: ujung bawah bergerigi (gigi digambar di bawah kartu, tanpa mask supaya gulir tetap ringan) */
 .paper{ position:relative; background:var(--card); border-radius:20px 20px 0 0; box-shadow:none; padding:16px 16px 18px; margin-bottom:21px; }
-.paper::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; pointer-events:none; background:conic-gradient(from -45deg at 50% 100%, var(--card) 90deg, transparent 0) 0 0/14px 8px round; filter:drop-shadow(0 1.5px 1px rgba(60,40,20,.09)); }
+.paper::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; pointer-events:none; background:conic-gradient(from -45deg at 50% 100%, var(--card) 90deg, transparent 0) 0 0/14px 8px round; filter:drop-shadow(0 1.5px 1px rgba(60,40,20,.09)); clip-path:inset(0 0 -4px); }
 .paper .tx + .tx, .paper .ur + .ur{ border-top:1.5px dashed var(--line); }
 .paper .mhead > *{ white-space:nowrap; } .paper .mhead{ gap:6px; padding-bottom:12px; border-bottom:2px dashed var(--outline); }
 .wm{ position:absolute; overflow:visible; pointer-events:none; fill:none; stroke:var(--pri); stroke-width:.65; opacity:.16; } .gh .wm{ position:absolute; stroke:var(--onbrand); opacity:.2; }
@@ -34,7 +34,7 @@ html.dk .gh::before{ opacity:.15; }
 /* Statistik */
 .stickhd .topbar{ background:none; } .pbar .pbtn, .pbar .pbtn .ms{ color:var(--onbrand); }
 .sth{ position:relative; margin:0 -16px 14px; padding:8px 20px 34px; --wy:-112px; } .sth h2{ margin:0; font-size:16px; font-weight:700; } .sth .ch span, .sth .split2l, .sth .split2l b, .sth .t2{ color:inherit; }
-.sth .wm{ width:240px; height:240px; right:-70px; top:-50px; } .sth .split2{ height:12px; border-radius:7px; border:2px solid var(--onbrand); background:none; } .sth .split2l .av{ box-shadow:0 0 0 1.5px var(--onbrand); }
+.sth .wmb{ position:absolute; right:0; top:0; bottom:0; width:200px; overflow:hidden; } .sth .wm{ width:240px; height:240px; right:-70px; top:-50px; } .sth .split2{ height:12px; border-radius:7px; border:2px solid var(--onbrand); background:none; } .sth .split2l .av{ box-shadow:0 0 0 1.5px var(--onbrand); }
 #vStats:not(:has(.sth)) .stickhd{ padding-bottom:22px; margin-bottom:12px; } .stickhd.edge::after{ display:none; } #vStats:not(:has(.sth)) .stickhd.edge::after{ display:block; }
 /* Catat */
 #vForm .payer button{ border-color:transparent; color:var(--onbrand); } #vForm .payer button.on{ background:var(--card); color:var(--on); } html.dk #vForm .payer button.on{ background:var(--onbrand); color:var(--brand); }
@@ -49,7 +49,10 @@ html.dk .gh::before{ opacity:.15; }
 #payBody > .card{ margin-left:8px; margin-right:8px; } #vPay .topbar .chip{ color:inherit; background:transparent; border-color:color-mix(in srgb, var(--onbrand) 45%, transparent); }
 .slot{ position:relative; height:12px; border-radius:6px; margin:2px -4px 0; background:color-mix(in srgb, var(--brand) 48%, #000); box-shadow:inset 0 2px 3px rgba(0,0,0,.45), 0 1px 0 color-mix(in srgb, var(--onbrand) 30%, transparent); }
 .pap{ margin:-6px 8px 23px; padding:26px 18px 18px; border-radius:0; } .pap::before{ content:''; position:absolute; left:0; right:0; top:0; height:14px; background:linear-gradient(rgba(0,0,0,.2), transparent); }
-.pap.print{ animation:print .7s cubic-bezier(.25,.7,.3,1) both; } @keyframes print{ from{ transform:translateY(-150px); clip-path:inset(150px 0 100% 0); } to{ transform:none; clip-path:inset(0 0 -12px 0); } }
+/* seperti printer struk: ujung bergerigi keluar dulu, turun baris demi baris dengan jeda pendek. --o = bagian yang masih di dalam mesin */
+@property --o{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+.pap.print{ transform:translateY(calc(var(--o) * -1)); clip-path:inset(var(--o) -12px -12px); animation:print 3s linear both; } .pap.print.prq{ animation-duration:.9s; }
+@keyframes print{ 0%, 5%{ --o:100%; } 20%{ --o:80%; } 25%{ --o:80%; } 40%{ --o:59%; } 45%{ --o:59%; } 60%{ --o:38%; } 65%{ --o:38%; } 80%{ --o:17%; } 85%{ --o:17%; } 100%{ --o:0%; } }
 .pap .wmb{ position:absolute; left:0; right:0; top:0; height:min(216px, 100%); overflow:hidden; } .pap .wm{ width:300px; height:300px; left:50%; margin-left:-150px; top:-52px; } .pap > *{ position:relative; } .pap > .wmb{ position:absolute; }
 .pap .fl{ display:flex; align-items:center; justify-content:center; gap:16px; } .pap .fl .av{ cursor:pointer; box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in srgb, var(--pri) 45%, transparent); }
 .pap .fl .lane{ width:64px; height:2px; color:var(--pri); background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); position:relative; } .pap .fl .lane::after{ content:''; position:absolute; right:-3px; top:-5px; border:6px solid transparent; border-left:8px solid currentColor; border-right:0; }
