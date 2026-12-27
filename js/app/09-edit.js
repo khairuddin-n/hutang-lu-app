@@ -4,16 +4,17 @@ function openSheet(r){
   sheetRow = r;
   const w = r.raw, deb = other(r.by), owed = r.by==='B' ? w.H : w.I;
   $('shHd').innerHTML = `${cic(r.desc, 48)}<div style="min-width:0"><b>${esc(r.desc)}</b><span>${esc(r.date)}</span></div>`;
-  $('shFacts').innerHTML = `<div><span>Dibayar</span>${av(r.by, 22)}</div>` +
-    (w.G>0 ? `<div><span>Total</span><span>${fmt(w.G)}</span></div>` : '') +
-    `<div><span>Utang</span><span style="display:flex;align-items:center;gap:8px">${av(deb, 22)}<b class="c-${r.by}" style="font-weight:600">${fmt(owed)}</b></span></div>` +
-    (r.paid ? `<div><span>Status</span><span style="color:var(--pri);font-weight:600">Lunas</span></div>` : '');
+  const am = fmt(owed); $('shAmt').textContent = am; $('shAmt').style.fontSize = `min(42px, calc((100vw - 84px) / ${(am.length * .58).toFixed(2)}))`;
+  $('shFlow').innerHTML = `${av(deb, 40)}<span class="lane2" aria-hidden="true"></span>${av(r.by, 40)}`;
+  $('shFlow').setAttribute('role', 'img'); $('shFlow').setAttribute('aria-label', `${NAME(deb)} ${r.paid ? 'sudah bayar' : 'utang'} ke ${NAME(r.by)}`);
+  $('shTot').textContent = w.G > 0 ? `dari total ${fmt(w.G)}` : ''; $('shTot').classList.toggle('hide', !(w.G > 0));
+  $('shStamp').classList.toggle('hide', !r.paid);
   $('shCatBox').classList.toggle('hide', ADJ.test(r.desc));
   catChips($('shCats'), catOf(r.desc)[0], pickCatSheet);
   $('shAct').classList.toggle('hide', !!r.paid);
   const del = $('shDel'); del.innerHTML='<span class="ms" aria-hidden="true" style="font-size:20px">delete</span>Hapus'; del.disabled=false;
   const pay = $('shPay'); pay.classList.toggle('hide', !!r.paid); pay.disabled = false; pay.classList.remove('arm');
-  pay.innerHTML = `<span class="ms" aria-hidden="true" style="font-size:20px">task_alt</span>${deb === ME ? 'Lunasi' : 'Tandai lunas'} ${fmt(owed)}`;
+  pay.innerHTML = `<span class="ms" aria-hidden="true" style="font-size:20px">task_alt</span>${deb === ME ? 'Lunasi' : 'Tandai lunas'}`;
   $('shNote').textContent = '';
   showSheet('sheet');
 }

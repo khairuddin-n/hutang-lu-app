@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="css/overlays.css">
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/scan.css">
 </head>
 <body>
 <div class="snack" id="snack" role="status"></div>
@@ -104,13 +105,20 @@
 <!-- ============ FORM ============ -->
 <div class="cam hide" id="cam" role="dialog" aria-modal="true" aria-label="Scan struk">
   <video id="camV" playsinline muted autoplay></video>
-  <div class="camtop"><button type="button" class="ib" id="camX" aria-label="Tutup kamera"><span class="ms" aria-hidden="true">close</span></button><span>Arahkan ke struk</span></div>
-  <div class="camframe" aria-hidden="true"></div>
-  <div class="cambar">
+  <div class="camfr" id="camFr" aria-hidden="true"><b></b><b></b><b></b><b></b><i class="scanln"></i></div>
+  <div class="cambar gh">
     <button type="button" class="ib camgal" id="camGal" aria-label="Pilih dari galeri"><span class="ms" aria-hidden="true">photo_library</span></button>
     <button type="button" class="camshot" id="camShot" aria-label="Ambil foto"></button>
     <span style="width:52px"></span>
   </div>
+  <div class="camask gh hide" id="camAsk">
+    <div class="art" id="camArt" aria-hidden="true"></div>
+    <h1 id="camAskT"></h1><p id="camAskP"></p>
+    <button type="button" class="onb" id="camYes"></button>
+    <button type="button" class="onb o" id="camNo"></button>
+  </div>
+  <div class="flashw" id="camFl"></div>
+  <button type="button" class="ib camx" id="camX" aria-label="Tutup kamera"><span class="ms" aria-hidden="true">close</span></button>
 </div>
 <div class="hide" id="vForm">
   <div class="wrap">
@@ -340,16 +348,21 @@
 
 <!-- Bottom sheet -->
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" tabindex="-1">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detail transaksi"><div class="in gh" tabindex="-1">
   <div class="grab"></div>
-  <div class="hd" id="shHd"></div>
-  <div class="facts n" id="shFacts"></div>
-  <div id="shCatBox"><div class="sec" style="margin-top:14px">Kategori</div><div class="chips" id="shCats"></div></div>
-  <div class="act" id="shAct">
-    <button class="btn del" id="shDel"><span class="ms" aria-hidden="true" style="font-size:20px">delete</span>Hapus</button>
-    <button class="btn fill" id="shEdit"><span class="ms" aria-hidden="true" style="font-size:20px">edit</span>Edit</button>
+  <div class="paper">
+    <div class="hd" id="shHd"></div>
+    <div class="dam n" id="shAmt"></div>
+    <div class="fl" id="shFlow"></div>
+    <div class="dtot n" id="shTot"></div>
+    <span class="stamp hide" id="shStamp">LUNAS</span>
+    <div id="shCatBox"><div class="chips" id="shCats" role="group" aria-label="Kategori"></div></div>
   </div>
-  <button class="btn tonal" id="shPay" style="width:100%;margin-top:10px"></button>
+  <button class="onb" id="shPay"></button>
+  <div class="act" id="shAct">
+    <button class="onb o" id="shDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
+    <button class="onb o" id="shEdit"><span class="ms" aria-hidden="true">edit</span>Edit</button>
+  </div>
   <div class="note" id="shNote"></div>
 </div></div>
 

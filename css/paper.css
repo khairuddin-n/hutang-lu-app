@@ -2,7 +2,7 @@
 /* garis ukir samar di latar halaman (diam, tidak ikut bergulir); bentuknya --wave dari guilloche() */
 body{ background:none; overflow-x:clip; }      /* clip (bukan hidden): tidak membuat wadah gulir, tapi hiasan tidak bisa melebarkan halaman */
 body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:var(--pri); opacity:.085; -webkit-mask:var(--wave) 50% 0/390px 320px; mask:var(--wave) 50% 0/390px 320px; }
-span.av b{ color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
+span.av b{ margin:0 !important; color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
 /* kepala hijau; .bleed = selebar layar walau isinya dibatasi 600px */
 .gh{ background:var(--brand) !important; color:var(--onbrand); }
 .gh::before{ content:''; position:absolute; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; pointer-events:none; background:var(--onbrand); opacity:.2; -webkit-mask:var(--wave) 50% var(--wy, 0)/390px 320px; mask:var(--wave) 50% var(--wy, 0)/390px 320px; }

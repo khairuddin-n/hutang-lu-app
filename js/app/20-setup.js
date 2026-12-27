@@ -18,7 +18,7 @@ function pendingJoin(){
 }
 function suWelcome(msg){
   const inv = !!store.get('hl_join');
-  su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">handshake</span></div><h1>Hutang Lu</h1>
+  su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Hutang Lu</h1>
       <p>${inv ? 'Kamu diundang ke catatan utang bersama.' : 'Catat siapa nalangin siapa. Satu angka, berdua, tanpa debat.'}</p></div>
     <p>Datanya tersimpan di <b>Google Drive kamu sendiri</b>. Hanya kamu dan orang yang kamu undang yang bisa membukanya.</p>
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -105,7 +105,7 @@ async function pickExisting(){
   } catch (e) { suFail(e); }
 }
 function suJoin(id){
-  su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">mail</span></div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
+  su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('mail')}</div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
     <p>Google akan menampilkan sheet yang dibagikan ke <b>${esc(U.email)}</b>. Pilih sheet itu supaya Hutang Lu boleh membukanya.</p>
     <div class="grow"></div><button class="btn fill" id="suOpen">Buka undangan</button><button class="btn line" id="suSkip">Bukan untuk saya</button>`);
   $('suSkip').onclick = () => { if (bkAdding()) return bkCancel(); store.del('hl_join'); afterLogin(); };

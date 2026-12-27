@@ -13,14 +13,14 @@ function shrink(file){
     img.src = URL.createObjectURL(file);
   });
 }
-// status scan: satu baris di bawah kolom nominal (gambar struk / ikon, judul tebal, keterangan)
+// status scan: selama dibaca = foto struknya dengan garis pemindai; sesudahnya satu baris (ikon, judul tebal, keterangan)
 let scanThumb = '';
 function scanState(kind, title, sub){
   const el = $('scanStat');
   if (!kind) { el.classList.add('hide'); el.innerHTML = ''; return; }
   el.className = 'scanst ' + kind;
-  const ic = kind === 'wait' ? (scanThumb ? `<img src="${scanThumb}" alt="">` : '<span class="spin"></span>')
-           : `<span class="ms" aria-hidden="true">${kind === 'ok' ? 'check_circle' : 'error'}</span>`;
+  if (kind === 'wait') { el.innerHTML = `<div class="rcb">${scanThumb ? `<img src="${scanThumb}" alt="">` : RCD}<i class="scanln"></i></div><b>${esc(title)}</b><span id="scS">${sub}</span>`; return; }
+  const ic = `<span class="ms" aria-hidden="true">${kind === 'ok' ? 'check_circle' : 'error'}</span>`;
   el.innerHTML = `${ic}<div><b>${esc(title)}</b>${sub ? ' · <span id="scS">' + sub + '</span>' : '<span id="scS"></span>'}</div>`;
 }
 const scanReset = () => { scanThumb = ''; scanState('', '', ''); };
@@ -31,19 +31,44 @@ function scanInfo(icon, html){
   $('scanInfo').innerHTML = `<span class="ms" aria-hidden="true">${icon}</span><div>${html}</div>`;
   $('scanInfo').classList.remove('hide');
 }
-// Kamera di dalam app (seperti aplikasi bank/e-wallet): jepret langsung, atau ketuk ikon galeri di pojok.
-// Tidak ada izin kamera / browser tidak mendukung → kamera bawaan HP (input capture).
+// Kamera di dalam app: jepret langsung, atau ketuk ikon galeri.
+// Izin belum diberikan → layar kita dulu (kotak izin dari browser baru muncul setelah "Izinkan"); diblokir → cara membukanya.
+// Browser tidak mendukung / tidak ada kamera → kamera bawaan HP (input capture).
 let camStream = null, camOn = false, camSkipPop = false;
+const camPerm = async () => { try { return (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) { return store.get('hl_cam') === '1' ? 'granted' : 'prompt'; } };
+function camAsk(blocked){
+  const app = matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad/.test(navigator.userAgent);
+  $('camArt').innerHTML = `${ROSE}<div class="rcb">${RCD}<i class="scanln"></i></div>`;
+  $('camAskT').textContent = blocked ? 'Kamera diblokir' : 'Scan struk';
+  $('camAskP').textContent = !blocked ? 'Kamera hanya dipakai saat kamu memotret struk.' : ios ? 'Buka Pengaturan iPhone, cari Kamera di bagian browser, lalu izinkan.'
+    : app ? 'Buka Chrome → Setelan → Setelan situs → Kamera, lalu izinkan situs ini.' : 'Ketuk ikon di sebelah alamat situs, lalu izinkan Kamera.';
+  const gal = '<span class="ms" aria-hidden="true">photo_library</span>Pilih dari galeri';
+  $('camYes').innerHTML = blocked ? gal : '<span class="ms" aria-hidden="true">photo_camera</span>Izinkan kamera';
+  $('camNo').innerHTML = blocked ? '<span class="ms" aria-hidden="true">refresh</span>Coba lagi' : gal;
+  $('camYes').onclick = blocked ? camGallery : camStart; $('camNo').onclick = blocked ? camStart : camGallery;
+  $('camAsk').classList.remove('hide'); $('camYes').focus({ preventScroll: true });
+}
 async function camOpen(){
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return $('scanCam').click();
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-  } catch (e) { return $('scanCam').click(); }
-  $('camV').srcObject = camStream;
-  $('cam').classList.remove('hide'); camOn = true;
+  const st = await camPerm(); if (camOn) return;
+  if (!$('camShot').firstChild) $('camShot').innerHTML = coinSvg('photo_camera');
+  $('cam').classList.remove('hide'); $('camAsk').classList.add('hide'); camOn = true;
   try { history.pushState({ cam: 1 }, ''); } catch (e) {}
-  $('camShot').focus();
+  if (st === 'granted') camStart(); else camAsk(st === 'denied');
 }
+async function camStart(){
+  let s = null;
+  try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  catch (e) {
+    if (!camOn) return;
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return camAsk(await camPerm() !== 'prompt');      // kotak izinnya cuma ditutup: boleh dicoba lagi
+    camClose(); return $('scanCam').click();
+  }
+  if (!camOn) return s.getTracks().forEach(t => t.stop());      // layarnya keburu ditutup
+  store.set('hl_cam', '1'); camStream = s; $('camV').srcObject = s;
+  $('camAsk').classList.add('hide'); play($('camFr'), 'in', 600); $('camShot').focus({ preventScroll: true });
+}
+function camGallery(){ camClose(); $('scanFile').click(); }
 function camClose(fromBack){
   if (!camOn) return;
   camOn = false; $('cam').classList.add('hide');
@@ -58,9 +83,9 @@ function camPop(){
   return false;
 }
 $('camX').onclick = () => camClose();
-$('camGal').onclick = () => { camClose(); $('scanFile').click(); };
+$('camGal').onclick = camGallery;
 $('camShot').onclick = () => {
-  const v = $('camV'); if (!v.videoWidth) return;
+  const v = $('camV'); if (!v.videoWidth) return; play($('camFl'), 'in', 320);
   const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext('2d').drawImage(v, 0, 0);
   c.toBlob(b => { camClose(); if (b) scanFrom(b); }, 'image/jpeg', 0.92);
@@ -73,7 +98,7 @@ async function scanFrom(f){
   if (view !== 'form') openNew('direct', true);
   scanThumb = f instanceof Blob ? URL.createObjectURL(f) : '';
   scanState('wait', 'Membaca struk…', 'biasanya 5 detik');
-  $('vForm').classList.add('reading');
+  $('vForm').classList.add('reading'); window.scrollTo(0, 0);
   $('scanBtn').disabled = true;
   const token = (window._scanTok = (window._scanTok || 0) + 1), t0 = Date.now();
   const timer = setInterval(() => {
@@ -98,6 +123,7 @@ async function scanFrom(f){
       if (!$('desc').value.trim() && r.merchant){ $('desc').value = r.merchant; filled.push('desc'); }
       if (r.date && !state.edit){ $('date').value = r.date; filled.push('date'); }
       setSeg('mode','mode','split'); renderMode(); renderItems();
+      play(document.querySelector('#vForm .slip'), 'feedin', 1500); window.scrollTo(0, 0);
       flashFields(filled.concat(['items']));
       scanState('ok', 'Terisi dari struk', `${esc(r.merchant || 'struk')} · ${r.items.length} item · ${Math.round((Date.now() - t0) / 1000)} dtk`);
       const sum = r.items.reduce((a,b)=>a+b.price,0);

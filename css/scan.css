@@ -1,0 +1,47 @@
+/* ---------- Kamera, detail transaksi, layar masuk ---------- */
+/* contoh struk (gambar hiasan) */
+.rcd{ position:relative; background:#fff; padding:20px 18px 18px; } .rcd::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; background:conic-gradient(from -45deg at 50% 100%, #fff 90deg, transparent 0) 0 0/14px 8px round; }
+.rcd i{ display:block; height:7px; border-radius:4px; background:#E4DED3; margin:9px 0; } .rcd div{ display:flex; justify-content:space-between; } .rcd .h{ width:52%; height:11px; margin:0 auto 16px; background:#CFC6B8; } .rcd .t{ border-top:2px dashed #CFC6B8; margin:12px 0 0; padding-top:6px; } .rcd .t i{ height:11px; background:#CFC6B8; }
+.scanln{ position:absolute; left:-14px; right:-14px; top:0; height:3px; border-radius:2px; background:#fff; box-shadow:0 0 14px 3px rgba(255,255,255,.6); pointer-events:none; }
+/* izin kamera: layar kita dulu, baru kotak izin dari browser */
+.cam .camask{ position:absolute; inset:0; display:flex; flex-direction:column; padding:calc(64px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom)); overflow:hidden; }
+.camask .art{ flex:1; min-height:0; display:grid; place-items:center; } .camask .art > *{ grid-area:1/1; } .camask .wm{ position:static; width:min(360px, 46vh); height:min(360px, 46vh); }
+.camask .rcb{ position:relative; width:min(178px, 24vh); transform:rotate(-4deg); filter:drop-shadow(0 14px 18px rgba(0,0,0,.25)); }
+.camask h1{ font:800 30px/1.1 var(--display); letter-spacing:-.02em; margin:0; text-align:center; } .camask p{ font-size:15px; line-height:1.45; text-align:center; margin:10px auto 26px; max-width:30ch; opacity:.9; text-wrap:balance; }
+.onb{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border-radius:26px; border:0; background:var(--onbrand); color:var(--brand); font:700 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor:pointer; } .onb .ms{ font-size:22px; } .onb + .onb{ margin-top:10px; }
+.onb.o{ background:transparent; color:var(--onbrand); border:1.5px solid color-mix(in srgb, var(--onbrand) 50%, transparent); }
+.cam .camx{ position:absolute; z-index:2; left:4px; top:calc(6px + env(safe-area-inset-top)); color:#fff; } .cam .camx .ms{ filter:drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+/* kamera */
+.camfr{ position:absolute; left:9%; right:9%; top:13%; bottom:calc(176px + env(safe-area-inset-bottom)); pointer-events:none; } .camfr b{ position:absolute; width:38px; height:38px; border:0 solid #fff; filter:drop-shadow(0 1px 4px rgba(0,0,0,.4)); }
+.camfr b:nth-child(1){ left:0; top:0; border-width:4px 0 0 4px; border-radius:16px 0 0 0; } .camfr b:nth-child(2){ right:0; top:0; border-width:4px 4px 0 0; border-radius:0 16px 0 0; } .camfr b:nth-child(3){ left:0; bottom:0; border-width:0 0 4px 4px; border-radius:0 0 0 16px; } .camfr b:nth-child(4){ right:0; bottom:0; border-width:0 4px 4px 0; border-radius:0 0 16px 0; }
+.camfr .scanln{ left:8px; right:8px; }
+.cam .cambar{ position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; padding:20px 28px calc(20px + env(safe-area-inset-bottom)); --wy:-40px; } .cam .cambar::after{ content:''; position:absolute; left:0; right:0; top:-5px; height:6px; background:radial-gradient(circle at 7px 6px, var(--brand) 5.5px, transparent 6px) 0 0/14px 12px repeat-x; }
+.cam .camgal{ width:52px; height:52px; border-radius:50%; background:color-mix(in srgb, var(--onbrand) 16%, var(--brand)); color:var(--onbrand); }
+.cam .camshot{ width:88px; height:94px; border:0; border-radius:44px; background:none; padding:0; cursor:pointer; } .camshot svg, .bigcoin svg{ display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); } .camshot .face{ transition:transform .1s; } .camshot:active .face{ transform:translateY(2.5px); }
+.cam .flashw{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+/* struk sedang dibaca */
+#vForm .scanst.wait{ display:block; text-align:center; background:none; padding:6px 0 0; color:var(--on2); font-size:14px; } .scanst.wait b{ display:block; font:800 22px/1.2 var(--display); margin:26px 0 4px; }
+.scanst.wait .rcb{ position:relative; width:fit-content; max-width:82%; margin:0 auto; transform:rotate(-2deg); filter:drop-shadow(0 10px 18px rgba(40,28,14,.25)); } .scanst.wait .rcb > img{ display:block; width:auto; height:auto; max-width:100%; max-height:44vh; border:8px solid #fff; border-radius:4px; object-fit:contain; } .scanst.wait .rcd{ width:210px; }
+.scanst.wait .scanln{ background:var(--pri); box-shadow:0 0 14px 3px color-mix(in srgb, var(--pri) 60%, transparent); }
+#vForm.reading .slip{ display:none; } #vForm.reading .savebar{ visibility:hidden; }
+/* detail transaksi: struk kecil */
+#sheet .in{ overflow-x:hidden; padding-left:16px; padding-right:16px; } #sheet .in::before{ left:0; width:100%; } #sheet .grab{ background:color-mix(in srgb, var(--onbrand) 60%, transparent); }
+#sheet .paper{ color:var(--on); border-radius:0; padding:18px 16px 16px; margin-bottom:26px; } #sheet .hd{ margin:0; }
+#sheet .dam{ font:800 42px/1.05 var(--display); letter-spacing:-.03em; text-align:center; margin:20px 0 14px; font-variation-settings:'opsz' 96; white-space:nowrap; } #sheet .fl{ display:flex; align-items:center; justify-content:center; gap:14px; }
+.lane2{ position:relative; width:56px; height:2px; color:var(--pri); background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); } .lane2::after{ content:''; position:absolute; right:-3px; top:-5px; border:6px solid transparent; border-left:8px solid currentColor; border-right:0; }
+#sheet .dtot{ text-align:center; font-size:13px; color:var(--on2); margin-top:12px; } #sheet .stamp{ display:block; width:max-content; margin:20px auto 6px; font-size:38px; color:var(--pri); } #shCatBox{ border-top:2px dashed var(--outline); margin:18px 0 0; padding-top:4px; } #shCatBox #shCats{ margin-left:0; margin-right:-16px; padding-left:0; padding-right:16px; }
+#sheet .act{ margin-top:10px; } #sheet .onb.arm{ background:#9A5300; color:#fff; border-color:transparent; } #sheet .onb:disabled{ opacity:.7; } #sheet .note{ color:var(--onbrand); } #sheet .act .onb + .onb{ margin-top:0; }
+/* layar masuk */
+.setup .slip.wel{ padding:calc(40px + env(safe-area-inset-top)) 24px 44px; text-align:center; margin-bottom:26px; } .setup .wel p{ margin:12px auto 0; text-wrap:balance; } .setup .wel h1{ font-size:38px; } .setup .wel + p{ text-align:center; text-wrap:balance; }
+.setup .back:has(+ .wel){ position:relative; z-index:1; color:var(--onbrand); } .wel .wmb{ position:absolute; inset:0; overflow:hidden; }
+.wel .bigcoin{ width:min(150px, 21vh); aspect-ratio:64/68; margin:34px auto 34px; position:relative; } .wel .wm{ width:400px; height:400px; left:50%; top:calc(34px + min(75px, 10.5vh)); margin:-200px 0 0 -200px; }
+@media (prefers-reduced-motion: no-preference){
+  .cam .scanln, .scanst.wait .scanln{ animation:scan 2.6s cubic-bezier(.45,0,.55,1) infinite alternate; } @keyframes scan{ from{ top:3%; } to{ top:96%; } }
+  .camask .rcb{ animation:rcin .7s cubic-bezier(.2,1.2,.4,1) both; } @keyframes rcin{ from{ transform:translateY(60px) rotate(5deg); opacity:0; } }
+  .camfr.in b{ animation:cor .45s cubic-bezier(.2,1.3,.4,1) both; } @keyframes cor{ from{ transform:scale(1.7); opacity:0; } }
+  .cam .flashw.in{ animation:flw .3s ease-out; } @keyframes flw{ from{ opacity:.9; } }
+  .slip.feedin{ animation:feedin 1.3s linear both; } @keyframes feedin{ 0%{ clip-path:inset(0 -12px 100%); transform:translateY(-10px); } 28%, 36%{ clip-path:inset(0 -12px 66%); } 62%, 70%{ clip-path:inset(0 -12px 30%); } 100%{ clip-path:inset(0 -12px -14px); transform:none; } }
+  #sheet.show .stamp{ animation:slam .42s cubic-bezier(.5,0,.9,.5) .2s both; }
+  .wel .bigcoin svg{ animation:welc 1.1s cubic-bezier(.2,.8,.3,1) both; } @keyframes welc{ from{ transform:translateY(-120px) rotateY(-720deg) scale(.7); opacity:0; } 60%{ opacity:1; } }
+  .onb{ transition:scale .14s, background .15s; } .onb:active{ scale:.97; }
+}

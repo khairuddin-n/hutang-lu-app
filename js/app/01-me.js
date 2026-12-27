@@ -103,6 +103,15 @@ function roll(el, txt, prev){
   const done = () => { if (!el.offsetParent) return el._rl = setTimeout(done, 300); el._rl = setTimeout(() => { el.textContent = txt; el.removeAttribute('aria-label'); }, 700 + n * 70); };
   done();
 }
+// koin yang sama dengan tombol +, dengan ikon lain di tengahnya (id gradasi dibuat unik: yang di nav bisa sedang tersembunyi)
+let coinN = 0;
+function coinSvg(icon){
+  const c = document.querySelector('.nav .coin').cloneNode(true), k = 'c' + (++coinN); c.removeAttribute('class');
+  c.querySelectorAll('.face path').forEach(p => p.remove());
+  c.querySelector('.face').insertAdjacentHTML('beforeend', `<text x="32" y="32" text-anchor="middle" dominant-baseline="central" style="font:22px 'Material Symbols Outlined';fill:var(--onpri)">${icon}</text>`);
+  return c.outerHTML.replace(/\b(coR|coI|coReed)\b/g, '$1' + k);
+}
+const RCD = `<div class="rcd"><i class="h"></i>${[46, 58, 38, 52, 44].map(w => `<div><i style="width:${w}%"></i><i style="width:20%"></i></div>`).join('')}<div class="t"><i style="width:26%"></i><i style="width:34%"></i></div></div>`;
 // koin di nav dilempar: tanda catatan masuk
 function toss(){ const n = $('nav'); play(n, 'up', 1000); play(n.querySelector('.coin'), 'toss', 1000); }
 
