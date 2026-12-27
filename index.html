@@ -743,9 +743,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   @media (prefers-reduced-motion: no-preference){
     .rd > span{ animation:roll var(--t, .8s) cubic-bezier(.16,.8,.24,1) both; animation-delay:var(--dl, 0s); }
     @keyframes roll{ from{ transform:none; } to{ transform:translateY(var(--y)); } }
-    /* pindah tab: isi masuk dari arah tab yang dituju */
+    /* pindah tab: isi kepala masuk dari arah tab yang dituju; latar hijaunya tetap, supaya layar tidak berkedip kosong */
     .view-in{ animation:none; }
-    .view-in.fromR > *{ animation:inR .26s cubic-bezier(.2,.7,.2,1); } .view-in.fromL > *{ animation:inL .26s cubic-bezier(.2,.7,.2,1); }
+    .view-in.fromR :is(.topbar h1, .hrow, .hbar .inp, .hbar .chips, .pbar, .sth > :not(.wmb)){ animation:inR .26s cubic-bezier(.2,.7,.2,1); } .view-in.fromL :is(.topbar h1, .hrow, .hbar .inp, .hbar .chips, .pbar, .sth > :not(.wmb)){ animation:inL .26s cubic-bezier(.2,.7,.2,1); }
     @keyframes inR{ from{ transform:translateX(22px); opacity:0; } } @keyframes inL{ from{ transform:translateX(-22px); opacity:0; } }
     /* kartu dan baris naik berurutan saat halaman dibuka */
     .in-seq .card, .in-seq .wrban{ animation:rise .42s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i, 0) * 55ms); }
