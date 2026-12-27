@@ -844,7 +844,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <div class="hero"><div class="wrap">
     <div class="bar"><h1><button class="bkbtn" id="bkBtn" aria-haspopup="dialog" aria-label="Ganti sheet"><span class="t" id="bkT">Hutang Lu</span><span class="ms" aria-hidden="true">expand_more</span></button></h1>
       <button class="stale hide" id="stale"><span class="ms" aria-hidden="true" id="staleI">cloud_off</span><span id="staleT"></span></button>
-      <button class="ib" id="meBtn" aria-label="Profil & pengaturan"></button></div>
+      <button class="ib" id="meBtn" aria-label="Profil & pengaturan"><span class="ms" aria-hidden="true">settings</span></button></div>
     <div class="hrow"><div class="l">
     <div class="big n"><span id="bigAmt"><div class="sk" style="width:200px;height:44px"></div></span>
       <button class="ib" id="eyeBtn" aria-label="Sembunyikan nominal"><span class="ms" aria-hidden="true">visibility</span></button></div>
@@ -1965,7 +1965,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   };
   paintEye();
   function applyMe(){
-    $('meBtn').innerHTML = av(ME, 32); paintBook();
+    paintBook();
     document.querySelectorAll('#by button').forEach(b => {
       const t = b.lastChild; t.textContent = nm(b.dataset.v) + ' bayar';
     });
