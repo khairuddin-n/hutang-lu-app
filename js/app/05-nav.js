@@ -3,12 +3,21 @@
 let view = 'home', lastTab = 'home';
 let S = null, statsStale = true, histStale = true, payStale = true;
 const VIEWS = { home:'vHome', hist:'vHist', stats:'vStats', pay:'vPay', form:'vForm' };
+// isi halaman masuk berurutan; dipanggil saat dibuka pengguna, tidak saat disegarkan di belakang
+function enter(box){ order(box, '.card, .wrban', 5); box.querySelectorAll('.paper').forEach(p => order(p, '.tx', 9)); order(box, '.catrow', 6); play(box, 'in-seq', 1000); }
+const TABS = ['home', 'hist', 'stats', 'pay'];
 function setView(v){
-  view = v;
+  const was = view; view = v;
   if (v !== 'form') lastTab = v;
   Object.keys(VIEWS).forEach(k => $(VIEWS[k]).classList.toggle('hide', k !== v));
-  const el = $(VIEWS[v]), cls = v === 'form' ? 'form-in' : 'view-in';
-  el.classList.remove('view-in', 'form-in'); void el.offsetWidth; el.classList.add(cls);
+  const el = $(VIEWS[v]);
+  if (v === 'form') { el.classList.remove('form-in'); void el.offsetWidth; el.classList.add('form-in'); }
+  else if (was !== v) {
+    const a = TABS.indexOf(was), b = TABS.indexOf(v);
+    el.classList.toggle('fromR', a >= 0 && b > a); el.classList.toggle('fromL', a >= 0 && b < a); play(el, 'view-in', 320);
+    play(document.querySelector(`#nav button[data-v="${v}"]`), 'pop', 400);
+    if (v === 'home') enter(el);
+  }
   $('nav').classList.toggle('hide', v === 'form');
   document.querySelectorAll('#nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0,0);

@@ -14,6 +14,7 @@ const SHELL = [
   './css/screens.css',
   './css/overlays.css',
   './css/paper.css',
+  './css/motion.css',
   './js/theme.js',
   './js/config.js',
   './js/google.js',

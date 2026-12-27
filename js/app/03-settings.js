@@ -14,6 +14,7 @@ function openSettings(){
   $('stInviteT').textContent = 'Undang ' + NAME(o);
   $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
   $('stGemBox').classList.add('hide'); $('stGem').setAttribute('aria-expanded', 'false');
+  $('stBankBox').classList.add('hide'); $('stBank').setAttribute('aria-expanded', 'false'); paintBank();
   $('stEmail').textContent = store.get('hl_email') || '';
   const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
   $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -116,6 +117,20 @@ function paintQueue(){
 }
 $('stQueue').onclick = () => flushQueue(true);
 $('stInvite').onclick = () => { closeSheet(); showInvite(); };
+const paintBank = () => { const b = bankOf(ME); $('stBankS').textContent = b ? [b.b, b.n].filter(Boolean).join(' ') : ''; };
+$('stBank').onclick = () => {
+  const open = $('stBankBox').classList.toggle('hide') === false, b = bankOf(ME);
+  $('stBank').setAttribute('aria-expanded', open);
+  if (open) { $('stBankB').value = b ? b.b : ''; $('stBankN').value = b ? b.n : ''; $('stBankB').focus(); }
+};
+$('stBankOk').onclick = () => {
+  const b = $('stBankOk'), n = $('stBankN').value.trim(), had = !!bankOf(ME);
+  if (!n && !had) { $('stBankN').focus(); return snack('Nomor belum diisi'); }
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  const end = () => { b.disabled = false; b.textContent = 'Simpan'; };
+  API.run.withSuccessHandler(info => { end(); renderInfo(info); paintBank(); $('stBankBox').classList.add('hide'); $('stBank').setAttribute('aria-expanded', 'false'); snack(n ? 'Rekening disimpan' : 'Rekening dihapus'); })
+    .withFailureHandler(e => { end(); snack(errMsg(e)); }).setBank($('stBankB').value, n);
+};
 $('stGem').onclick = () => {
   const open = $('stGemBox').classList.toggle('hide') === false;
   $('stGem').setAttribute('aria-expanded', open);

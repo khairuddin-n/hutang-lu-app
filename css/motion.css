@@ -1,0 +1,45 @@
+/* ---------- Gerak ---------- */
+/* Kelas sementara dipasang play() lalu dilepas, supaya gambar ulang di belakang tidak mengulang animasi. Hanya transform/opacity. */
+.rd{ position:relative; display:inline-block; clip-path:inset(0 -.02em); } .rd > i{ visibility:hidden; font-style:normal; }
+.rd > span{ position:absolute; left:0; right:0; top:0; text-align:center; will-change:transform; } .rd b{ display:block; font:inherit; }
+@media (prefers-reduced-motion: no-preference){
+  .rd > span{ animation:roll var(--t, .8s) cubic-bezier(.16,.8,.24,1) both; animation-delay:var(--dl, 0s); }
+  @keyframes roll{ from{ transform:none; } to{ transform:translateY(var(--y)); } }
+  /* pindah tab: isi kepala masuk dari arah tab yang dituju; latar hijaunya tetap, supaya layar tidak berkedip kosong */
+  .view-in{ animation:none; }
+  .view-in.fromR :is(.topbar h1, .hrow, .hbar .inp, .hbar .chips, .pbar, .sth > :not(.wmb)){ animation:inR .26s cubic-bezier(.2,.7,.2,1); } .view-in.fromL :is(.topbar h1, .hrow, .hbar .inp, .hbar .chips, .pbar, .sth > :not(.wmb)){ animation:inL .26s cubic-bezier(.2,.7,.2,1); }
+  @keyframes inR{ from{ transform:translateX(22px); opacity:0; } } @keyframes inL{ from{ transform:translateX(-22px); opacity:0; } }
+  /* kartu dan baris naik berurutan saat halaman dibuka */
+  .in-seq .card, .in-seq .wrban{ animation:rise .42s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i, 0) * 55ms); }
+  .in-seq .paper .tx, .in-seq .catrow{ animation:rise .36s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(80ms + var(--i, 0) * 32ms); }
+  @keyframes rise{ from{ transform:translateY(14px); opacity:0; } }
+  /* grafik tumbuh */
+  .grow .sch .bg{ transform-box:view-box; transform-origin:0 150px; animation:gy .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 14ms); } @keyframes gy{ from{ transform:scaleY(0); } }
+  .grow .psvg{ animation:wipe .9s cubic-bezier(.4,0,.2,1) .15s backwards; } .grow .split2{ animation:wipe .6s cubic-bezier(.3,.7,.2,1) backwards; } @keyframes wipe{ from{ clip-path:inset(-8px 100% -8px 0); } to{ clip-path:inset(-8px -8px -8px 0); } }
+  .grow .wdg i{ transform-origin:50% 100%; animation:gy .5s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(.2s + var(--i, 0) * 35ms); }
+  .grow .catrow .pb i{ transform-origin:0 50%; animation:gx .6s cubic-bezier(.2,.8,.2,1) .25s backwards; } @keyframes gx{ from{ transform:scaleX(0); } }
+  /* koin dilempar: catatan tersimpan */
+  .coin.toss{ animation:toss .95s linear; } .nav.up{ z-index:21; }
+  @keyframes toss{ 0%{ transform:none; animation-timing-function:cubic-bezier(.15,.6,.4,1); } 45%{ transform:translateY(-92px) rotateY(540deg); animation-timing-function:cubic-bezier(.6,0,.85,.4); }
+    84%{ transform:translateY(0) rotateY(1080deg); animation-timing-function:ease-out; } 91%{ transform:translateY(3px) rotateY(1080deg) scale(1.06,.94); } 100%{ transform:rotateY(1080deg); } }
+  /* baris baru "tercetak" di daftar */
+  .paper .tx.fresh.fresh{ animation:feed .55s cubic-bezier(.2,.7,.2,1) .25s backwards; overflow:hidden; } @keyframes feed{ from{ max-height:0; padding-top:0; padding-bottom:0; opacity:0; transform:translateY(-14px); } 60%{ opacity:1; } to{ max-height:80px; } }
+  /* dihapus: disobek ke samping */
+  .tx.torn{ pointer-events:none; animation:torn .42s cubic-bezier(.5,0,.8,.5) forwards; transform-origin:0 100%; } @keyframes torn{ 25%{ transform:rotate(1.6deg) translateX(4px); opacity:1; } to{ transform:rotate(7deg) translate(75%, 26px); opacity:0; } }
+  /* cap LUNAS menghantam kertas, lalu kertasnya bergetar */
+  .stamp.fresh, .pap.z.print .stamp{ animation:slam .42s cubic-bezier(.5,0,.9,.5) both; } .pap.z.print .stamp{ animation-delay:2.05s; } .pap.z.print.prq .stamp{ animation-delay:.95s; }
+  @keyframes slam{ 0%{ opacity:0; transform:rotate(-16deg) scale(2.7); } 62%{ opacity:1; transform:rotate(-5deg) scale(.9); animation-timing-function:ease-out; } 100%{ opacity:1; transform:rotate(-5deg) scale(1); } }
+  .hrow:has(.stamp.fresh){ animation:thud .3s ease-out .27s; } .pap.z.print{ animation:print 2s linear both, thud .3s ease-out 2.32s; } .pap.z.print.prq{ animation:print .9s linear both, thud .3s ease-out 1.22s; }
+  @keyframes thud{ 20%{ translate:0 4px; } 45%{ translate:0 -2px; } 70%{ translate:0 1px; } }
+  /* koin berjalan dari yang bayar ke yang menerima selama pembayaran dicatat */
+  .fl.paying .lane::before{ content:''; position:absolute; left:-10px; top:-9px; width:20px; height:20px; border-radius:50%; background:var(--pri); box-shadow:inset 0 0 0 2.5px var(--card), 0 0 0 1.5px var(--pri), 0 2px 4px rgba(0,0,0,.2); z-index:1; animation:walk .9s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes walk{ from{ transform:translateX(-12px) scale(.4); opacity:0; } 18%{ transform:translateX(2px); opacity:1; } 82%{ transform:translateX(58px); opacity:1; } to{ transform:translateX(74px) scale(.4); opacity:0; } }
+  /* tiket Wrapped disobek */
+  .wrtear{ position:absolute; z-index:2; margin:0; pointer-events:none; } .wrtear.l{ clip-path:inset(0 61px 0 0); animation:tl .46s ease-in forwards; } .wrtear.r{ clip-path:inset(0 0 0 calc(100% - 61px)); transform-origin:calc(100% - 61px) 100%; animation:tr .46s cubic-bezier(.4,0,.7,.6) forwards; }
+  @keyframes tl{ 40%{ transform:translateX(-3px); } to{ transform:translateX(-7px); } } @keyframes tr{ 35%{ transform:rotate(5deg) translateX(3px); opacity:1; } to{ transform:rotate(26deg) translate(38px, 26px); opacity:0; } }
+  /* kartu bagikan tercetak */
+  .shimg.out{ animation:unroll .75s cubic-bezier(.3,.6,.2,1) both; } @keyframes unroll{ from{ clip-path:inset(0 0 100% 0 round 16px); transform:translateY(-10px); } to{ clip-path:inset(0 0 0 0 round 16px); } }
+  /* tombol terasa ditekan */
+  .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .bank, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .bank:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
+  .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
+}

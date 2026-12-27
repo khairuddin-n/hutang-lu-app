@@ -8,87 +8,107 @@ function faceImg(p){
     img.src = faceOf(p);
   });
 }
-// c = { title, date, from, to, amount, sub, sections:[{ head, rows:[{ l, r, col }] }] }
+// Kartu bagikan = struk di atas latar berukir, sama dengan halaman Lunasi (selalu versi terang).
+// c = { title, from, to, amount, sub, sections:[[{ l, r, d? }]], bank:{ b, n, name }?, stamp? }
 async function drawCard(c){
-  const S = 3, W = 360, P = 20, RH = 30;
-  const secH = sc => 44 + sc.rows.length * RH;
-  let H = 192 + c.sections.reduce((a, sc) => a + secH(sc) + 12, 0) + 30;
-  const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
-  const g = cv.getContext('2d'); g.scale(S, S);
-  const F = (sz, w) => `${w || 400} ${sz}px Plus Jakarta Sans, system-ui, -apple-system, "Segoe UI", sans-serif`;
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
-  try { await Promise.all([document.fonts.load("20px 'Material Symbols Outlined'", 'handshake'), document.fonts.load('400 14px "Plus Jakarta Sans"'), document.fonts.load('600 14px "Plus Jakarta Sans"')]); } catch (e) {}
+  const S = 3, W = 360, M = 22, X = M + 20, R = W - M - 20, RH = 32, TOP = 26, ink = '#1E1B17', dim = '#655E54', brand = accentLight();
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const F = (sz, w) => `${w || 400} ${sz}px "Plus Jakarta Sans", system-ui, sans-serif`, D = sz => `800 ${sz}px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif`;
+  try { await Promise.all([document.fonts.load('400 14px "Plus Jakarta Sans"'), document.fonts.load('600 14px "Plus Jakarta Sans"'), document.fonts.load('800 44px "Bricolage Grotesque"')]); } catch (e) {}
   const [fa, fb] = await Promise.all([faceImg(c.from), faceImg(c.to)]);
-  // latar & pita warna aplikasi
-  g.fillStyle = '#F3F4F6'; g.fillRect(0, 0, W, H);
-  g.fillStyle = accentLight(); g.fillRect(0, 0, W, 176);
-  g.fillStyle = 'rgba(255,255,255,.18)'; rr(P, 18, 28, 28, 8); g.fill();
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = "18px 'Material Symbols Outlined'"; g.fillText('handshake', P + 14, 33);
-  g.textAlign = 'left'; g.font = F(17, 500); g.fillText('Hutang Lu', P + 38, 33);
-  g.textAlign = 'right'; g.font = F(12); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(c.date, W - P, 33);
-  // avatar → avatar
-  const avDraw = (img, p, x, y, d) => {
-    g.save(); g.beginPath(); g.arc(x + d/2, y + d/2, d/2, 0, Math.PI * 2); g.closePath(); g.fillStyle = PCOL[p]; g.fill(); g.clip();
-    if (img) g.drawImage(img, x, y, d, d);
-    else { g.fillStyle = '#fff'; g.font = F(Math.round(d * .44), 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ini(p), x + d/2, y + d/2 + 1); }
+  const secs = c.sections.filter(x => x.length), head = 238;
+  const paper = head + secs.reduce((a, r) => a + 26 + r.length * RH, 0) + (c.stamp ? 88 : 0) + (c.bank ? 96 : 0) + (c.bank || c.stamp ? 14 : 2);
+  const H = TOP + paper + 38; cv.width = W * S; cv.height = H * S; g.scale(S, S);
+  const text = (t, x, y, f, col, al) => { g.font = f; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(t, x, y); };
+  const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+  const tear = y => { g.save(); g.strokeStyle = '#CFC6B8'; g.lineWidth = 2; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X - 6, y); g.lineTo(R + 6, y); g.stroke(); g.restore(); };
+  // latar berukir
+  g.fillStyle = brand; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = .7;
+  for (let y = 0; y < H; y += 320) { g.save(); g.translate(0, y); g.beginPath(); g.rect(0, 0, W, 320); g.clip(); g.stroke(new Path2D(GUIL.w)); g.restore(); }
+  // kertas, ujung bawah bergerigi
+  const pw = W - 2 * M, nT = 22, tw = pw / nT;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 14 * S; g.shadowOffsetY = 5 * S;
+  g.beginPath(); g.moveTo(M, TOP); g.lineTo(M + pw, TOP); g.lineTo(M + pw, TOP + paper);
+  for (let i = 0; i < nT; i++) { g.lineTo(M + pw - (i + .5) * tw, TOP + paper + 7); g.lineTo(M + pw - (i + 1) * tw, TOP + paper); }
+  g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
+  g.save(); g.beginPath(); g.rect(M, TOP, pw, Math.min(head - 4, paper)); g.clip(); g.translate(W / 2 - 145, TOP - 14); g.globalAlpha = .15; g.strokeStyle = brand; g.lineWidth = .65; g.stroke(new Path2D(GUIL.r)); g.restore();
+  // kepala
+  g.textBaseline = 'alphabetic';
+  text(c.title, X, TOP + 38, D(19), ink); text(todayLbl(), R, TOP + 37, F(12), dim, 'right');
+  const face = (img, p, cx) => {
+    const cy = TOP + 88, r = 30;
+    g.beginPath(); g.arc(cx, cy, r + 4, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.5; g.save(); g.globalAlpha = .45; g.strokeStyle = brand; g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = PCOL[p]; g.fill(); g.clip();
+    if (img) g.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+    else { g.textBaseline = 'middle'; text(ini(p), cx, cy + 1, D(25), '#fff', 'center'); g.textBaseline = 'alphabetic'; }
     g.restore();
-    g.beginPath(); g.arc(x + d/2, y + d/2, d/2, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = PCOL[p]; g.stroke();
+    g.beginPath(); g.arc(cx, cy, r - 1.25, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = PCOL[p]; g.stroke();
+    g.font = F(13, 600); text(fit(NAME(p), 104), cx, cy + 50, F(13, 600), ink, 'center');
   };
-  avDraw(fa, c.from, P, 62, 36);
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'center'; g.font = "20px 'Material Symbols Outlined'"; g.fillText('arrow_forward', P + 52, 80);
-  avDraw(fb, c.to, P + 68, 62, 36);
-  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  g.font = F(32, 500); g.fillText(fmtR(c.amount), P, 138);
-  g.font = F(13); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(c.sub, P, 160);
-  // kartu-kartu
-  let y = 192;
-  c.sections.forEach(sc => {
-    const h = secH(sc);
-    g.fillStyle = '#fff'; rr(P, y, W - 2 * P, h, 16); g.fill();
-    g.fillStyle = '#62666D'; g.font = F(12.5, 500); g.textAlign = 'left'; g.fillText(sc.head, P + 14, y + 26);
-    sc.rows.forEach((r, i) => {
-      const by = y + 50 + i * RH;
-      if (i) { g.fillStyle = '#ECECEC'; g.fillRect(P + 14, by - 20, W - 2 * P - 28, 1); }
-      g.font = F(14, 500); g.textAlign = 'right'; g.fillStyle = r.col || '#1B1B1B';
-      const rt = r.r || '', rw = g.measureText(rt).width; g.fillText(rt, W - P - 14, by);
-      g.font = F(14); g.textAlign = 'left'; g.fillStyle = r.dim ? '#62666D' : '#1B1B1B';
-      g.fillText(fit(r.l, W - 2 * P - 40 - rw), P + 14, by);
+  face(fa, c.from, W / 2 - 66); face(fb, c.to, W / 2 + 66);
+  g.save(); g.strokeStyle = g.fillStyle = brand; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(W / 2 - 25, TOP + 88); g.lineTo(W / 2 + 18, TOP + 88); g.stroke();
+  g.beginPath(); g.moveTo(W / 2 + 18, TOP + 82); g.lineTo(W / 2 + 27, TOP + 88); g.lineTo(W / 2 + 18, TOP + 94); g.fill(); g.restore();
+  let sz = 44; try { g.letterSpacing = '-1.2px'; } catch (e) {} g.font = D(sz); while (sz > 22 && g.measureText(fmtR(c.amount)).width > R - X) g.font = D(--sz);
+  text(fmtR(c.amount), W / 2, TOP + 192, D(sz), ink, 'center'); try { g.letterSpacing = '0px'; } catch (e) {}
+  text(c.sub, W / 2, TOP + 214, F(13), dim, 'center');
+  // baris
+  let y = TOP + head;
+  secs.forEach(rows => {
+    tear(y); y += 8;
+    rows.forEach(r => {
+      const by = y + 22; let x = X;
+      if (r.d) { text(r.d, X, by, F(14), dim); x += 58; }
+      g.font = F(14, 600); const rw = g.measureText(r.r || '').width; text(r.r || '', R, by, F(14, 600), ink, 'right');
+      g.font = F(14); text(fit(r.l, R - x - rw - 12), x, by, F(14), r.dim ? dim : ink); y += RH;
     });
-    y += h + 12;
+    y += 18;
   });
-  g.fillStyle = '#9AA0A6'; g.font = F(11); g.textAlign = 'center'; g.fillText('Hutang Lu', W / 2, y + 10);
+  if (c.stamp) {
+    g.save(); g.translate(W / 2, y + 34); g.rotate(-5 * Math.PI / 180); g.font = D(42); try { g.letterSpacing = '5px'; } catch (e) {}
+    const w = g.measureText(c.stamp).width; g.textAlign = 'left'; g.fillStyle = brand; g.fillText(c.stamp, -w / 2 + 2, 15);
+    g.strokeStyle = brand; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - 14, -28, w + 28, 56, 11) : g.rect(-w / 2 - 14, -28, w + 28, 56); g.stroke(); g.restore(); y += 88;
+  }
+  if (c.bank) {
+    tear(y); y += 16; g.save(); g.globalAlpha = .12; g.fillStyle = brand; g.beginPath(); g.roundRect ? g.roundRect(X, y, R - X, 66, 14) : g.rect(X, y, R - X, 66); g.fill(); g.restore();
+    g.font = F(12.5); text(fit([c.bank.b, c.bank.name].filter(Boolean).join(' · '), R - X - 32), X + 16, y + 26, F(12.5), dim);
+    let bs = 20; g.font = D(bs); while (bs > 12 && g.measureText(c.bank.n).width > R - X - 32) g.font = D(--bs); text(c.bank.n, X + 16, y + 50, D(bs), ink);
+  }
   return cv;
 }
+const bankOf = p => { const b = lastInfo && lastInfo.bank && lastInfo.bank[p]; return b && b.n ? { b: b.b, n: b.n, name: NAME(p) } : null; };
+const payLink = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#bayar';
 
-// gambar tagihan: total, per bulan, rencana bayar, rincian (opsional)
-function billCard(detail){
-  const n = P.rows.length, first = P.rows[0], last = P.rows[n-1], sections = [];
-  const months = [];
+// gambar tagihan: total, per bulan ATAU rincian, rencana bayar, rekening tujuan
+function billMonths(){
+  const out = [];
   P.rows.forEach(r => {
     const x = parseLbl(r.label), key = x.y * 12 + x.m;
-    let g = months[months.length-1];
-    if (!g || g.key !== key){ g = { key, name: `${MONF[x.m]} ${x.y}`, v: 0 }; months.push(g); }
+    let g = out[out.length - 1];
+    if (!g || g.key !== key) { g = { key, name: MONF[x.m] + (x.y === new Date().getFullYear() ? '' : ' ' + x.y), v: 0 }; out.push(g); }
     g.v += r.by !== P.payer ? r.amt : -r.amt;
   });
-  if (months.length > 1) sections.push({ head: 'Per bulan', rows: months.map(m => ({ l: m.name, r: (m.v < 0 ? '−' : '') + fmtR(Math.abs(m.v)), col: m.v < 0 ? accentLight() : null })) });
-  const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
-  if (partial) sections.push({ head: 'Rencana bayar', rows: [{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }] });
+  return out;
+}
+const billPart = () => P.amount > 0 && (P.k < P.rows.length || Math.abs(P.amount - P.total) >= 1);
+function billCard(detail){
+  const n = P.rows.length, first = P.rows[0], last = P.rows[n-1], sections = [], months = billMonths();
   if (detail){
-    const rows = P.rows.slice(0, 40).map(r => ({ l: `${shortLbl(r.label)}  ${r.desc}`, r: (r.by === P.payer ? '−' : '') + fmtR(r.amt), col: PCOL[r.by] }));
+    const rows = P.rows.slice(0, 40).map(r => ({ d: shortLbl(r.label), l: r.desc, r: (r.by === P.payer ? '−' : '') + fmtR(r.amt) }));
     if (n > 40) rows.push({ l: `+${n - 40} transaksi lagi`, r: '', dim: true });
-    sections.push({ head: 'Rincian', rows });
-  }
-  return { date: todayLbl(), from: P.payer, to: P.to, amount: P.total, sections,
+    sections.push(rows);
+  } else if (months.length > 1) sections.push(months.map(m => ({ l: m.name, r: rpR(m.v) })));
+  if (billPart()) sections.push([{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }]);
+  return { title: 'Tagihan', from: P.payer, to: P.to, amount: P.total, sections, bank: bankOf(P.to),
            sub: `${n} transaksi · ${shortLbl(first.label)} – ${shortLbl(last.label)}` };
 }
-// gambar bukti bayar
+const rpR = v => (v < 0 ? '−' : '') + fmtR(Math.abs(v));
+// gambar bukti bayar: lunas = cap, selain itu sisa utangnya
 function proofCard(payer, amount, k, sum){
   const left = payer === 'A' ? digits(sum.netA) : digits(sum.netB);
   const back = payer === 'A' ? digits(sum.netB) : digits(sum.netA);
-  const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : { l: 'Semua lunas', r: '✓', col: accentLight() };
-  return { date: todayLbl(), from: payer, to: other(payer), amount, sub: `Pembayaran · ${k} transaksi lunas`, sections: [{ head: 'Status', rows: [row] }] };
+  const row = back > 0 ? { l: `Sisa utang ${NAME(other(payer))}`, r: fmtR(back) } : left > 0 ? { l: `Sisa utang ${NAME(payer)}`, r: fmtR(left) } : null;
+  return { title: 'Bukti bayar', from: payer, to: other(payer), amount, sub: `${k} transaksi`, sections: row ? [[row]] : [], stamp: row ? '' : 'LUNAS' };
 }
 
 // Teks (untuk Salin teks): ringkas
@@ -106,6 +126,8 @@ function billText(detail){
   const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
   if (partial) L.push('', `Bayar ${fmt(P.amount)} · sisa ${fmt(Math.max(0, P.total - P.amount))}`);
   if (detail){ L.push(''); P.rows.forEach(r => L.push(`${shortLbl(r.label)} · ${r.desc} · ${r.by === P.payer ? '−' : ''}${fmtN(r.amt)}`)); }
+  const b = bankOf(P.to); if (b) L.push('', `${b.b ? b.b + ' ' : ''}${b.n} · ${b.name}`);
+  L.push('', payLink());
   return L.join('\n').trim();
 }
 function proofText(payer, amount, k, until, diff, sum){

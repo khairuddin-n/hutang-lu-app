@@ -33,7 +33,7 @@ initHF();
 $('hq').oninput = () => { clearTimeout(HS.t); HS.t = setTimeout(() => { HS.q = $('hq').value.trim().toLowerCase(); filterHist(); }, 200); };
 
 function loadHist(bg){
-  swr('getHistory', [], (rows, bg) => { const n = bg ? HS.shown : 0, y = window.scrollY; HS.all = rows || []; histStale = false; filterHist();
+  swr('getHistory', [], (rows, bg) => { const n = bg ? HS.shown : 0, y = window.scrollY; HS.all = rows || []; histStale = false; filterHist(); if (!bg) enter($('histList'));
       if (n > HS.shown) { while (HS.shown < Math.min(n, HS.list.length)) moreHist(); } if (bg) window.scrollTo(0, y); },
     () => { $('histList').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
     e => errCard($('histList'), e, () => loadHist()), bg);

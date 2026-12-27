@@ -115,7 +115,7 @@ html.dk .k-sport{ background:#0F2D33; color:#7FD3E3; } html.dk .k-health{ backgr
 .cut{ border-top:1.5px dashed var(--outline); margin:4px 0; }
 .more{ display:block; width:100%; border:0; border-top:1px solid var(--line); background:none; padding:14px 0 4px; color:var(--on); font-size:13px; font-weight:600; cursor:pointer; }
 .stamp.sm{ font-size:22px; padding:1px 10px 0; border-width:2.5px; border-radius:8px; color:var(--pri); }
-.shimg{ display:block; width:100%; max-height:56vh; object-fit:contain; border-radius:16px; background:var(--tile); min-height:120px; }
+.shimg{ display:block; width:auto; max-width:100%; margin:0 auto; max-height:56vh; object-fit:contain; border-radius:16px; background:var(--tile); min-height:120px; }
 .lg{ display:flex; align-items:center; gap:12px; padding:10px 0; }
 .lg + .lg{ border-top:1px solid var(--line); }
 .lg .m{ flex:1; min-width:0; } .lg .t2{ font-size:12px; color:var(--on2); margin-top:2px; }

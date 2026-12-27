@@ -18,8 +18,8 @@ function renderInfo(info){
   $('who').setAttribute('aria-label', from ? `${NAME(from)} utang ke ${NAME(to)}` : 'Semua lunas');
   $('who').setAttribute('role', 'img');
   $('eyeBtn').classList.toggle('hide', !from);      // lunas: tidak ada nominal yang perlu disembunyikan
-  if (from) $('bigAmt').textContent = fmt(amt);
-  else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`;
+  if (from) { const a = $('bigAmt'), t = fmt(amt), was = a.dataset.t; if (t !== was || !a.textContent) roll(a, t, was); a.dataset.t = t; }
+  else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`, $('bigAmt').dataset.t = '', $('bigAmt').removeAttribute('aria-label'), clearTimeout($('bigAmt')._rl);
   $('bigAmt').dataset.zero = from ? '0' : '1'; fitBig();
   $('payBtn').classList.toggle('hide', !from);
   // yang berutang: Bayar · yang ditalangin: Tagih
@@ -79,6 +79,7 @@ function renderRecent(){
       <div class="e n"><b class="c-${p.by}">${fmt(p.mode==='split' ? p.total : p.amount)}</b><small><span class="ms" aria-hidden="true" style="font-size:16px">${x.err ? 'error' : 'cloud_off'}</span></small></div></button>`; }).join('');
   $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true)).join('') : (pend ? '' : '<div class="empty">Belum ada transaksi</div>'));
   bindTx($('recentList'), state.recent);
+  if (state.newRow) { const i = rec.findIndex(r => r.row === state.newRow); state.newRow = 0; const e = i >= 0 && $('recentList').querySelector(`.tx[data-i="${i}"]`); if (e && !CALM.matches) { e.classList.add('fresh'); setTimeout(() => e.classList.remove('fresh'), 4000); } }
   $('recentList').querySelectorAll('.tx[data-q]').forEach(el => el.onclick = () => {
     const item = Q[+el.dataset.q]; if (!item) return;
     snack(item.err ? `Ditolak: ${item.err}` : 'Belum terkirim. Dikirim otomatis saat online.', 'Hapus', () => dropQ(item));

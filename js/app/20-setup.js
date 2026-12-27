@@ -240,12 +240,16 @@ function shrinkPhoto(url){
   });
 }
 
+// link di tagihan (…/#bayar): langsung ke halaman Bayar
+const goPay = () => { if (!/^#bayar\b/.test(location.hash)) return false; history.replaceState(history.state, '', location.pathname + location.search); return true; };
+window.addEventListener('hashchange', () => { if (ME && goPay()) { closeSheet(); setView('pay'); } });
 function boot(){
+  const toPay = goPay();
   if (RELAY) {
     if (HL.sheetId() && ME) {            // buka cepat dari cache, lalu segarkan
       HL.setMe(HL.meId(ME)); applyMe(); setSeg('by', 'by', defBy());
       if (lastInfo) renderInfo(lastInfo);
-      paintStale();
+      paintStale(); if (toPay) setView('pay');
     }
     bootRelay();
     return;
@@ -265,6 +269,6 @@ function boot(){
   if (lastInfo) renderInfo(lastInfo);
   if (HLG.token()) loadInfo(); else needAuth();
   paintStale();
-  if (SC) runShortcut(SC); else restoreDraft();
+  if (SC) runShortcut(SC); else if (toPay) setView('pay'); else restoreDraft();
 }
 boot();

@@ -7,7 +7,16 @@ const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   if (m !== 11 && m !== 0) return;
   $('wrBanner').classList.remove('hide'); $('wrBanTxt').textContent = 'Wrapped ' + wrYear();
 })();
-$('wrBanner').onclick = $('wrBtn').onclick = () => openWrapped(wrYear());
+$('wrBtn').onclick = () => openWrapped(wrYear());
+let tearing = false;
+$('wrBanner').onclick = () => {      // tiketnya disobek dulu
+  const b = $('wrBanner'); if (tearing) return; if (CALM.matches) return openWrapped(wrYear());
+  tearing = true;
+  const parts = ['l', 'r'].map(k => { const c = b.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    c.classList.add('wrtear', k); c.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`; b.parentElement.append(c); return c; });
+  b.style.visibility = 'hidden';
+  setTimeout(() => { openWrapped(wrYear()); parts.forEach(x => x.remove()); b.style.visibility = ''; tearing = false; }, 440);
+};
 
 async function openWrapped(y){
   $('wr').classList.remove('hide'); ovlOpen(); WR.i = 0; WR.slides = [];

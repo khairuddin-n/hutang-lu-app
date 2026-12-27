@@ -17,7 +17,9 @@ function swr(fn, args, draw, wait, fail, bg){
 const CAT_ICON = Object.fromEntries(CATS.map(c => [c[0], [c[1], c[2]]]));
 let statsMonth = '';     // bulan terakhir yang dilihat, untuk kembali dari "Semua"
 function loadStats(ym, bg){
-  swr('getStats', [ym || ''], s => { statsStale = false; S = s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); },
+  swr('getStats', [ym || ''], (s, bg) => { const was = S && !bg ? '' : null; statsStale = false; S = s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s);
+      if (bg || s.empty) return;
+      const box = $('statsBody'), t = $('stTot'); order(box, '.sch:not(.psvg) .bg', 40); order(box, '.wdg i', 7); enter(box); play(box, 'grow', 1700); if (t) roll(t, t.textContent, was); },
     () => {      // belum ada salinan di HP: kerangka dengan bentuk yang sama, supaya kepala halaman tidak melompat
       const d = new Date(); if (!S) $('mTitle').textContent = MONF[d.getMonth()] + ' ' + d.getFullYear();
       $('statsBody').innerHTML = '<section class="sth gh bleed edge"><div class="ch"><h2>Total talangan</h2></div><div class="sk" style="width:190px;height:35px;margin:2px 0 14px"></div><div class="sk" style="height:12px"></div><div class="sk" style="width:120px;height:20px;margin-top:8px"></div></section><section class="card"><div class="empty">Memuat…</div></section>';
@@ -170,7 +172,7 @@ function renderStats(s){
   $('statsBody').innerHTML = `
     <section class="sth gh bleed edge"><div class="wmb">${ROSE}</div>
       <div class="ch"><h2>Total talangan</h2>${!s.all && pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
-      <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
+      <div class="n" id="stTot" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
       ${ct > 0 ? `<div class="split2">${pp.map(k => `<i class="bg-${k}" style="width:${share(k)/ct*100}%"></i>`).join('')}</div>
       <div class="split2l n">${pp.map((k, i) => `<span style="display:flex;align-items:center;gap:6px">${i ? '' : av(k, 20)}<b>${fmt(share(k))}</b>${i ? av(k, 20) : ''}</span>`).join('')}</div>` : '<div class="t2">Tidak ada transaksi</div>'}
     </section>

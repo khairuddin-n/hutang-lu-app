@@ -79,7 +79,8 @@ function doDelete(){
     .withSuccessHandler(res=>{
       closeSheet();
       if (state.edit && state.edit.row > r.row) state.edit.row -= 1;
-      renderInfo(res.info);
+      const list = view === 'hist' ? HS.list : state.recent, el = document.querySelector(`#${view === 'hist' ? 'histList' : 'recentList'} .tx[data-i="${list.indexOf(r)}"]`);
+      if (el && el.offsetParent && !CALM.matches) { el.classList.add('torn'); setTimeout(() => renderInfo(res.info), 430); } else renderInfo(res.info);
       snack(`Dihapus: ${r.desc}`, 'Batalkan', () => API.run
         .withSuccessHandler(x => { renderInfo(x.info); snack(`Dikembalikan: ${r.desc}`); }).withFailureHandler(failSnack)
         .restoreEntry(Object.assign(rawPayload(r.raw), { row: r.row })));

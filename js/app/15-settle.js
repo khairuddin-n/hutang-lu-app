@@ -82,6 +82,7 @@ function renderPay(){
     <div class="fl" role="img" aria-label="${esc(NAME(P.payer))} bayar ke ${esc(NAME(P.to))}, ${fmt(P.total)}">${av(P.payer, 60)}<span class="lane" aria-hidden="true"></span>${av(P.to, 60)}</div>
     <div class="amt n" style="font-size:min(46px, calc((100vw - 90px) / ${(fmt(P.total).length * .58).toFixed(2)}))">${fmt(P.total)}</div>
     <div class="cnt">${P.rows.length} transaksi</div>
+    ${mine && bankOf(P.to) ? `<button class="bank" id="payBank" aria-label="Salin nomor rekening ${esc(NAME(P.to))}"><span class="m"><small>${esc([bankOf(P.to).b, NAME(P.to)].filter(Boolean).join(' · '))}</small><b class="n">${esc(bankOf(P.to).n)}</b></span><span class="ms" aria-hidden="true">content_copy</span></button>` : ''}
     ${ro ? `<button class="btn fill" id="billWa" style="width:100%"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
     <div class="tear"></div>
     <section class="card">
@@ -108,6 +109,7 @@ function renderPay(){
     };
     $('payGo').onclick = payGo;
   }
+  const pb0 = $('payBank'); if (pb0) pb0.onclick = async () => { const ok = await copyText(bankOf(P.to).n.replace(/[ -]/g, '')); snack(ok ? 'Nomor disalin' : 'Gagal menyalin'); };
   const bw = $('billWa'); if (bw) bw.onclick = () => openShare('Tagihan', billText, billCard, true);
   bindLog();
   paintPay();
@@ -220,7 +222,7 @@ function payGo(){
     go.innerHTML = `Yakin? ${av(P.payer, 24)}<span class="ms" aria-hidden="true" style="font-size:18px">arrow_forward</span>${av(P.to, 24)} ${fmt(P.amount)}`;
     return;
   }
-  go.disabled = true; go.innerHTML = '<span class="spin"></span>';
+  go.disabled = true; go.innerHTML = '<span class="spin"></span>'; const fl = document.querySelector('.pap .fl'); if (fl) { fl.classList.add('paying'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   const payer = P.payer, amount = P.amount, nk = P.k, until = untilLabel(P.k);
   API.run
     .withSuccessHandler(res => {
@@ -231,9 +233,11 @@ function payGo(){
       snack(`Tercatat ${fmt(amount)}`, 'Batalkan', () => API.run
         .withSuccessHandler(x => { closeSheet(); renderInfo(x.info); setPay(x.settle, true); snack('Pelunasan dibatalkan'); }).withFailureHandler(failSnack)
         .undoSettle(id));
-      openShare(payer === ME ? 'Bukti bayar' : 'Konfirmasi terima', () => proofText(payer, amount, nk, until, res.diff, res.info.summary),
+      // lunas semua: biarkan cap LUNAS terlihat dulu sebelum lembar bukti menutupinya
+      const all = !digits(res.info.summary.netA) && !digits(res.info.summary.netB);
+      setTimeout(openShare, all && !CALM.matches ? 1100 : 0, payer === ME ? 'Bukti bayar' : 'Konfirmasi terima', () => proofText(payer, amount, nk, until, res.diff, res.info.summary),
         () => proofCard(payer, amount, nk, res.info.summary), false);
     })
-    .withFailureHandler(e => { go.disabled = false; go.classList.remove('arm'); snack(errMsg(e)); renderPay(); })
+    .withFailureHandler(e => { if (fl) fl.classList.remove('paying'); go.disabled = false; go.classList.remove('arm'); snack(errMsg(e)); renderPay(); })
     .settle({ payer, amount, rows: P.rows.slice(0, P.k).map(r => ({ row: r.row, key: r.key })), cover: P.cum[P.k] });
 }

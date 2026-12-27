@@ -18,7 +18,7 @@ function save(){
     Object.assign(payload, { dimbo:c.D, delpus:c.E, fee:c.F, total:c.G });
   }
   const prev = state.edit && state.edit.prev;
-  const offline = () => { store.set('by', state.by); resetForm(); setView(lastTab); queueEntry(payload); };
+  const offline = () => { store.set('by', state.by); resetForm(); setView(lastTab); queueEntry(payload); toss(); };
   if (!payload.editRow && (!navigator.onLine || !HLG.token())) return offline();
   const btn=$('save'); saving=true; btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
   const done = ()=>{ saving=false; btn.disabled=false; btn.textContent='Simpan'; };
@@ -27,13 +27,14 @@ function save(){
       done();
       if (!res.edited) store.set('by', state.by);
       resetForm();
+      const isNew = !res.edited && !res.dup; if (isNew) state.newRow = res.row;
       renderInfo(res.info);
-      setView(lastTab);
+      setView(lastTab); if (isNew) toss();
       if (res.edited) snack(`Diperbarui: ${desc}`, 'Batalkan', () => API.run
         .withSuccessHandler(x => { renderInfo(x.info); snack('Perubahan dibatalkan'); }).withFailureHandler(failSnack)
         .addEntry(Object.assign({}, prev, { editRow: res.row, editKey: res.key })));
       else if (res.dup) snack(`Sudah tercatat: ${desc}`);
-      else snack(`Tersimpan: ${desc}`, 'Batalkan', () => API.run
+      else setTimeout(snack, CALM.matches ? 0 : 500, `Tersimpan: ${desc}`, 'Batalkan', () => API.run
         .withSuccessHandler(x => { renderInfo(x.info); snack(`Dibatalkan: ${desc}`); }).withFailureHandler(failSnack)
         .deleteEntry(res.row, res.key));
     })

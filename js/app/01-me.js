@@ -52,6 +52,7 @@ document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connect
 ['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { loadOff = false; paintStale(); }));
 // gagal muat & belum ada cache: jangan skeleton selamanya
 // ---------- Hiasan hero & nav ----------
+const GUIL = {};      // jalur ukiran, dipakai lagi untuk menggambar kartu bagikan
 const ROSE = '<svg class="wm" aria-hidden="true"><use href="#roseS"/></svg>';
 // garis ukir (guilloche) seperti di uang kertas; dihitung sekali saat app dibuka
 (() => {
@@ -66,6 +67,7 @@ const ROSE = '<svg class="wm" aria-hidden="true"><use href="#roseS"/></svg>';
   });
   for (let j = -1; j < 22; j++) for (let x = 0; x <= 390; x += 5)      // berulang mulus tiap 390 × 320
     w += (x ? 'L' : 'M') + x + ' ' + f(8 + j * 16 + 16 * Math.sin(T * x / 195 + j * T / 10) * Math.cos(T * x / 390));
+  GUIL.w = w; GUIL.r = r;
   // dipakai ulang: --wave (mask, warnanya ikut tema) dan simbol roset (ROSE)
   document.documentElement.style.setProperty('--wave', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="390" height="320"><path d="${w}" fill="none" stroke="#000" stroke-width=".7"/></svg>`)}")`);
   document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="roseS" viewBox="0 0 290 290" overflow="visible"><path d="${r}" vector-effect="non-scaling-stroke"/></symbol></svg>`);
@@ -75,6 +77,35 @@ const ROSE = '<svg class="wm" aria-hidden="true"><use href="#roseS"/></svg>';
   let e = ''; for (let i = 1; i < 44; i++) e += `M${f(32 + 29 * Math.cos(T * i / 88))} ${f(31 + 29 * Math.sin(T * i / 88))}v3.5`;
   $('coReed').setAttribute('d', e);
 })();
+// ---------- Gerak ----------
+const CALM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+// pasang kelas animasi sekali, lalu lepas: gambar ulang sesudahnya tidak ikut bergerak
+function play(el, cls, ms){
+  if (!el || CALM.matches) return;
+  const T = el._pl = el._pl || {}; clearTimeout(T[cls]); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  T[cls] = setTimeout(() => el.classList.remove(cls), ms);
+}
+// urutan --i untuk elemen yang masuk bergantian (yang di luar layar tidak perlu menunggu lama)
+const order = (box, sel, max) => box.querySelectorAll(sel).forEach((e, i) => e.style.setProperty('--i', Math.min(i, max || 8)));
+// nominal berputar seperti angka di mesin kasir; sesudahnya kembali jadi teks biasa
+function roll(el, txt, prev){
+  clearTimeout(el._rl); 
+  if (CALM.matches || !/\d/.test(txt) || txt === prev) { el.textContent = txt; return; }
+  const old = String(prev || '').replace(/\D/g, ''), n = txt.replace(/\D/g, '').length; let k = 0;
+  el.setAttribute('aria-label', txt);
+  el.innerHTML = [...txt].map(ch => {
+    if (!/\d/.test(ch)) return esc(ch);
+    const from = +(old[old.length - n + k] || 0), to = +ch, turns = 1 + Math.floor(k / 3), seq = []; k++;
+    for (let d = from; seq.length < turns * 10 + ((to - from + 10) % 10) + 1; d = (d + 1) % 10) seq.push(d);
+    return `<span class="rd" aria-hidden="true"><i>${ch}</i><span style="--y:${(-100 * (seq.length - 1) / seq.length).toFixed(3)}%;--t:${(.55 + k * .07).toFixed(2)}s">${seq.map(d => `<b>${d}</b>`).join('')}</span></span>`;
+  }).join('');
+  // dihitung sejak benar-benar terlihat (Beranda bisa sedang tersembunyi di balik form)
+  const done = () => { if (!el.offsetParent) return el._rl = setTimeout(done, 300); el._rl = setTimeout(() => { el.textContent = txt; el.removeAttribute('aria-label'); }, 700 + n * 70); };
+  done();
+}
+// koin di nav dilempar: tanda catatan masuk
+function toss(){ const n = $('nav'); play(n, 'up', 1000); play(n.querySelector('.coin'), 'toss', 1000); }
+
 // nominal panjang mengecil secukupnya supaya tidak menabrak foto
 function fitBig(){
   const a = $('bigAmt'), box = a.parentElement; box.style.fontSize = '';
