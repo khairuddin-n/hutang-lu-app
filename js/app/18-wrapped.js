@@ -6,7 +6,6 @@ const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   const m = new Date().getMonth();
   if (m !== 11 && m !== 0) return;
   $('wrBanner').classList.remove('hide'); $('wrBanTxt').textContent = 'Wrapped ' + wrYear();
-  $('wrBanner').style.background = `linear-gradient(135deg, ${accentLight()}, ${hsl2hex((hex2hsl(accentLight())[0] + 60) % 360, 60, 30)})`;
 })();
 $('wrBanner').onclick = $('wrBtn').onclick = () => openWrapped(wrYear());
 

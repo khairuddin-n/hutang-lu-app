@@ -193,7 +193,7 @@ body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
 .setup .back{ align-self:flex-start; margin:-8px 0 16px -12px; }
 
 /* Wrapped */
-.wrban{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:20px; padding:16px; margin-bottom:12px; color:#fff; font-size:16px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
+.wrban{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:20px; padding:16px; margin-bottom:12px; color:#fff; background:linear-gradient(135deg, var(--wr1), var(--wr2)); font-size:16px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
 .wrban .ms{ font-size:28px; } .wrban small{ display:block; font-size:13px; font-weight:400; opacity:.85; margin-top:2px; }
 .wr{ position:fixed; inset:0; z-index:40; background:#000; display:flex; align-items:center; justify-content:center; }
 .wr canvas{ width:min(100vw, calc(100vh * 9 / 16)); height:auto; aspect-ratio:9/16; display:block; touch-action:manipulation; cursor:pointer; }

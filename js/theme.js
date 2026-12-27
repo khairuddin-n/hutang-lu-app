@@ -8,6 +8,7 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     var pal = accent(dark), st = document.documentElement.style;
     ACC_VARS.forEach(function (k) { if (pal) st.setProperty('--' + k, pal[k]); else st.removeProperty('--' + k); });
+    st.setProperty('--wr2', hsl2hex((hex2hsl(accentLight())[0] + 60) % 360, 60, 30)); st.setProperty('--wr1', accentLight());      // gradasi banner Wrapped
     var m = document.getElementById('themeColor'); if (m) m.content = pal ? pal.brand : (dark ? '#0B3D37' : '#00695C');
     return t;
   };
