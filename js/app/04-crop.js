@@ -64,7 +64,7 @@ $('eyeBtn').onclick = () => {
 };
 paintEye();
 function applyMe(){
-  $('meBtn').innerHTML = av(ME, 32); paintBook();
+  paintBook();
   document.querySelectorAll('#by button').forEach(b => {
     const t = b.lastChild; t.textContent = nm(b.dataset.v) + ' bayar';
   });
