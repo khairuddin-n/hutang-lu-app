@@ -80,7 +80,7 @@ test('tulisan berbeda dengan maksud sama dihitung satu kelompok', async () => {
   assert.strictEqual(s.places[0].name, 'Gocar'); assert.strictEqual(s.places[0].n, 4);
 });
 
-test('nasi ayam penyet = ayam goreng, ayam penyet tetap sendiri', () => {
+test('nasi ayam penyet = ayam penyet, terpisah dari ayam goreng', () => {
   const HL = loadApp(makeSheet({ rows: [] }).HLG);
-  assert.deepStrictEqual(['Nasi Ayam Penyet', 'Ayam Goreng', 'Ayam Penyet', 'Ayam Penyet Cabe Ijo'].map(HL.group), ['Ayam goreng', 'Ayam goreng', 'Ayam penyet', 'Ayam penyet']);
+  assert.deepStrictEqual(['Nasi Ayam Penyet', 'Ayam Goreng', 'Ayam Penyet', 'Ayam Penyet Cabe Ijo'].map(HL.group), ['Ayam penyet', 'Ayam goreng', 'Ayam penyet', 'Ayam penyet']);
 });
