@@ -1264,6 +1264,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   KP.addEventListener('pointerdown', e => e.preventDefault());   // kolom tetap fokus saat tombol ditekan
   KP.addEventListener('click', e => {
     const b = e.target.closest('button'), el = kpEl; if (!b || !el) return;
+    try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
     const k = b.dataset.k, v = el.value;
     let st = el.selectionStart == null ? v.length : el.selectionStart, en = el.selectionEnd == null ? st : el.selectionEnd;
     if (k === 'ok') { evalField(el); el.blur(); return; }
@@ -1358,7 +1359,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function loadInfo(){
     if (infoLoading) return; infoLoading = true;
-    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); })
+    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
       .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
   // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
@@ -1638,7 +1639,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function closeForm(){ resetForm(); setView(lastTab); }
   // ditutup lewat back: isian tidak dibuang, disimpan sebagai draf dan bisa dilanjutkan
   function closeFormKeep(){
-    if (state.edit) return closeForm();
+    if (state.edit) {                      // edit tertutup lewat back: perubahan bisa dikembalikan
+      const cur = formVals(), src = state.editSrc, changed = JSON.stringify(cur) !== state.editInit;
+      closeForm();
+      if (changed && src) snack('Perubahan dibuang', 'Kembalikan', () => { startEdit(src); applyVals(cur); });
+      return;
+    }
     saveDraft(); let d = null; try { d = localStorage.getItem('hl_draft'); } catch (e) {}
     closeForm();
     if (!d) return;
@@ -1805,7 +1811,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function todayIso(){ const t = new Date(); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); return t.toISOString().slice(0,10); }
 
   function resetForm(){
-    state.edit = null; state.cat = null;
+    state.edit = null; state.cat = null; state.editSrc = null; state.editInit = null;
     $('formTitle').textContent = 'Catat';
     try { localStorage.removeItem('hl_draft'); } catch (e) {}
     $('editinfo').classList.add('hide');
@@ -2138,6 +2144,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       renderMode();
     }
     setView('form');
+    state.editSrc = r; state.editInit = JSON.stringify(formVals());
+  }
+  // isian form saat ini (untuk mengembalikan edit yang tertutup lewat back)
+  const formVals = () => ({ mode: state.mode, by: state.by, cat: state.cat || null, desc: $('desc').value, amount: $('amount').value,
+    fee: $('fee').value, date: $('date').value, items: JSON.parse(JSON.stringify(state.items || [])) });
+  function applyVals(v){
+    $('desc').value = v.desc; $('amount').value = v.amount; $('fee').value = v.fee; $('date').value = v.date;
+    setSeg('by', 'by', v.by); state.cat = v.cat; setSeg('mode', 'mode', v.mode); state.items = v.items;
+    renderMode(); if (v.mode === 'split') renderItems(); renderCatPick();
   }
 
   // isi baris sheet → data untuk addEntry (dipakai untuk membatalkan edit/hapus)
@@ -2218,6 +2233,32 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       .addEntry(item.payload);
   }
   function dropQ(item){ const i = Q.indexOf(item); if (i >= 0) { Q.splice(i, 1); saveQ(); renderRecent(); } }
+  // catatan offline milik sheet lain (tersimpan di hl_bk_<sid>) ikut dikirim tanpa harus pindah sheet
+  let othersFlushing = false;
+  async function flushOthers(){
+    if (othersFlushing || RELAY || !HLG.token() || !navigator.onLine) return;
+    const cur = store.get('hl_sid'), list = bkList().filter(x => x !== cur);
+    othersFlushing = true; let sent = 0;
+    try {
+      for (const sid of list) {
+        let o = bkJSON('hl_bk_' + sid, null); if (!o) continue;
+        let q = []; try { q = JSON.parse(o.hl_queue || '[]') || []; } catch (e) {}
+        for (const item of q.filter(x => !x.err)) {
+          let res = null, err = null;
+          try { res = await HL.callOn(sid, o.me || '', 'addEntry', [item.payload]); } catch (e) { err = e; }
+          if (err && isOffline(err)) return;
+          o = bkJSON('hl_bk_' + sid, null); if (!o) break;          // baca ulang: bisa berubah selama menunggu
+          let q2 = []; try { q2 = JSON.parse(o.hl_queue || '[]') || []; } catch (e) {}
+          const i = q2.findIndex(x => x.payload && item.payload && x.payload.cid === item.payload.cid);
+          if (err) { if (i >= 0) q2[i].err = String(err && err.message || err); }
+          else { if (i >= 0) q2.splice(i, 1); sent++; if (res && res.info) o.hl_info = JSON.stringify({ t: Date.now(), info: res.info }); }
+          o.hl_queue = JSON.stringify(q2); store.set('hl_bk_' + sid, JSON.stringify(o));
+        }
+      }
+    } finally { othersFlushing = false; if (sent) snack(`${sent} catatan offline di sheet lain terkirim`); }
+  }
+  window.addEventListener('online', () => flushOthers());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushOthers(); });
   window.addEventListener('online', () => flushQueue());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
 
