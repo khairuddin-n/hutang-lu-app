@@ -189,7 +189,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .bkadd .ms{ width:40px; height:40px; border-radius:50%; background:var(--brandsoft); display:grid; place-items:center; font-size:22px; flex:none; }
   .av.bA{ background:#3949AB; border:2px solid #3949AB; } .av.bB{ background:#C2410C; border:2px solid #C2410C; }
   html.dk .av.bA{ border-color:#7986CB; } html.dk .av.bB{ border-color:#F4703A; }
-  .stale{ display:flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:600; padding:0 12px; height:32px; border-radius:16px; border:0; color:inherit; background:rgba(0,0,0,.18); cursor:default; }
+  .stale{ display:flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:600; padding:0 12px; height:36px; border-radius:18px; border:0; color:inherit; background:rgba(0,0,0,.18); cursor:pointer; }
   .stale.auth{ background:var(--onbrand); color:var(--brand); cursor:pointer; font-size:13px; height:36px; padding:0 14px 0 10px; }
   html.dk .stale.auth{ background:var(--pri); color:var(--onpri); }
   .stale .ms{ font-size:16px; }
@@ -536,7 +536,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   /* Hero: tombol lunasi */
   .paybtn{ margin:18px 20px 0; height:44px; padding:0 20px 0 16px; border-radius:22px; border:0; background:var(--onbrand); color:var(--brand); font-size:15px; font-weight:700; display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.14); }
   .paybtn:active{ transform:scale(.97); }
-  html.dk .paybtn{ color:var(--onpri); background:var(--pri); }
   .k-pay{ background:var(--brandsoft); color:var(--onbrandsoft); }
     .k-sport{ background:#DDF2F7; color:#00687A; } .k-health{ background:#FDE7EA; color:#B3261E; } .k-other{ background:#ECEDEF; color:#5F6368; }
   html.dk .k-sport{ background:#0F2D33; color:#7FD3E3; } html.dk .k-health{ background:#3A1A1F; color:#F2A7B0; } html.dk .k-other{ background:#2A2B2E; color:#C4C7C5; }
@@ -1366,7 +1365,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   let ME = null, lastInfo = null;
   if (store.get('hl_sid') && /^[AB]$/.test(store.get('me') || '')) ME = store.get('me');
   // Beranda dari cache HP dulu (langsung tampil walau sinyal jelek), lalu diganti data server
-  let INFO_AT = 0, CACHED_INFO = null;
+  let INFO_AT = 0, CACHED_INFO = null, infoLoading = false, loadOff = false;
   try { const c = JSON.parse(localStorage.getItem('hl_info') || 'null'); if (c && c.info) { lastInfo = CACHED_INFO = c.info; INFO_AT = c.t || 1; } } catch (e) {}
   let NEED_AUTH = false;
   function needAuth(){ NEED_AUTH = true; paintStale(); armAutoConnect(); }
@@ -1384,16 +1383,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function paintStale(){
     const el = document.getElementById('stale'); if (!el) return;
     el.classList.toggle('auth', NEED_AUTH);
-    el.disabled = !NEED_AUTH;
     if (NEED_AUTH){ el.classList.remove('hide'); $('staleI').textContent = 'sync'; $('staleT').textContent = 'Sambungkan'; el.setAttribute('aria-label', 'Sambungkan ke Google'); return; }
-    $('staleI').textContent = 'cloud_off';
-    el.classList.toggle('hide', !INFO_AT);
-    if (!INFO_AT) return;
-    const m = Math.max(1, Math.round((Date.now() - INFO_AT) / 60000));
-    $('staleT').textContent = m < 60 ? m + ' mnt' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hr';
-    el.setAttribute('aria-label', 'Data belum diperbarui');
+    // hanya muncul kalau benar-benar offline, atau data di layar sudah > 10 menit dan tidak sedang dimuat; ketuk = muat ulang
+    const off = !navigator.onLine || loadOff, m = INFO_AT ? Math.round((Date.now() - INFO_AT) / 60000) : 0;
+    el.classList.toggle('hide', !off && (infoLoading || m < 10));
+    $('staleI').textContent = off ? 'cloud_off' : 'refresh';
+    $('staleT').textContent = off ? 'Offline' : m < 60 ? m + ' mnt' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hari';
+    el.setAttribute('aria-label', off ? 'Offline, ketuk untuk coba lagi' : 'Data belum diperbarui, ketuk untuk muat ulang');
   }
-  let infoLoading = false;
   let LOADED_AT = 0;
   // status scan struk ikut kunci Gemini yang baru terbaca dari sheet
   function gemUI(){
@@ -1401,9 +1398,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
   }
   function loadInfo(){
-    if (infoLoading) return; infoLoading = true;
-    API.run.withSuccessHandler(info => { infoLoading = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
-      .withFailureHandler(e => { infoLoading = false; if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
+    if (infoLoading) return; infoLoading = true; paintStale();
+    API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
+      .withFailureHandler(e => { infoLoading = false; loadOff = isOffline(e) && !isAuth(e); paintStale(); if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
   // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
   let connecting = false;
@@ -1413,7 +1410,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     catch (e) { snack(e.message || 'Login gagal'); if (e && e.type === 'popup_failed_to_open') armAutoConnect(); }
     finally { connecting = false; }
   }
-  document.getElementById('stale').onclick = () => { if (NEED_AUTH) connectGoogle(); };
+  document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connectGoogle(); if (!navigator.onLine) return snack('Masih offline'); loadInfo(); };
+  ['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { loadOff = false; paintStale(); }));
   // gagal muat & belum ada cache: jangan skeleton selamanya
   function heroError(e){
     const off = isOffline(e), au = isAuth(e);
@@ -1947,7 +1945,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       : `<span class="pair">${av(ME === 'B' ? 'B' : 'A', 44)}${av(ME === 'B' ? 'A' : 'B', 44)}</span>`;
     $('who').setAttribute('aria-label', from ? `${NAME(from)} utang ke ${NAME(to)}` : 'Semua lunas');
     $('who').setAttribute('role', 'img');
-    $('eyeBtn').classList.remove('hide');
+    $('eyeBtn').classList.toggle('hide', !from);      // lunas: tidak ada nominal yang perlu disembunyikan
     if (from) $('bigAmt').textContent = fmt(amt);
     else $('bigAmt').innerHTML = `<span class="stamp${wasZero ? '' : ' fresh'}" style="${wasZero ? 'animation:none' : ''}">LUNAS</span>`;
     $('bigAmt').dataset.zero = from ? '0' : '1';
