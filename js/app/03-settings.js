@@ -1,6 +1,6 @@
 // ---------- Profil & pengaturan ----------
 function openSettings(){
-  $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
+  $('phBox').classList.add('hide'); $('phOpen').setAttribute('aria-expanded', 'false'); $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
   $('phDel').classList.toggle('hide', !PHOTOS[ME]);
   $('setSheet').querySelector('.in').scrollTop = 0;
   setSeg('themeSeg', 'theme', applyTheme());
@@ -162,6 +162,7 @@ function syncPhotos(ver){
   if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
   API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
 }
+$('phOpen').onclick = () => $('phOpen').setAttribute('aria-expanded', !$('phBox').classList.toggle('hide'));
 ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
 $('phCamIn').onchange = $('phFile').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f);

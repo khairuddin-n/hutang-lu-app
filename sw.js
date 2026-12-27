@@ -17,6 +17,7 @@ const SHELL = [
   './css/motion.css',
   './css/scan.css',
   './css/home.css',
+  './css/settings.css',
   './js/theme.js',
   './js/config.js',
   './js/google.js',

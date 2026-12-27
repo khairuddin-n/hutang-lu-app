@@ -99,3 +99,8 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Calendar: a filled date = someone paid, in that person's color, split when both did. Tap a date to list it, tap again to close. The header shows the month total and opens Statistik. The same card (`paintCal`) sits in Statistik under Harian and follows the chosen month; hidden for Semua waktu.
 - `fitBig()` keeps the hero amount clear of the avatars; it needs `#bigAmt` to be `flex:none; white-space:nowrap`.
 - The settings button is a plain gear, not a photo: the hero already shows both faces.
+
+## Settings sheet
+- Same paper look as the pages: engraved header, page-colored ground, two white cards. Card one = theme and color, card two = one list with tear lines. No section titles, no separate gray boxes.
+- Changing the photo is rare, so it hides behind the camera badge on the avatar (Kamera / Galeri / Hapus). Email sits under the name.
+- All nine colors stay on one row.

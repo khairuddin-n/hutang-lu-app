@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/scan.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 <div class="snack" id="snack" role="status"></div>
@@ -236,40 +237,41 @@
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="Profil dan pengaturan"><div class="in" tabindex="-1">
   <div class="setb gh edge" aria-hidden="true"></div>
   <div class="grab"></div>
-  <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="stAv"></span><b id="stName" style="font-size:17px;font-weight:600"></b></div>
-  <div class="act">
-    <button class="btn tonal" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true" style="font-size:20px">photo_camera</span>Kamera</button>
-    <button class="btn tonal" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true" style="font-size:20px">image</span>Galeri</button>
+  <div class="pfh">
+    <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <b id="stName"></b><span id="stEmail"></span>
   </div>
-  <div style="text-align:center;margin-top:8px"><button class="linkbtn" id="phDel">Hapus foto</button></div>
+  <div class="phbox hide" id="phBox">
+    <button id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span>Kamera</button>
+    <button id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">image</span>Galeri</button>
+    <button id="phDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
+  </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
   <input type="file" id="phFile" accept="image/*" class="hide">
 
-  <div class="sec">Tema</div>
-  <div class="seg" id="themeSeg" role="group" aria-label="Tema">
-    <button data-v="auto"><span class="ms" aria-hidden="true" style="font-size:18px">brightness_auto</span>Otomatis</button>
-    <button data-v="light"><span class="ms" aria-hidden="true" style="font-size:18px">light_mode</span>Terang</button>
-    <button data-v="dark"><span class="ms" aria-hidden="true" style="font-size:18px">dark_mode</span>Gelap</button>
-  </div>
+  <section class="card">
+    <div class="seg" id="themeSeg" role="group" aria-label="Tema">
+      <button data-v="auto"><span class="ms" aria-hidden="true" style="font-size:18px">brightness_auto</span>Otomatis</button>
+      <button data-v="light"><span class="ms" aria-hidden="true" style="font-size:18px">light_mode</span>Terang</button>
+      <button data-v="dark"><span class="ms" aria-hidden="true" style="font-size:18px">dark_mode</span>Gelap</button>
+    </div>
+    <div class="sw swg" id="accSw" role="group" aria-label="Warna aplikasi"></div>
+  </section>
 
-  <div class="sec">Warna aplikasi</div>
-  <div class="sw swg" id="accSw"></div>
-
-  <div class="sec">Data</div>
-  <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms" aria-hidden="true">open_in_new</span></a>
-  <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
-  <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
-  <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
-
-  <div class="sec">Aplikasi</div>
-  <button class="row" id="stGem" aria-expanded="false"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span></button>
-  <div class="hide" id="stGemBox" style="margin:-2px 0 10px">
-    <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
-    <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
-    <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
-  </div>
-  <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
-  <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar<div class="t2" id="stEmail"></div></div></button>
+  <section class="card setl">
+    <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms end" aria-hidden="true">open_in_new</span></a>
+    <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
+    <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
+    <button class="row" id="stGem" aria-expanded="false" aria-controls="stGemBox"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">expand_more</span></button>
+    <div class="hide" id="stGemBox">
+      <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
+      <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
+      <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
+    </div>
+    <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
+    <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
+    <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar</div></button>
+  </section>
   <div class="note" id="stVer"></div>
 </div></div>
 
