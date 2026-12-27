@@ -9,7 +9,7 @@ function faceImg(p){
   });
 }
 // Kartu bagikan = struk di atas latar berukir, sama dengan halaman Lunasi (selalu versi terang).
-// c = { title, from, to, amount, sub, sections:[[{ l, r, d? }]], bank:{ b, n, name }?, stamp? }
+// c = { title, from, to, amount, sub, sections:[[{ l, r, d? }]], stamp? }
 async function drawCard(c){
   const S = 3, W = 360, M = 22, X = M + 20, R = W - M - 20, RH = 32, TOP = 26, ink = '#1E1B17', dim = '#655E54', brand = accentLight();
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
@@ -17,7 +17,7 @@ async function drawCard(c){
   try { await Promise.all([document.fonts.load('400 14px "Plus Jakarta Sans"'), document.fonts.load('600 14px "Plus Jakarta Sans"'), document.fonts.load('800 44px "Bricolage Grotesque"')]); } catch (e) {}
   const [fa, fb] = await Promise.all([faceImg(c.from), faceImg(c.to)]);
   const secs = c.sections.filter(x => x.length), head = 238;
-  const paper = head + secs.reduce((a, r) => a + 26 + r.length * RH, 0) + (c.stamp ? 88 : 0) + (c.bank ? 96 : 0) + (c.bank || c.stamp ? 14 : 2);
+  const paper = head + secs.reduce((a, r) => a + 26 + r.length * RH, 0) + (c.stamp ? 88 : 0) + (c.stamp ? 14 : 2);
   const H = TOP + paper + 38; cv.width = W * S; cv.height = H * S; g.scale(S, S);
   const text = (t, x, y, f, col, al) => { g.font = f; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(t, x, y); };
   const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
@@ -69,17 +69,11 @@ async function drawCard(c){
     const w = g.measureText(c.stamp).width; g.textAlign = 'left'; g.fillStyle = brand; g.fillText(c.stamp, -w / 2 + 2, 15);
     g.strokeStyle = brand; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - 14, -28, w + 28, 56, 11) : g.rect(-w / 2 - 14, -28, w + 28, 56); g.stroke(); g.restore(); y += 88;
   }
-  if (c.bank) {
-    tear(y); y += 16; g.save(); g.globalAlpha = .12; g.fillStyle = brand; g.beginPath(); g.roundRect ? g.roundRect(X, y, R - X, 66, 14) : g.rect(X, y, R - X, 66); g.fill(); g.restore();
-    g.font = F(12.5); text(fit([c.bank.b, c.bank.name].filter(Boolean).join(' · '), R - X - 32), X + 16, y + 26, F(12.5), dim);
-    let bs = 20; g.font = D(bs); while (bs > 12 && g.measureText(c.bank.n).width > R - X - 32) g.font = D(--bs); text(c.bank.n, X + 16, y + 50, D(bs), ink);
-  }
   return cv;
 }
-const bankOf = p => { const b = lastInfo && lastInfo.bank && lastInfo.bank[p]; return b && b.n ? { b: b.b, n: b.n, name: NAME(p) } : null; };
 const payLink = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#bayar';
 
-// gambar tagihan: total, per bulan ATAU rincian, rencana bayar, rekening tujuan
+// gambar tagihan: total, per bulan ATAU rincian, rencana bayar
 function billMonths(){
   const out = [];
   P.rows.forEach(r => {
@@ -99,7 +93,7 @@ function billCard(detail){
     sections.push(rows);
   } else if (months.length > 1) sections.push(months.map(m => ({ l: m.name, r: rpR(m.v) })));
   if (billPart()) sections.push([{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }]);
-  return { title: 'Tagihan', from: P.payer, to: P.to, amount: P.total, sections, bank: bankOf(P.to),
+  return { title: 'Tagihan', from: P.payer, to: P.to, amount: P.total, sections,
            sub: `${n} transaksi · ${shortLbl(first.label)} – ${shortLbl(last.label)}` };
 }
 const rpR = v => (v < 0 ? '−' : '') + fmtR(Math.abs(v));
@@ -126,7 +120,6 @@ function billText(detail){
   const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
   if (partial) L.push('', `Bayar ${fmt(P.amount)} · sisa ${fmt(Math.max(0, P.total - P.amount))}`);
   if (detail){ L.push(''); P.rows.forEach(r => L.push(`${shortLbl(r.label)} · ${r.desc} · ${r.by === P.payer ? '−' : ''}${fmtN(r.amt)}`)); }
-  const b = bankOf(P.to); if (b) L.push('', `${b.b ? b.b + ' ' : ''}${b.n} · ${b.name}`);
   L.push('', payLink());
   return L.join('\n').trim();
 }

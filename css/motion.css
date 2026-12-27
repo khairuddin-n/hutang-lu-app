@@ -40,6 +40,6 @@
   /* kartu bagikan tercetak */
   .shimg.out{ animation:unroll .75s cubic-bezier(.3,.6,.2,1) both; } @keyframes unroll{ from{ clip-path:inset(0 0 100% 0 round 16px); transform:translateY(-10px); } to{ clip-path:inset(0 0 0 0 round 16px); } }
   /* tombol terasa ditekan */
-  .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .bank, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .bank:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
+  .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
   .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
 }

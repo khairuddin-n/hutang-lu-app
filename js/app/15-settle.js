@@ -82,7 +82,6 @@ function renderPay(){
     <div class="fl" role="img" aria-label="${esc(NAME(P.payer))} bayar ke ${esc(NAME(P.to))}, ${fmt(P.total)}">${av(P.payer, 60)}<span class="lane" aria-hidden="true"></span>${av(P.to, 60)}</div>
     <div class="amt n" style="font-size:min(46px, calc((100vw - 90px) / ${(fmt(P.total).length * .58).toFixed(2)}))">${fmt(P.total)}</div>
     <div class="cnt">${P.rows.length} transaksi</div>
-    ${mine && bankOf(P.to) ? `<button class="bank" id="payBank" aria-label="Salin nomor rekening ${esc(NAME(P.to))}"><span class="m"><small>${esc([bankOf(P.to).b, NAME(P.to)].filter(Boolean).join(' · '))}</small><b class="n">${esc(bankOf(P.to).n)}</b></span><span class="ms" aria-hidden="true">content_copy</span></button>` : ''}
     ${ro ? `<button class="btn fill" id="billWa" style="width:100%"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
     <div class="tear"></div>
     <section class="card">
@@ -109,7 +108,6 @@ function renderPay(){
     };
     $('payGo').onclick = payGo;
   }
-  const pb0 = $('payBank'); if (pb0) pb0.onclick = async () => { const ok = await copyText(bankOf(P.to).n.replace(/[ -]/g, '')); snack(ok ? 'Nomor disalin' : 'Gagal menyalin'); };
   const bw = $('billWa'); if (bw) bw.onclick = () => openShare('Tagihan', billText, billCard, true);
   bindLog();
   paintPay();

@@ -61,17 +61,6 @@ test('pelunasan mencatat hl_pays dengan jumlah transaksi', async () => {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(info.summary)), { netA: 0, netB: 0 });
 });
 
-test('rekening: simpan milik sendiri, pasangan tidak tertimpa, kosong = hapus', async () => {
-  const { HLG } = makeSheet({ rows: [row(daysAgo(2), 'Kopi', B, 1000)] });
-  const HL = loadApp(HLG);
-  HL.setMe('A'); let i = await HL.call('setBank', ['BCA', '123 456-7890<b>']);
-  assert.strictEqual(i.bank.A.n, '123 456-7890');
-  HL.setMe('B'); i = await HL.call('setBank', ['GoPay', '0812']);
-  assert.strictEqual(i.bank.A.b, 'BCA'); assert.strictEqual(i.bank.B.n, '0812');
-  i = await HL.call('setBank', ['', '']);
-  assert.strictEqual(i.bank.B, undefined); assert.strictEqual(i.bank.A.b, 'BCA');
-});
-
 test('peek: riwayat, statistik, dan pelunasan dihitung dari salinan tanpa memuat ulang', async () => {
   const { HLG } = makeSheet({ rows: [row(daysAgo(2), 'Kopi', B, 1000)] });
   const HL = loadApp(HLG);
