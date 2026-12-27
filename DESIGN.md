@@ -71,3 +71,11 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - The receipt prints slowly (3s, jagged end first) once per app session, then 0.9s; a tap finishes it.
 - Decorations must not widen the page: check that `innerWidth` equals the device width, not only `scrollWidth - innerWidth`.
 - `.bleed` stretches the header past the 600px column; `.edge` adds the scalloped bottom.
+
+## Motion
+- Every signature motion is about money or paper: rolling digits (`roll`), a tossed coin on save (`toss`), LUNAS slammed like a rubber stamp, a row torn off on delete, a coin walking payer to payee while a payment is saved, the Wrapped ticket torn at its stub, receipts printed from the slot. Do not add effects without such a link.
+- General motion stays under about 0.4s: tabs slide in from their side, cards rise in order, charts grow, buttons give when pressed.
+- `play(el, cls, ms)` adds a class for one run. Background refreshes must never replay an entrance. Use transform, opacity or clip-path, and keep everything inside `prefers-reduced-motion: no-preference`.
+
+## Shared cards
+- `drawCard` draws the Lunasi receipt on canvas from the same engraving (`GUIL`). Bill = title, names, months or details, transfer destination; proof = LUNAS stamp or what is left. The caption carries the amount, the account number and the `#bayar` link.

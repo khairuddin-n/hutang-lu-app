@@ -259,7 +259,7 @@
       bad: DB.bad.slice(0, 50),
       photoVer: photoVer(),
       summary: { netA: Math.max(0, a), netB: Math.max(0, -a) },
-      members: members()
+      members: members(), bank: md('hl_bank', {})
     };
   }
 
@@ -565,6 +565,18 @@
     return photos();
   }
 
+  // rekening / e-wallet tujuan transfer milik sendiri: { A: { b: 'BCA', n: '123…' }, B: … }; kosong = dihapus
+  async function setBank(b, n) {
+    await load();
+    if (ME !== 'A' && ME !== 'B') throw new Error('Akun ini belum terhubung ke anggota');
+    const all = Object.assign({}, md('hl_bank', {}));
+    b = String(b || '').trim().slice(0, 24); n = String(n || '').replace(/[^\d+ -]/g, '').trim().slice(0, 30);
+    if (n) all[ME] = { b, n }; else delete all[ME];
+    await setMd({ hl_bank: all });
+    await load();
+    return info();
+  }
+
   // ---------- Scan struk: Gemini dengan API key milik pengguna (disimpan di HP saja) ----------
   const GEM = 'https://generativelanguage.googleapis.com/v1beta/models';
   const PROMPT =
@@ -823,7 +835,7 @@
     if (Object.keys(w).length) { await setMd(w); await load(); }
   }
 
-  const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, settle, undoSettle, scanReceipt };
+  const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, setBank, settle, undoSettle, scanReceipt };
   const PEEK = { getHistory: histData, getStats: statsData, getSettle: settleData };
   // panggilan ke sheet dijalankan bergiliran, supaya callOn (sheet lain) tidak bercampur dengan sheet aktif
   let LOCK = Promise.resolve();
