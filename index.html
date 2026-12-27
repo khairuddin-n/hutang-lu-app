@@ -1273,8 +1273,24 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     KP.classList.add('show'); document.body.classList.add('kpon');
     document.documentElement.style.setProperty('--kph', KP.offsetHeight + 'px');
     ovlOpen();                                       // keypad punya entri riwayat sendiri: back pertama menurunkannya
-    setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+    setTimeout(() => { if (kpEl === el) kpReveal(el); }, 60);
   };
+  // Saat keypad muncul, gulir secukupnya supaya kolom yang diisi DAN tombol aksinya terlihat di atas keypad.
+  // Di form Catat tombolnya ada di bar Simpan (menempel di atas keypad); di layar lain = tombol utama pertama di bawah kolom.
+  function kpReveal(el){
+    const bar = view === 'form' ? (document.querySelector('#vForm .savebar') || {}).offsetHeight || 0 : 0;
+    const bottom = innerHeight - KP.offsetHeight - bar - 12, top = 72;
+    let act = null;
+    if (view !== 'form') {
+      const box = el.closest('.sheet') || $(VIEWS[view]) || document.body;
+      act = [...box.querySelectorAll('button.btn.fill, button.btn.raised, button.paybtn')]
+        .find(b => b.offsetParent && (el.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) || null;
+    }
+    const f = el.getBoundingClientRect(), want = act ? act.getBoundingClientRect().bottom : f.bottom;
+    let dy = want > bottom ? want - bottom : 0;
+    if (f.top - dy < top) dy = f.top - top;            // kolomnya sendiri tidak boleh ikut tertutup
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: 'smooth' });
+  }
   const kpHide = () => { const was = !!kpEl; kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); if (was) ovlCheck(); };
   document.addEventListener('focusin', e => { const el = e.target; if (el.matches && el.matches('input[data-calc]')) kpShow(el); });
   document.addEventListener('focusout', e => {
