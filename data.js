@@ -92,7 +92,7 @@
     ['KRL', /\bkrl\b/], ['MRT', /\bmrt\b/], ['Parkir', /\bparkir\b/], ['Bensin', /\b(bensin|pertamax|pertalite)\b/],
     ['Renang', /^(berenang|renang)\b/], ['Nasi padang', /\bnasi padang\b/], ['Nasi goreng', /\bnasi goreng\b/], ['Nasi uduk', /\bnasi uduk\b/], ['Nasi kuning', /\bnasi kuning\b/],
     ['Sate', /\bsate\b/], ['Bubur', /\bbubur\b/], ['Warteg', /\bwarteg\b/], ['Bakso', /\bbakso\b/], ['Mie ayam', /\bmie ayam\b/], ['Soto', /\bsoto\b/], ['Martabak', /\bmartabak\b/],
-    ['Ayam penyet', /\bayam penyet\b/], ['Ayam geprek', /\bayam geprek\b/], ['Ayam goreng', /\bayam goreng\b/], ['Bebek', /\bbebek\b/]
+    ['Ayam goreng', /\bnasi ayam penyet\b/], ['Ayam penyet', /\bayam penyet\b/], ['Ayam geprek', /\bayam geprek\b/], ['Ayam goreng', /\bayam goreng\b/], ['Bebek', /\bbebek\b/]
   ];
   // kata yang terlalu umum: "Ayam" tidak boleh menelan "Ayam hainan"
   const UMUM = /^(ayam|nasi|mie|ikan|es|roti|kopi|teh|susu|makan|minum|jajan|snack|toko|warung|kantin|bakmi|sop|sup|sambal|kue|chicken|ice|rice|bayar|beli|tiket)$/;
