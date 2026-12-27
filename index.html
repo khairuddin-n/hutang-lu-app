@@ -295,12 +295,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .itemlink .ms{ font-size:19px; } .itemlink:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; border-radius:6px; }
   .cam{ position:fixed; inset:0; z-index:30; background:#000; color:#fff; }
   .cam video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .camtop{ position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:4px; padding:calc(6px + env(safe-area-inset-top)) 8px 6px 4px; background:linear-gradient(rgba(0,0,0,.55), transparent); font-size:15px; font-weight:600; }
-  .camframe{ position:absolute; left:8%; right:8%; top:14%; bottom:22%; border:2px solid rgba(255,255,255,.75); border-radius:20px; box-shadow:0 0 0 100vmax rgba(0,0,0,.25); pointer-events:none; }
-  .cambar{ position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; padding:16px 32px calc(24px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, rgba(0,0,0,.6)); }
-  .camgal{ width:52px; height:52px; background:rgba(255,255,255,.18); }
-  .camshot{ width:72px; height:72px; border-radius:50%; border:4px solid #fff; background:rgba(255,255,255,.25); cursor:pointer; padding:0; }
-  .camshot:active{ background:#fff; }
   .scanst{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:var(--on2); }
   .scanst img{ width:32px; height:32px; border-radius:8px; object-fit:cover; flex:none; }
   .scanst .ms{ font-size:20px; flex:none; } .scanst.ok .ms{ color:var(--green); } .scanst.err .ms{ color:var(--red); }
@@ -520,7 +514,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   ::view-transition-old(root), ::view-transition-new(root){ animation-duration:.22s; }
   .sheet .hd{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
   .sheet .hd b{ display:block; font-size:18px; font-weight:700; }
-  .sheet .hd .cic .ms{ font-size:26px; } .sheet .hd span{ font-size:13px; color:var(--on2); }
+  .sheet .hd .cic .ms{ font-size:26px; } .sheet .hd div > span{ font-size:13px; color:var(--on2); }
   .sheet .facts{ background:var(--tile); border-radius:16px; padding:4px 14px; font-size:14px; }
   .sheet .facts div{ display:flex; justify-content:space-between; padding:10px 0; }
   .sheet .facts div + div{ border-top:1px solid var(--line); }
@@ -629,9 +623,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
   .setup .si{ max-width:420px; margin:0 auto; min-height:100%; padding:calc(56px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
   .setup .slip{ background:var(--brand); color:var(--onbrand); margin:calc(-56px - env(safe-area-inset-top)) -24px 28px; padding:calc(48px + env(safe-area-inset-top)) 24px 34px; position:relative; }
-  .setup .slip::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:9px; background:radial-gradient(circle at 7px 9px, var(--page) 5.5px, transparent 6px) 0 0/14px 9px repeat-x; }
-  .setup .logo{ width:52px; height:52px; border-radius:15px; background:rgba(255,255,255,.16); display:grid; place-items:center; margin-bottom:18px; }
-  .setup .logo .ms{ font-size:30px; }
   .setup h1{ margin:0; font:800 34px/1.05 var(--display); letter-spacing:-.025em; }
   .setup .slip p{ margin:10px 0 0; font-size:16px; line-height:1.5; color:var(--onbrand); max-width:30ch; }
   .setup h2{ margin:0 0 8px; font:700 24px/1.15 var(--display); letter-spacing:-.015em; }
@@ -681,7 +672,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   /* garis ukir samar di latar halaman (diam, tidak ikut bergulir); bentuknya --wave dari guilloche() */
   body{ background:none; overflow-x:clip; }      /* clip (bukan hidden): tidak membuat wadah gulir, tapi hiasan tidak bisa melebarkan halaman */
   body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:var(--pri); opacity:.085; -webkit-mask:var(--wave) 50% 0/390px 320px; mask:var(--wave) 50% 0/390px 320px; }
-  span.av b{ color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
+  span.av b{ margin:0 !important; color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
   /* kepala hijau; .bleed = selebar layar walau isinya dibatasi 600px */
   .gh{ background:var(--brand) !important; color:var(--onbrand); }
   .gh::before{ content:''; position:absolute; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; pointer-events:none; background:var(--onbrand); opacity:.2; -webkit-mask:var(--wave) 50% var(--wy, 0)/390px 320px; mask:var(--wave) 50% var(--wy, 0)/390px 320px; }
@@ -789,6 +780,53 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
     .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
   }
+  /* ---------- Kamera, detail transaksi, layar masuk ---------- */
+  /* contoh struk (gambar hiasan) */
+  .rcd{ position:relative; background:#fff; padding:20px 18px 18px; } .rcd::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; background:conic-gradient(from -45deg at 50% 100%, #fff 90deg, transparent 0) 0 0/14px 8px round; }
+  .rcd i{ display:block; height:7px; border-radius:4px; background:#E4DED3; margin:9px 0; } .rcd div{ display:flex; justify-content:space-between; } .rcd .h{ width:52%; height:11px; margin:0 auto 16px; background:#CFC6B8; } .rcd .t{ border-top:2px dashed #CFC6B8; margin:12px 0 0; padding-top:6px; } .rcd .t i{ height:11px; background:#CFC6B8; }
+  .scanln{ position:absolute; left:-14px; right:-14px; top:0; height:3px; border-radius:2px; background:#fff; box-shadow:0 0 14px 3px rgba(255,255,255,.6); pointer-events:none; }
+  /* izin kamera: layar kita dulu, baru kotak izin dari browser */
+  .cam .camask{ position:absolute; inset:0; display:flex; flex-direction:column; padding:calc(64px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom)); overflow:hidden; }
+  .camask .art{ flex:1; min-height:0; display:grid; place-items:center; } .camask .art > *{ grid-area:1/1; } .camask .wm{ position:static; width:min(360px, 46vh); height:min(360px, 46vh); }
+  .camask .rcb{ position:relative; width:min(178px, 24vh); transform:rotate(-4deg); filter:drop-shadow(0 14px 18px rgba(0,0,0,.25)); }
+  .camask h1{ font:800 30px/1.1 var(--display); letter-spacing:-.02em; margin:0; text-align:center; } .camask p{ font-size:15px; line-height:1.45; text-align:center; margin:10px auto 26px; max-width:30ch; opacity:.9; text-wrap:balance; }
+  .onb{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border-radius:26px; border:0; background:var(--onbrand); color:var(--brand); font:700 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor:pointer; } .onb .ms{ font-size:22px; } .onb + .onb{ margin-top:10px; }
+  .onb.o{ background:transparent; color:var(--onbrand); border:1.5px solid color-mix(in srgb, var(--onbrand) 50%, transparent); }
+  .cam .camx{ position:absolute; z-index:2; left:4px; top:calc(6px + env(safe-area-inset-top)); color:#fff; } .cam .camx .ms{ filter:drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+  /* kamera */
+  .camfr{ position:absolute; left:9%; right:9%; top:13%; bottom:calc(176px + env(safe-area-inset-bottom)); pointer-events:none; } .camfr b{ position:absolute; width:38px; height:38px; border:0 solid #fff; filter:drop-shadow(0 1px 4px rgba(0,0,0,.4)); }
+  .camfr b:nth-child(1){ left:0; top:0; border-width:4px 0 0 4px; border-radius:16px 0 0 0; } .camfr b:nth-child(2){ right:0; top:0; border-width:4px 4px 0 0; border-radius:0 16px 0 0; } .camfr b:nth-child(3){ left:0; bottom:0; border-width:0 0 4px 4px; border-radius:0 0 0 16px; } .camfr b:nth-child(4){ right:0; bottom:0; border-width:0 4px 4px 0; border-radius:0 0 16px 0; }
+  .camfr .scanln{ left:8px; right:8px; }
+  .cam .cambar{ position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; padding:20px 28px calc(20px + env(safe-area-inset-bottom)); --wy:-40px; } .cam .cambar::after{ content:''; position:absolute; left:0; right:0; top:-5px; height:6px; background:radial-gradient(circle at 7px 6px, var(--brand) 5.5px, transparent 6px) 0 0/14px 12px repeat-x; }
+  .cam .camgal{ width:52px; height:52px; border-radius:50%; background:color-mix(in srgb, var(--onbrand) 16%, var(--brand)); color:var(--onbrand); }
+  .cam .camshot{ width:88px; height:94px; border:0; border-radius:44px; background:none; padding:0; cursor:pointer; } .camshot svg, .bigcoin svg{ display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); } .camshot .face{ transition:transform .1s; } .camshot:active .face{ transform:translateY(2.5px); }
+  .cam .flashw{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  /* struk sedang dibaca */
+  #vForm .scanst.wait{ display:block; text-align:center; background:none; padding:6px 0 0; color:var(--on2); font-size:14px; } .scanst.wait b{ display:block; font:800 22px/1.2 var(--display); margin:26px 0 4px; }
+  .scanst.wait .rcb{ position:relative; width:fit-content; max-width:82%; margin:0 auto; transform:rotate(-2deg); filter:drop-shadow(0 10px 18px rgba(40,28,14,.25)); } .scanst.wait .rcb > img{ display:block; width:auto; height:auto; max-width:100%; max-height:44vh; border:8px solid #fff; border-radius:4px; object-fit:contain; } .scanst.wait .rcd{ width:210px; }
+  .scanst.wait .scanln{ background:var(--pri); box-shadow:0 0 14px 3px color-mix(in srgb, var(--pri) 60%, transparent); }
+  #vForm.reading .slip{ display:none; } #vForm.reading .savebar{ visibility:hidden; }
+  /* detail transaksi: struk kecil */
+  #sheet .in{ overflow-x:hidden; padding-left:16px; padding-right:16px; } #sheet .in::before{ left:0; width:100%; } #sheet .grab{ background:color-mix(in srgb, var(--onbrand) 60%, transparent); }
+  #sheet .paper{ color:var(--on); border-radius:0; padding:18px 16px 16px; margin-bottom:26px; } #sheet .hd{ margin:0; }
+  #sheet .dam{ font:800 42px/1.05 var(--display); letter-spacing:-.03em; text-align:center; margin:20px 0 14px; font-variation-settings:'opsz' 96; white-space:nowrap; } #sheet .fl{ display:flex; align-items:center; justify-content:center; gap:14px; }
+  .lane2{ position:relative; width:56px; height:2px; color:var(--pri); background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); } .lane2::after{ content:''; position:absolute; right:-3px; top:-5px; border:6px solid transparent; border-left:8px solid currentColor; border-right:0; }
+  #sheet .dtot{ text-align:center; font-size:13px; color:var(--on2); margin-top:12px; } #sheet .stamp{ display:block; width:max-content; margin:20px auto 6px; font-size:38px; color:var(--pri); } #shCatBox{ border-top:2px dashed var(--outline); margin:18px 0 0; padding-top:4px; } #shCatBox #shCats{ margin-left:0; margin-right:-16px; padding-left:0; padding-right:16px; }
+  #sheet .act{ margin-top:10px; } #sheet .onb.arm{ background:#9A5300; color:#fff; border-color:transparent; } #sheet .onb:disabled{ opacity:.7; } #sheet .note{ color:var(--onbrand); } #sheet .act .onb + .onb{ margin-top:0; }
+  /* layar masuk */
+  .setup .slip.wel{ padding:calc(40px + env(safe-area-inset-top)) 24px 44px; text-align:center; margin-bottom:26px; } .setup .wel p{ margin:12px auto 0; text-wrap:balance; } .setup .wel h1{ font-size:38px; } .setup .wel + p{ text-align:center; text-wrap:balance; }
+  .setup .back:has(+ .wel){ position:relative; z-index:1; color:var(--onbrand); } .wel .wmb{ position:absolute; inset:0; overflow:hidden; }
+  .wel .bigcoin{ width:min(150px, 21vh); aspect-ratio:64/68; margin:34px auto 34px; position:relative; } .wel .wm{ width:400px; height:400px; left:50%; top:calc(34px + min(75px, 10.5vh)); margin:-200px 0 0 -200px; }
+  @media (prefers-reduced-motion: no-preference){
+    .cam .scanln, .scanst.wait .scanln{ animation:scan 2.6s cubic-bezier(.45,0,.55,1) infinite alternate; } @keyframes scan{ from{ top:3%; } to{ top:96%; } }
+    .camask .rcb{ animation:rcin .7s cubic-bezier(.2,1.2,.4,1) both; } @keyframes rcin{ from{ transform:translateY(60px) rotate(5deg); opacity:0; } }
+    .camfr.in b{ animation:cor .45s cubic-bezier(.2,1.3,.4,1) both; } @keyframes cor{ from{ transform:scale(1.7); opacity:0; } }
+    .cam .flashw.in{ animation:flw .3s ease-out; } @keyframes flw{ from{ opacity:.9; } }
+    .slip.feedin{ animation:feedin 1.3s linear both; } @keyframes feedin{ 0%{ clip-path:inset(0 -12px 100%); transform:translateY(-10px); } 28%, 36%{ clip-path:inset(0 -12px 66%); } 62%, 70%{ clip-path:inset(0 -12px 30%); } 100%{ clip-path:inset(0 -12px -14px); transform:none; } }
+    #sheet.show .stamp{ animation:slam .42s cubic-bezier(.5,0,.9,.5) .2s both; }
+    .wel .bigcoin svg{ animation:welc 1.1s cubic-bezier(.2,.8,.3,1) both; } @keyframes welc{ from{ transform:translateY(-120px) rotateY(-720deg) scale(.7); opacity:0; } 60%{ opacity:1; } }
+    .onb{ transition:scale .14s, background .15s; } .onb:active{ scale:.97; }
+  }
 </style>
 </head>
 <body>
@@ -855,13 +893,20 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <!-- ============ FORM ============ -->
 <div class="cam hide" id="cam" role="dialog" aria-modal="true" aria-label="Scan struk">
   <video id="camV" playsinline muted autoplay></video>
-  <div class="camtop"><button type="button" class="ib" id="camX" aria-label="Tutup kamera"><span class="ms" aria-hidden="true">close</span></button><span>Arahkan ke struk</span></div>
-  <div class="camframe" aria-hidden="true"></div>
-  <div class="cambar">
+  <div class="camfr" id="camFr" aria-hidden="true"><b></b><b></b><b></b><b></b><i class="scanln"></i></div>
+  <div class="cambar gh">
     <button type="button" class="ib camgal" id="camGal" aria-label="Pilih dari galeri"><span class="ms" aria-hidden="true">photo_library</span></button>
     <button type="button" class="camshot" id="camShot" aria-label="Ambil foto"></button>
     <span style="width:52px"></span>
   </div>
+  <div class="camask gh hide" id="camAsk">
+    <div class="art" id="camArt" aria-hidden="true"></div>
+    <h1 id="camAskT"></h1><p id="camAskP"></p>
+    <button type="button" class="onb" id="camYes"></button>
+    <button type="button" class="onb o" id="camNo"></button>
+  </div>
+  <div class="flashw" id="camFl"></div>
+  <button type="button" class="ib camx" id="camX" aria-label="Tutup kamera"><span class="ms" aria-hidden="true">close</span></button>
 </div>
 <div class="hide" id="vForm">
   <div class="wrap">
@@ -1091,16 +1136,21 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
 <!-- Bottom sheet -->
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" tabindex="-1">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detail transaksi"><div class="in gh" tabindex="-1">
   <div class="grab"></div>
-  <div class="hd" id="shHd"></div>
-  <div class="facts n" id="shFacts"></div>
-  <div id="shCatBox"><div class="sec" style="margin-top:14px">Kategori</div><div class="chips" id="shCats"></div></div>
-  <div class="act" id="shAct">
-    <button class="btn del" id="shDel"><span class="ms" aria-hidden="true" style="font-size:20px">delete</span>Hapus</button>
-    <button class="btn fill" id="shEdit"><span class="ms" aria-hidden="true" style="font-size:20px">edit</span>Edit</button>
+  <div class="paper">
+    <div class="hd" id="shHd"></div>
+    <div class="dam n" id="shAmt"></div>
+    <div class="fl" id="shFlow"></div>
+    <div class="dtot n" id="shTot"></div>
+    <span class="stamp hide" id="shStamp">LUNAS</span>
+    <div id="shCatBox"><div class="chips" id="shCats" role="group" aria-label="Kategori"></div></div>
   </div>
-  <button class="btn tonal" id="shPay" style="width:100%;margin-top:10px"></button>
+  <button class="onb" id="shPay"></button>
+  <div class="act" id="shAct">
+    <button class="onb o" id="shDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
+    <button class="onb o" id="shEdit"><span class="ms" aria-hidden="true">edit</span>Edit</button>
+  </div>
   <div class="note" id="shNote"></div>
 </div></div>
 
@@ -1608,6 +1658,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const done = () => { if (!el.offsetParent) return el._rl = setTimeout(done, 300); el._rl = setTimeout(() => { el.textContent = txt; el.removeAttribute('aria-label'); }, 700 + n * 70); };
     done();
   }
+  // koin yang sama dengan tombol +, dengan ikon lain di tengahnya (id gradasi dibuat unik: yang di nav bisa sedang tersembunyi)
+  let coinN = 0;
+  function coinSvg(icon){
+    const c = document.querySelector('.nav .coin').cloneNode(true), k = 'c' + (++coinN); c.removeAttribute('class');
+    c.querySelectorAll('.face path').forEach(p => p.remove());
+    c.querySelector('.face').insertAdjacentHTML('beforeend', `<text x="32" y="32" text-anchor="middle" dominant-baseline="central" style="font:22px 'Material Symbols Outlined';fill:var(--onpri)">${icon}</text>`);
+    return c.outerHTML.replace(/\b(coR|coI|coReed)\b/g, '$1' + k);
+  }
+  const RCD = `<div class="rcd"><i class="h"></i>${[46, 58, 38, 52, 44].map(w => `<div><i style="width:${w}%"></i><i style="width:20%"></i></div>`).join('')}<div class="t"><i style="width:26%"></i><i style="width:34%"></i></div></div>`;
   // koin di nav dilempar: tanda catatan masuk
   function toss(){ const n = $('nav'); play(n, 'up', 1000); play(n.querySelector('.coin'), 'toss', 1000); }
 
@@ -2338,16 +2397,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     sheetRow = r;
     const w = r.raw, deb = other(r.by), owed = r.by==='B' ? w.H : w.I;
     $('shHd').innerHTML = `${cic(r.desc, 48)}<div style="min-width:0"><b>${esc(r.desc)}</b><span>${esc(r.date)}</span></div>`;
-    $('shFacts').innerHTML = `<div><span>Dibayar</span>${av(r.by, 22)}</div>` +
-      (w.G>0 ? `<div><span>Total</span><span>${fmt(w.G)}</span></div>` : '') +
-      `<div><span>Utang</span><span style="display:flex;align-items:center;gap:8px">${av(deb, 22)}<b class="c-${r.by}" style="font-weight:600">${fmt(owed)}</b></span></div>` +
-      (r.paid ? `<div><span>Status</span><span style="color:var(--pri);font-weight:600">Lunas</span></div>` : '');
+    const am = fmt(owed); $('shAmt').textContent = am; $('shAmt').style.fontSize = `min(42px, calc((100vw - 84px) / ${(am.length * .58).toFixed(2)}))`;
+    $('shFlow').innerHTML = `${av(deb, 40)}<span class="lane2" aria-hidden="true"></span>${av(r.by, 40)}`;
+    $('shFlow').setAttribute('role', 'img'); $('shFlow').setAttribute('aria-label', `${NAME(deb)} ${r.paid ? 'sudah bayar' : 'utang'} ke ${NAME(r.by)}`);
+    $('shTot').textContent = w.G > 0 ? `dari total ${fmt(w.G)}` : ''; $('shTot').classList.toggle('hide', !(w.G > 0));
+    $('shStamp').classList.toggle('hide', !r.paid);
     $('shCatBox').classList.toggle('hide', ADJ.test(r.desc));
     catChips($('shCats'), catOf(r.desc)[0], pickCatSheet);
     $('shAct').classList.toggle('hide', !!r.paid);
     const del = $('shDel'); del.innerHTML='<span class="ms" aria-hidden="true" style="font-size:20px">delete</span>Hapus'; del.disabled=false;
     const pay = $('shPay'); pay.classList.toggle('hide', !!r.paid); pay.disabled = false; pay.classList.remove('arm');
-    pay.innerHTML = `<span class="ms" aria-hidden="true" style="font-size:20px">task_alt</span>${deb === ME ? 'Lunasi' : 'Tandai lunas'} ${fmt(owed)}`;
+    pay.innerHTML = `<span class="ms" aria-hidden="true" style="font-size:20px">task_alt</span>${deb === ME ? 'Lunasi' : 'Tandai lunas'}`;
     $('shNote').textContent = '';
     showSheet('sheet');
   }
@@ -2912,14 +2972,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       img.src = URL.createObjectURL(file);
     });
   }
-  // status scan: satu baris di bawah kolom nominal (gambar struk / ikon, judul tebal, keterangan)
+  // status scan: selama dibaca = foto struknya dengan garis pemindai; sesudahnya satu baris (ikon, judul tebal, keterangan)
   let scanThumb = '';
   function scanState(kind, title, sub){
     const el = $('scanStat');
     if (!kind) { el.classList.add('hide'); el.innerHTML = ''; return; }
     el.className = 'scanst ' + kind;
-    const ic = kind === 'wait' ? (scanThumb ? `<img src="${scanThumb}" alt="">` : '<span class="spin"></span>')
-             : `<span class="ms" aria-hidden="true">${kind === 'ok' ? 'check_circle' : 'error'}</span>`;
+    if (kind === 'wait') { el.innerHTML = `<div class="rcb">${scanThumb ? `<img src="${scanThumb}" alt="">` : RCD}<i class="scanln"></i></div><b>${esc(title)}</b><span id="scS">${sub}</span>`; return; }
+    const ic = `<span class="ms" aria-hidden="true">${kind === 'ok' ? 'check_circle' : 'error'}</span>`;
     el.innerHTML = `${ic}<div><b>${esc(title)}</b>${sub ? ' · <span id="scS">' + sub + '</span>' : '<span id="scS"></span>'}</div>`;
   }
   const scanReset = () => { scanThumb = ''; scanState('', '', ''); };
@@ -2930,19 +2990,44 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('scanInfo').innerHTML = `<span class="ms" aria-hidden="true">${icon}</span><div>${html}</div>`;
     $('scanInfo').classList.remove('hide');
   }
-  // Kamera di dalam app (seperti aplikasi bank/e-wallet): jepret langsung, atau ketuk ikon galeri di pojok.
-  // Tidak ada izin kamera / browser tidak mendukung → kamera bawaan HP (input capture).
+  // Kamera di dalam app: jepret langsung, atau ketuk ikon galeri.
+  // Izin belum diberikan → layar kita dulu (kotak izin dari browser baru muncul setelah "Izinkan"); diblokir → cara membukanya.
+  // Browser tidak mendukung / tidak ada kamera → kamera bawaan HP (input capture).
   let camStream = null, camOn = false, camSkipPop = false;
+  const camPerm = async () => { try { return (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) { return store.get('hl_cam') === '1' ? 'granted' : 'prompt'; } };
+  function camAsk(blocked){
+    const app = matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad/.test(navigator.userAgent);
+    $('camArt').innerHTML = `${ROSE}<div class="rcb">${RCD}<i class="scanln"></i></div>`;
+    $('camAskT').textContent = blocked ? 'Kamera diblokir' : 'Scan struk';
+    $('camAskP').textContent = !blocked ? 'Kamera hanya dipakai saat kamu memotret struk.' : ios ? 'Buka Pengaturan iPhone, cari Kamera di bagian browser, lalu izinkan.'
+      : app ? 'Buka Chrome → Setelan → Setelan situs → Kamera, lalu izinkan situs ini.' : 'Ketuk ikon di sebelah alamat situs, lalu izinkan Kamera.';
+    const gal = '<span class="ms" aria-hidden="true">photo_library</span>Pilih dari galeri';
+    $('camYes').innerHTML = blocked ? gal : '<span class="ms" aria-hidden="true">photo_camera</span>Izinkan kamera';
+    $('camNo').innerHTML = blocked ? '<span class="ms" aria-hidden="true">refresh</span>Coba lagi' : gal;
+    $('camYes').onclick = blocked ? camGallery : camStart; $('camNo').onclick = blocked ? camStart : camGallery;
+    $('camAsk').classList.remove('hide'); $('camYes').focus({ preventScroll: true });
+  }
   async function camOpen(){
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return $('scanCam').click();
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    } catch (e) { return $('scanCam').click(); }
-    $('camV').srcObject = camStream;
-    $('cam').classList.remove('hide'); camOn = true;
+    const st = await camPerm(); if (camOn) return;
+    if (!$('camShot').firstChild) $('camShot').innerHTML = coinSvg('photo_camera');
+    $('cam').classList.remove('hide'); $('camAsk').classList.add('hide'); camOn = true;
     try { history.pushState({ cam: 1 }, ''); } catch (e) {}
-    $('camShot').focus();
+    if (st === 'granted') camStart(); else camAsk(st === 'denied');
   }
+  async function camStart(){
+    let s = null;
+    try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) {
+      if (!camOn) return;
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return camAsk(await camPerm() !== 'prompt');      // kotak izinnya cuma ditutup: boleh dicoba lagi
+      camClose(); return $('scanCam').click();
+    }
+    if (!camOn) return s.getTracks().forEach(t => t.stop());      // layarnya keburu ditutup
+    store.set('hl_cam', '1'); camStream = s; $('camV').srcObject = s;
+    $('camAsk').classList.add('hide'); play($('camFr'), 'in', 600); $('camShot').focus({ preventScroll: true });
+  }
+  function camGallery(){ camClose(); $('scanFile').click(); }
   function camClose(fromBack){
     if (!camOn) return;
     camOn = false; $('cam').classList.add('hide');
@@ -2957,9 +3042,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return false;
   }
   $('camX').onclick = () => camClose();
-  $('camGal').onclick = () => { camClose(); $('scanFile').click(); };
+  $('camGal').onclick = camGallery;
   $('camShot').onclick = () => {
-    const v = $('camV'); if (!v.videoWidth) return;
+    const v = $('camV'); if (!v.videoWidth) return; play($('camFl'), 'in', 320);
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
     c.getContext('2d').drawImage(v, 0, 0);
     c.toBlob(b => { camClose(); if (b) scanFrom(b); }, 'image/jpeg', 0.92);
@@ -2972,7 +3057,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (view !== 'form') openNew('direct', true);
     scanThumb = f instanceof Blob ? URL.createObjectURL(f) : '';
     scanState('wait', 'Membaca struk…', 'biasanya 5 detik');
-    $('vForm').classList.add('reading');
+    $('vForm').classList.add('reading'); window.scrollTo(0, 0);
     $('scanBtn').disabled = true;
     const token = (window._scanTok = (window._scanTok || 0) + 1), t0 = Date.now();
     const timer = setInterval(() => {
@@ -2997,6 +3082,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         if (!$('desc').value.trim() && r.merchant){ $('desc').value = r.merchant; filled.push('desc'); }
         if (r.date && !state.edit){ $('date').value = r.date; filled.push('date'); }
         setSeg('mode','mode','split'); renderMode(); renderItems();
+        play(document.querySelector('#vForm .slip'), 'feedin', 1500); window.scrollTo(0, 0);
         flashFields(filled.concat(['items']));
         scanState('ok', 'Terisi dari struk', `${esc(r.merchant || 'struk')} · ${r.items.length} item · ${Math.round((Date.now() - t0) / 1000)} dtk`);
         const sum = r.items.reduce((a,b)=>a+b.price,0);
@@ -3745,7 +3831,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function suWelcome(msg){
     const inv = !!store.get('hl_join');
-    su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">handshake</span></div><h1>Hutang Lu</h1>
+    su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Hutang Lu</h1>
         <p>${inv ? 'Kamu diundang ke catatan utang bersama.' : 'Catat siapa nalangin siapa. Satu angka, berdua, tanpa debat.'}</p></div>
       <p>Datanya tersimpan di <b>Google Drive kamu sendiri</b>. Hanya kamu dan orang yang kamu undang yang bisa membukanya.</p>
       ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -3832,7 +3918,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     } catch (e) { suFail(e); }
   }
   function suJoin(id){
-    su(`<div class="slip"><div class="logo"><span class="ms f" aria-hidden="true">mail</span></div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
+    su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('mail')}</div><h1>Undangan</h1><p>Satu langkah lagi: buka sheet yang dibagikan ke kamu.</p></div>
       <p>Google akan menampilkan sheet yang dibagikan ke <b>${esc(U.email)}</b>. Pilih sheet itu supaya Hutang Lu boleh membukanya.</p>
       <div class="grow"></div><button class="btn fill" id="suOpen">Buka undangan</button><button class="btn line" id="suSkip">Bukan untuk saya</button>`);
     $('suSkip').onclick = () => { if (bkAdding()) return bkCancel(); store.del('hl_join'); afterLogin(); };

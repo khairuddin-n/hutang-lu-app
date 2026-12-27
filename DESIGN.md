@@ -82,3 +82,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 ## Shared cards
 - `drawCard` draws the Lunasi receipt on canvas from the same engraving (`GUIL`). Bill = title, names, months or details; proof = LUNAS stamp or what is left. The caption carries the amount and the `#bayar` link.
+
+## Camera, detail, sign-in
+- The browser's permission box cannot be styled. `camAsk()` shows our own screen first while the permission is still open, and explains how to unblock it once it is blocked. Gallery is always offered.
+- Shutter, sign-in and add button are the same coin (`coinSvg(icon)`). While a receipt is read, its photo sits under a moving scan line; the filled form then prints out.
+- Transaction detail is a small receipt on the engraved ground: amount first, debtor to payer, category, then actions. Settled = LUNAS stamp, no actions.
+- Plain pickers (category, period, sheets) stay plain on purpose.
