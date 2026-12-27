@@ -27,11 +27,11 @@ function paintAcc(){
     `<button class="cust ${custom?'on':''}" aria-label="Warna bebas" style="${custom?'background:'+cur:''}">${custom?'<span class="ms" aria-hidden="true" style="font-size:20px">check</span>':'<span class="ms" aria-hidden="true" style="font-size:20px">palette</span>'}<input type="color" value="${cur}"></button>`;
   $('accSw').querySelectorAll('button[data-c]').forEach(b => b.onclick = () => setAccent(b.dataset.c));
   const inp = $('accSw').querySelector('input');
-  inp.oninput = () => { store.set('hl_accent', inp.value); applyTheme(); };        // pratinjau langsung saat digeser
+  inp.oninput = () => { store.set('hl_accent', inp.value); document.documentElement.classList.add('notrans'); applyTheme(); requestAnimationFrame(() => document.documentElement.classList.remove('notrans')); };        // pratinjau langsung saat digeser
   inp.onchange = () => setAccent(inp.value);
 }
 function setAccent(c){
-  store.set('hl_accent', c.toLowerCase() === ACCS[0] ? '' : c); applyTheme(); paintAcc(); setFavicon();
+  store.set('hl_accent', c.toLowerCase() === ACCS[0] ? '' : c); smoothTheme(() => { applyTheme(); paintAcc(); }); setFavicon();
 }
 // ikon tab browser ikut warna aplikasi (ikon di layar utama HP tetap, ditentukan saat dipasang)
 function setFavicon(){
@@ -46,7 +46,7 @@ function setFavicon(){
 }
 setFavicon();
 $('themeSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
-  store.set('hl_theme', b.dataset.v); applyTheme(); setSeg('themeSeg', 'theme', b.dataset.v);
+  store.set('hl_theme', b.dataset.v); smoothTheme(() => { applyTheme(); setSeg('themeSeg', 'theme', b.dataset.v); });
 });
 ['hl_start','hl_defby','hl_autohide','hl_chips'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
 const quickAmts = () => [100000, 200000, 300000, 500000, 1000000];

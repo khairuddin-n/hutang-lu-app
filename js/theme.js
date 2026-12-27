@@ -11,6 +11,19 @@
     var m = document.getElementById('themeColor'); if (m) m.content = pal ? pal.brand : (dark ? '#0B3D37' : '#00695C');
     return t;
   };
+  // Ganti tema/warna tanpa tersendat: semua warna berubah sekaligus (crossfade bila didukung), transisi per elemen dimatikan
+  // sesaat, dan posisi gulir halaman & lembar dikembalikan seperti semula.
+  window.smoothTheme = function (fn) {
+    var inn = document.querySelector('.sheet.show .in'), st = inn ? inn.scrollTop : 0, y = window.scrollY, de = document.documentElement;
+    var run = function () {
+      de.classList.add('notrans'); fn();
+      if (inn) inn.scrollTop = st; window.scrollTo(0, y);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { de.classList.remove('notrans'); }); });
+    };
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) { try { document.startViewTransition(run); return; } catch (e) {} }
+    run();
+  };
   // ---------- Warna aplikasi: satu warna pilihan → palet lengkap terang/gelap ----------
   var ACC_VARS = ['brand','acc','accl','pri','onpri','onbrand','brandsoft','onbrandsoft'];
   function hex2hsl(hex) {
@@ -53,6 +66,6 @@
     return { brand: hsl2hex(h, Math.round(sm(70) * .75), 15), acc: ac, pri: ac, onpri: hsl2hex(h, sm(80), 10), onbrand: hsl2hex(h, sm(40), 93),
              accl: ac, brandsoft: hsl2hex(h, sm(40), 17), onbrandsoft: hsl2hex(h, sm(60), 80) };
   }
-  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { smoothTheme(applyTheme); });
   applyTheme();
 })();
