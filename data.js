@@ -307,8 +307,8 @@
     const L = DB.tx.filter(t => !t.paid && owed(t) > 0).reverse();
     return { n: L.length, rows: L.slice(0, 5).map(txRow) };
   }
-  function calInfo() {
-    const ym = todayIso().slice(0, 7);
+  function calInfo(ym) {
+    ym = ym || todayIso().slice(0, 7);
     return { ym, rows: DB.tx.filter(t => t.date.slice(0, 7) === ym && t.desc && !ADJ.test(t.desc) && owed(t) > 0).map(txRow) };
   }
   function info() {
@@ -580,7 +580,7 @@
     return { ym: ALL ? 'all' : sel, all: ALL, title: ALL ? 'Semua waktu' : full(sel), short: ALL ? 'Semua' : MON[sm - 1] + ' ' + sy,
              minYm: first, maxYm: months[0].ym, prevYm: prevKey, nextYm: shift(1), months,
              cur, prev: Object.assign({ label: MON[Number(prevKey.slice(5)) - 1] }, prev),
-             bars, avg, avgLabel, path, since: P.since, habit: { avgAge, oldest, nPays, isNow }, wd, places: placesOut, cats: catsOut };
+             bars, avg, avgLabel, path, since: P.since, habit: { avgAge, oldest, nPays, isNow }, wd, places: placesOut, cats: catsOut, cal: ALL ? null : calInfo(sel) };
   }
 
 
