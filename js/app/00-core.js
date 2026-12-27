@@ -302,9 +302,10 @@ const kpShow = el => {
   kpEl = el;
   KP.classList.add('show'); document.body.classList.add('kpon');
   document.documentElement.style.setProperty('--kph', KP.offsetHeight + 'px');
+  ovlOpen();                                       // keypad punya entri riwayat sendiri: back pertama menurunkannya
   setTimeout(() => { if (kpEl === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
 };
-const kpHide = () => { kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); };
+const kpHide = () => { const was = !!kpEl; kpEl = null; KP.classList.remove('show'); document.body.classList.remove('kpon'); if (was) ovlCheck(); };
 document.addEventListener('focusin', e => { const el = e.target; if (el.matches && el.matches('input[data-calc]')) kpShow(el); });
 document.addEventListener('focusout', e => {
   if (!e.target.matches || !e.target.matches('input[data-calc]')) return;

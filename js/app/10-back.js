@@ -1,18 +1,27 @@
 // ---------- Tombol back HP ----------
-// Form, sheet, dan Wrapped jadi satu "lapisan" di riwayat browser: back menutup lapisan, bukan keluar dari app.
-let ovl = false;
+// Setiap lapisan (form, lembar, Wrapped, keypad) punya satu entri riwayat sendiri, dibuat saat pengguna membukanya.
+// Back menutup lapisan paling atas TANPA menambah entri baru: Chrome menandai entri yang dibuat tanpa ketukan pengguna
+// (mis. pushState di dalam popstate) sebagai boleh dilewati, sehingga back berikutnya bisa langsung menutup app.
+let depth = 0, skipPop = 0, syncT = 0;
 const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.show') || !$('wr').classList.contains('hide');
-function ovlOpen(){ if (!ovl) { ovl = true; try { history.pushState({ hl: 1 }, ''); } catch (e) {} } }
-function ovlCheck(){ setTimeout(() => { if (ovl && !anyOverlay()) { ovl = false; history.back(); } }, 80); }
+const layerCount = () => (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+function ovlSync(){
+  clearTimeout(syncT);
+  const n = layerCount();
+  while (depth < n) { depth++; try { history.pushState({ hl: depth }, ''); } catch (e) {} }
+  if (depth > n) { const k = depth - n; depth = n; skipPop++; history.go(-k); }
+}
+function ovlOpen(){ ovlSync(); }                                              // buka: langsung, masih dalam ketukan pengguna
+function ovlCheck(){ clearTimeout(syncT); syncT = setTimeout(ovlSync, 80); }   // tutup: tunggu sebentar, mungkin langsung dibuka lapisan lain
 window.addEventListener('popstate', () => {
   if (camPop()) return;   // back milik kamera scan, bukan lapisan form
-  if (!ovl) return;
-  ovl = false;
-  if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); if (anyOverlay()) ovlOpen(); return; }   // back pertama: turunkan keypad saja
+  if (skipPop) { skipPop--; return; }
+  if (!depth) return;
+  depth--;
+  if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); return; }   // back pertama: turunkan keypad saja
   if (document.querySelector('.sheet.show')) closeSheet();
   else if (!$('wr').classList.contains('hide')) closeWrapped();
   else if (view === 'form') closeFormKeep();
-  if (anyOverlay()) ovlOpen();
 });
 
 function startEdit(r){
