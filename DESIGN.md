@@ -88,3 +88,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Shutter, sign-in and add button are the same coin (`coinSvg(icon)`). While a receipt is read, its photo sits under a moving scan line; the filled form then prints out.
 - Transaction detail is a small receipt on the engraved ground: amount first, debtor to payer, category, then actions. Settled = LUNAS stamp, no actions.
 - Plain pickers (category, period, sheets) stay plain on purpose.
+
+## Same thing, different wording
+- `HL.group(desc)` gives one name to entries that mean the same ("Naspad" → Nasi padang, "Gocar pulang" → Gocar). Used by Paling sering, Wrapped and the Riwayat search only. The sheet and the lists keep what the user typed.
+- Add spellings to `ALIAS` and families to `FAM` in data.js. Too-general words (`UMUM`) never absorb longer names.

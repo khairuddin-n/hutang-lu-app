@@ -74,14 +74,68 @@
     ['Transport', /go ?car|gojek|go ?ride|grab|krl|mrt|lrt|taxi|taksi|bluebird|bensin|parkir|ojek|maxim|tol\b/i],
     ['Olahraga', /renang|kolam|gym|fitness|futsal|badminton|bulu ?tangkis|yoga|pilates|padel|tenis|basket|lari\b/i],
     ['Kesehatan', /apotek|apotik|kimia farma|k24|century|dokter|klinik|rumah sakit|\brs\b|obat|vitamin|halodoc|lab\b/i],
-    ['Belanja', /alfa|indomaret|astro|superindo|hypermart|natureline|avoskin|masker|galon|formula|shopee|tokopedia|lazada|guardian|watson|speedo|baju|kaos|celana|sepatu|sandal|uniqlo|h&m|zara|decathlon|sport|tas\b/i],
-    ['Hiburan', /cinepolis|xxi|cgv|bioskop|goldie|fun world|aquarium|popcorn|timezone|karaoke/i]
+    ['Belanja', /alfa|indomaret|astro|superindo|hypermart|natureline|avoskin|masker|galon|formula|shopee|tokopedia|lazada|guardian|watson|speedo|baju|kaos|jaket|nitori|ikea|miniso|celana|sepatu|sandal|uniqlo|h&m|zara|decathlon|sport|tas\b/i],
+    ['Hiburan', /cinepolis|xxi|cgv|bioskop|goldie|fun world|aquarium|popcorn|timezone|karaoke|netflix|spotify|disney/i],
+    ['Lainnya', /listrik|\bpln\b|pdam|pulsa|paket data|internet|wifi|indihome|laundry|\bkos(t|an)?\b/i]
   ];
   const CAT_NAMES = ['Makan & minum', 'Transport', 'Belanja', 'Hiburan', 'Olahraga', 'Kesehatan', 'Lainnya'];
   const ADJ = /^(Kelebihan bayar|Sisa pelunasan)\b/i;
   const catKey = d => String(d || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const autoCat = desc => { for (const [n, re] of CATS) if (re.test(desc)) return n; return 'Makan & minum'; };
   const cat = desc => md('hl_cat', {})[catKey(desc)] || autoCat(desc);
+
+  // ---------- Samakan tulisan yang maksudnya sama (hanya untuk rekap & pencarian; isi sheet tidak diubah) ----------
+  const ALIAS = [[/\bnas(i)?pad\b/g, 'nasi padang'], [/\bnasgor\b/g, 'nasi goreng'], [/\bnasduk\b/g, 'nasi uduk'], [/\bgo[ -](car|ride|food|send)\b/g, 'go$1'], [/\bgrab[ -](car|bike|food)\b/g, 'grab$1'], [/\bmi\b/g, 'mie'], [/\bbaso\b/g, 'bakso'], [/\bsatay\b/g, 'sate']];
+  // urutan penting: yang pertama cocok menang
+  const FAM = [
+    ['Gocar', /\bgocar\b/], ['Goride', /\bgoride\b/], ['Gofood', /\bgofood\b/], ['Grabcar', /\bgrabcar\b/], ['Grabbike', /\bgrabbike\b/], ['Grabfood', /\bgrabfood\b/],
+    ['KRL', /\bkrl\b/], ['MRT', /\bmrt\b/], ['Parkir', /\bparkir\b/], ['Bensin', /\b(bensin|pertamax|pertalite)\b/],
+    ['Renang', /^(berenang|renang)\b/], ['Nasi padang', /\bnasi padang\b/], ['Nasi goreng', /\bnasi goreng\b/], ['Nasi uduk', /\bnasi uduk\b/], ['Nasi kuning', /\bnasi kuning\b/],
+    ['Sate', /\bsate\b/], ['Bubur', /\bbubur\b/], ['Warteg', /\bwarteg\b/], ['Bakso', /\bbakso\b/], ['Mie ayam', /\bmie ayam\b/], ['Soto', /\bsoto\b/], ['Martabak', /\bmartabak\b/],
+    ['Ayam penyet', /\bayam penyet\b/], ['Ayam geprek', /\bayam geprek\b/], ['Ayam goreng', /\bayam goreng\b/], ['Bebek', /\bbebek\b/]
+  ];
+  // kata yang terlalu umum: "Ayam" tidak boleh menelan "Ayam hainan"
+  const UMUM = /^(ayam|nasi|mie|ikan|es|roti|kopi|teh|susu|makan|minum|jajan|snack|toko|warung|kantin|bakmi|sop|sup|sambal|kue|chicken|ice|rice|bayar|beli|tiket)$/;
+  const bare = desc => {
+    let k = catKey(desc).split(/\s+[-–|+(@]\s*|\(/)[0].replace(/[^\p{L}\p{N}&' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    ALIAS.forEach(([re, to]) => { k = k.replace(re, to); });
+    for (;;) {
+      const n = k.replace(/^(makan|minum|beli|jajan|bayar|naik) (?=\S)/, '').replace(/(\S) (ke|dari|di|buat|untuk|bareng|sama)( .*)?$/, '$1').replace(/(\S) (pagi|siang|sore|malam|malem|tadi|kemarin|lagi|pulang|pergi|berangkat|pp|berdua)$/, '$1');
+      if (n === k) return k || catKey(desc);
+      k = n;
+    }
+  };
+  // beda satu huruf (salah ketik) pada nama yang cukup panjang
+  const near = (a, b) => {
+    if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 8 || a[0] !== b[0]) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    return Math.max(a.length, b.length) - i - j <= 1 && !/\d/.test(a + b);
+  };
+  let GRP = null, GRPOF = null;
+  const famOf = b => { const f = FAM.find(x => x[1].test(b)); return f ? f[0] : ''; };
+  function groups() {
+    if (GRP && GRPOF === DB) return GRP;
+    const n = {}, name = {}, to = {};
+    DB.tx.forEach(t => { if (!t.desc || ADJ.test(t.desc)) return; const b = bare(t.desc); if (famOf(b)) return; n[b] = (n[b] || 0) + 1; if (!name[b] || (catKey(t.desc) === b && !/^[A-Z ]{5,}$/.test(t.desc.trim()))) name[b] = t.desc.trim(); });
+    const ks = Object.keys(n).sort((a, b) => n[b] - n[a] || a.length - b.length || (a < b ? -1 : 1));
+    ks.forEach((k, i) => {
+      const w = k.split(' ');
+      for (let c = 1; c < w.length && !to[k]; c++) { const p = w.slice(0, c).join(' '); if (n[p] >= 2 && !UMUM.test(p)) to[k] = p; }   // "Astro galon" → "Astro"
+      if (!to[k] && w.length === 1 && !UMUM.test(k)) for (const p of ['ayam ', 'nasi ']) if (n[p + k]) { to[k] = p + k; break; }
+      if (!to[k]) { const p = ks.slice(0, i).find(x => near(x, k)); if (p) to[k] = p; }
+    });
+    GRPOF = DB;
+    return (GRP = { to, name });
+  }
+  // nama kelompok sebuah keterangan: "gocar dari kantor" → "Gocar"
+  function group(desc) {
+    const b = bare(desc), f = famOf(b); if (f) return f;
+    if (!DB) return desc;
+    const g = groups(); let k = b;
+    for (let i = 0; i < 4 && g.to[k]; i++) k = g.to[k];
+    return g.name[k] || desc;
+  }
 
   // ---------- Developer metadata (data app tersembunyi) ----------
   // lokasi: hl_members, hl_cat, hl_cids → spreadsheet; hl_log → tab Debt Tracker; hl_photo_A/B → tab Summary
@@ -503,7 +557,7 @@
     DB.tx.forEach((t, i) => {
       if (!t.desc || ADJ.test(t.desc) || !inP(t)) return;
       const amt = owed(t); if (amt <= 0) return;
-      const key = catKey(t.desc), p = places[key] || (places[key] = { name: t.desc, n: 0, total: 0 });
+      const key = group(t.desc), p = places[key] || (places[key] = { name: key, n: 0, total: 0 });
       p.n++; p.total += amt;
       const c = cat(t.desc), cc = cats[c] || (cats[c] = { total: 0, items: [] });
       const [, mm, dd] = t.date.split('-').map(Number);
@@ -538,7 +592,7 @@
       W.by[t.by].n++; W.by[t.by].t += amt;
       W.months[tm - 1] += amt; W.mN[tm - 1]++; W.dow[d.getDay()]++;
       days[t.date] = 1;
-      const k = catKey(t.desc), p = places[k] || (places[k] = { name: t.desc, n: 0, t: 0 }); p.n++; p.t += amt;
+      const k = group(t.desc), p = places[k] || (places[k] = { name: k, n: 0, t: 0 }); p.n++; p.t += amt;
       const c = cat(t.desc), cc = cats[c] || (cats[c] = { name: c, n: 0, t: 0 }); cc.n++; cc.t += amt;
       if (!W.big || amt > W.big.amt) W.big = { desc: t.desc, amt, by: t.by, date: t.date };
     });
@@ -829,7 +883,7 @@
   let LOCK = Promise.resolve();
   const locked = job => { const p = LOCK.then(job, job); LOCK = p.catch(() => {}); return p; };
   window.HL = {
-    peek,
+    peek, group,
     call: (fn, args) => { const f = FNS[fn]; if (!f) return Promise.reject(new Error('Perintah tidak dikenal: ' + fn));
       return fn === 'scanReceipt' ? f.apply(null, args || []) : locked(() => f.apply(null, args || [])); },
     // jalankan satu perintah di sheet lain lalu kembalikan sheet aktif

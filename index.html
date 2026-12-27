@@ -1322,13 +1322,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const CATS = [
     ['Makan & minum','restaurant','k-food', null],
     ['Transport','directions_car','k-car', /go ?car|gojek|go ?ride|grab|krl|mrt|lrt|taxi|taksi|bluebird|bensin|parkir|ojek|maxim|tol\b/i],
-    ['Belanja','shopping_bag','k-shop', /alfa|indomaret|astro|superindo|hypermart|natureline|avoskin|masker|galon|formula|shopee|tokopedia|lazada|guardian|watson|speedo|baju|kaos|celana|sepatu|sandal|uniqlo|h&m|zara|decathlon|sport|tas\b/i],
-    ['Hiburan','movie','k-fun', /cinepolis|xxi|cgv|bioskop|goldie|fun world|aquarium|popcorn|timezone|karaoke/i],
+    ['Belanja','shopping_bag','k-shop', /alfa|indomaret|astro|superindo|hypermart|natureline|avoskin|masker|galon|formula|shopee|tokopedia|lazada|guardian|watson|speedo|baju|kaos|jaket|nitori|ikea|miniso|celana|sepatu|sandal|uniqlo|h&m|zara|decathlon|sport|tas\b/i],
+    ['Hiburan','movie','k-fun', /cinepolis|xxi|cgv|bioskop|goldie|fun world|aquarium|popcorn|timezone|karaoke|netflix|spotify|disney/i],
     ['Olahraga','pool','k-sport', /renang|kolam|gym|fitness|futsal|badminton|bulu ?tangkis|yoga|pilates|padel|tenis|basket|lari\b/i],
     ['Kesehatan','medical_services','k-health', /apotek|apotik|kimia farma|k24|century|dokter|klinik|rumah sakit|\brs\b|obat|vitamin|halodoc|lab\b/i],
-    ['Lainnya','category','k-other', null]
+    ['Lainnya','category','k-other', /listrik|\bpln\b|pdam|pulsa|paket data|internet|wifi|indihome|laundry|\bkos(t|an)?\b/i]
   ];
-  const AUTO_ORDER = ['Transport','Olahraga','Kesehatan','Belanja','Hiburan'];   // sama dengan Stats.js
+  const AUTO_ORDER = ['Transport','Olahraga','Kesehatan','Belanja','Hiburan','Lainnya'];   // sama dengan Stats.js
   const ADJ = /^(Kelebihan bayar|Sisa pelunasan)\b/i;
   const catKey = d => String(d || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const catByName = n => CATS.find(c => c[0] === n);
@@ -2358,7 +2358,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function filterHist(){
     initHF();
-    HS.list = HS.all.filter(r => (!HS.q || r.desc.toLowerCase().includes(HS.q))
+    HS.list = HS.all.filter(r => (!HS.q || r.desc.toLowerCase().includes(HS.q) || HL.group(r.desc).toLowerCase().includes(HS.q))
       && (!HS.st || (HS.st === 'paid') === r.paid)
       && (!HS.by || r.by === HS.by)
       && (!HS.cat || catOf(r.desc)[0] === HS.cat));
