@@ -102,7 +102,7 @@ html.dk .nav .in{ filter:drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
 .addgrid b{ font-size:14px; font-weight:600; } .addgrid small{ font-size:12px; color:var(--on2); margin-top:-6px; }
 .k-dir{ background:var(--dimsoft); color:var(--dim); } .k-split{ background:var(--delsoft); color:var(--del); } .k-scan{ background:var(--brandsoft); color:var(--onbrandsoft); }
 
-.who .av, .split2l .av, .flow .av, .lg2 .av{ cursor:pointer; }
+.who .av, .split2l .av, .lg2 .av{ cursor:pointer; }
 .tagih{ display:flex; gap:12px; align-items:center; }
 .tagih .m{ flex:1; min-width:0; font-size:13px; color:var(--on2); }
 .tagih .m b{ display:block; font-size:15px; font-weight:600; color:var(--on); margin-bottom:2px; }

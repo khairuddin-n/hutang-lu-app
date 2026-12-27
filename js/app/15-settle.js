@@ -24,7 +24,7 @@ function setPay(d, fresh){
   P.total = Math.round(Math.abs(T));
   let c = 0;
   P.cum = [0].concat(P.rows.map(r => Math.round(c += (r.by !== P.payer ? r.amt : -r.amt))));
-  if (fresh){ P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
+  if (fresh){ P.print = view === 'pay'; P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
   renderPay();
 }
 
@@ -54,13 +54,13 @@ const setTyped = v => { P.typed = v ? fmtN(v) : ''; const x = $('payAmt'); if (x
 
 // Kerangka halaman Bayar. Bagian yang berubah saat mengetik digambar di paintPay(), jadi kolom nominal tidak ikut dibuat ulang.
 function renderPay(){
-  const body = $('payBody');
+  const body = $('payBody'), pr = P.print ? ' print' : ''; P.print = false;      // struk "tercetak" hanya saat halaman dibuka
   $('shareBtn').classList.toggle('hide', !P.payer);
   if (!P.payer){
     $('assistBtn').classList.add('hide');
     $('payTitle').textContent = 'Lunasi';
     const a = ME === 'B' ? 'B' : 'A';
-    body.innerHTML = `<section class="card zero"><span class="pair">${av(a, 40)}${av(other(a), 40)}</span><span class="stamp sm" style="animation:none">LUNAS</span></section>` + logCard();
+    body.innerHTML = `<div class="slot"></div><div class="paper pap z${pr}"><div class="wmb">${ROSE}</div><div class="fl">${av(a, 60)}${av(other(a), 60)}</div><span class="stamp">LUNAS</span></div>` + logCard();
     bindLog(); return;
   }
   const mine = P.payer === ME;      // aku yang bayar, atau aku yang menerima (tagih)
@@ -70,22 +70,25 @@ function renderPay(){
   $('assistBtn').innerHTML = P.assist ? `<span class="ms" aria-hidden="true" style="font-size:18px">close</span>Batal` : `<span class="ms" aria-hidden="true" style="font-size:18px">edit</span>Catat bayaran`;
   $('shareBtn').classList.toggle('hide', ro);
   body.innerHTML = `
-    <section class="card">
-      <div class="flow" role="img" aria-label="${esc(NAME(P.payer))} bayar ke ${esc(NAME(P.to))}, ${fmt(P.total)}">${av(P.payer, 40)}<span class="lane" aria-hidden="true"></span>${av(P.to, 40)}
-        <b class="n" style="margin:0 0 0 auto">${fmt(P.total)}</b></div>
-      <div class="help">${P.rows.length} transaksi</div>
-    </section>
-    ${ro ? `<button class="btn raised" id="billWa" style="width:100%;margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
+    <div class="slot"></div>
+    <div class="paper pap${pr}"><div class="wmb">${ROSE}</div>
+    <div class="fl" role="img" aria-label="${esc(NAME(P.payer))} bayar ke ${esc(NAME(P.to))}, ${fmt(P.total)}">${av(P.payer, 60)}<span class="lane" aria-hidden="true"></span>${av(P.to, 60)}</div>
+    <div class="amt n" style="font-size:min(46px, calc((100vw - 90px) / ${(fmt(P.total).length * .58).toFixed(2)}))">${fmt(P.total)}</div>
+    <div class="cnt">${P.rows.length} transaksi</div>
+    ${ro ? `<button class="btn fill" id="billWa" style="width:100%"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
+    <div class="tear"></div>
     <section class="card">
       <div class="inp big"><span class="pre">Rp</span><input id="payAmt" class="n" inputmode="none" enterkeyhint="done" autocomplete="off" data-calc placeholder="0" aria-label="Nominal transfer"></div>
       <div id="payPart"></div>
     </section>
     <div id="paySum"></div>
-    <button class="btn fill" id="payGo" style="width:100%;margin-bottom:12px"></button>`}
+    <button class="btn fill" id="payGo" style="width:100%"></button>`}
+    <div class="tear"></div>
     <section class="card">
       <div class="ch"><h2>Transaksi</h2></div>
       <div id="payList"></div>
     </section>
+    </div>
     ${logCard()}`;
 
   const inp = $('payAmt');

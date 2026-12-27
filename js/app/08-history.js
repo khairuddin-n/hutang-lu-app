@@ -61,7 +61,7 @@ function moreHist(){
       const [y, mm] = key.split('-').map(Number);
       const rowsM = HS.list.filter(x => (x.ym || x.raw.date.slice(0,7)) === key);
       const tot = rowsM.reduce((a, x) => a + (isNaN(+x.raw.H) ? 0 : (x.by==='B' ? x.raw.H : x.raw.I)), 0);
-      sec = document.createElement('section'); sec.className = 'card'; sec.dataset.k = key;
+      sec = document.createElement('section'); sec.className = 'card paper'; sec.dataset.k = key;
       sec.innerHTML = `<div class="mhead"><h2>${MONF[mm-1]} ${y}</h2><span class="n">${rowsM.length} transaksi · ${fmt(tot)}</span></div>`;
       box.appendChild(sec);
     }

@@ -8,7 +8,7 @@
   --fab-shadow:0 2px 6px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.12);
 }
 html.dk{
-    --page:#12110F; --card:#1C1A17; --tile:#26231F; --line:#2E2A25; --on:#EFEAE2; --on2:#A9A196; --outline:#4E483F;
+    --page:#12110F; --card:#221F1C; --tile:#312D29; --line:#37322D; --on:#EFEAE2; --on2:#A9A196; --outline:#4E483F;
     --brand:#0B3D37; --acc:#4DB6A8; --accl:#80CBC4; --pri:#4DB6A8; --onpri:#00201C; --onbrand:#E6F7F4; --brandsoft:#16332F; --onbrandsoft:#A7E3D8;
     --dim:#A5B0F0; --dimsoft:#23284A; --del:#FFAB85; --delsoft:#3B2418;
     --red:#F28B82; --redsoft:#3A1C1A; --green:#81C995; --greensoft:#16301F; --warn:#FDD663;

@@ -57,7 +57,7 @@ function barChart(s){
   const avgY = y(s.avg);
   return `<svg class="sch" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Grafik ${s.all ? 'per bulan' : 'harian'}">
     ${grid}
-    ${s.avg > 0 ? `<line x1="0" x2="${W - R + 4}" y1="${avgY.toFixed(1)}" y2="${avgY.toFixed(1)}" style="stroke:var(--brand)" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>` : ''}
+    ${s.avg > 0 ? `<line x1="0" x2="${W - R + 4}" y1="${avgY.toFixed(1)}" y2="${avgY.toFixed(1)}" style="stroke:var(--pri)" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>` : ''}
     ${s.bars.map((b, i) => { const cx = L + (i + .5) * cw, x = cx - bw / 2, tot = b.del + b.dim; let yy = H;
       const segs = tot ? pp.map((p, j) => { const h = val(b, p) / top * H; if (h <= 0) return ''; yy -= h;
         const isTop = pp.slice(j + 1).every(q => !val(b, q));
@@ -153,7 +153,7 @@ function renderStats(s){
   const WD = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'], wmax = Math.max(...s.wd), wtop = wmax > 0 ? s.wd.indexOf(wmax) : -1;
   const P = s.path, h = s.habit;
   $('statsBody').innerHTML = `
-    <section class="card">
+    <section class="sth gh bleed edge">${ROSE}
       <div class="ch"><h2>Total talangan</h2>${!s.all && pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
       <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
       ${ct > 0 ? `<div class="split2">${pp.map(k => `<i class="bg-${k}" style="width:${share(k)/ct*100}%"></i>`).join('')}</div>

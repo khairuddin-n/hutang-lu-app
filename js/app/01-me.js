@@ -52,6 +52,7 @@ document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connect
 ['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { loadOff = false; paintStale(); }));
 // gagal muat & belum ada cache: jangan skeleton selamanya
 // ---------- Hiasan hero & nav ----------
+const ROSE = '<svg class="wm" aria-hidden="true"><use href="#roseS"/></svg>';
 // garis ukir (guilloche) seperti di uang kertas; dihitung sekali saat app dibuka
 (() => {
   const T = Math.PI * 2, f = n => n.toFixed(1), svg = (cls, inner, box) => { const d = document.createElement('div');
@@ -63,8 +64,11 @@ document.getElementById('stale').onclick = () => { if (NEED_AUTH) return connect
       r += (i ? 'L' : 'M') + f(145 + q * Math.cos(t)) + ' ' + f(145 + q * Math.sin(t));
     }
   });
-  for (let j = -1; j < 20; j++) for (let x = 0; x <= 390; x += 5)
-    w += (x ? 'L' : 'M') + x + ' ' + f(8 + j * 16 + 16 * Math.sin(T * x / 195 + j * .42) * Math.cos(T * x / 390));
+  for (let j = -1; j < 22; j++) for (let x = 0; x <= 390; x += 5)      // berulang mulus tiap 390 × 320
+    w += (x ? 'L' : 'M') + x + ' ' + f(8 + j * 16 + 16 * Math.sin(T * x / 195 + j * T / 10) * Math.cos(T * x / 390));
+  // dipakai ulang: --wave (mask, warnanya ikut tema) dan simbol roset (ROSE)
+  document.documentElement.style.setProperty('--wave', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="390" height="320"><path d="${w}" fill="none" stroke="#000" stroke-width=".7"/></svg>`)}")`);
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="roseS" viewBox="0 0 290 290" overflow="visible"><path d="${r}" vector-effect="non-scaling-stroke"/></symbol></svg>`);
   const hero = document.querySelector('.hero');
   hero.prepend(svg('wave', `<defs><pattern id="gw" width="390" height="320" patternUnits="userSpaceOnUse"><path d="${w}"/></pattern></defs><rect width="100%" height="100%" fill="url(#gw)"/>`));
   hero.querySelector('.hrow .r').prepend(svg('rose', `<path d="${r}"/>`, '0 0 290 290'));
@@ -112,7 +116,7 @@ function setMembers(list){
 $('meBtn').onclick = () => openSettings();
 // tap avatar di beranda, halaman Bayar, statistik → lihat foto (avatar di dalam baris transaksi tidak ikut)
 document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('.who .av, .split2l .av, .flow .av, .lg2 .av');
+  const a = e.target.closest && e.target.closest('.who .av, .split2l .av, .pap .fl .av, .lg2 .av');
   if (!a) return;
   e.stopPropagation();
   openPhoto(a.classList.contains('A') ? 'A' : 'B');

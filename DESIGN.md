@@ -62,3 +62,9 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Search on top, then one chip per filter type: Status ▾ · Dibayar ▾ · Kategori ▾. Tapping a chip opens a bottom sheet of options (icon + label, ✓ on the current one, first option = "Semua …").
 - An active chip shows its value with × (Dibayar shows only the person's avatar); active chips may shrink with an ellipsis so the row never needs horizontal scrolling. With any filter active a round × at the start clears all.
 
+## Paper system (3.3.0)
+- One rule for every page: an engraved header in `--brand` (`.gh`, waves from `--wave`, colored by `--onbrand`), and calm paper content below it. Lists are receipts (`.paper`): dashed separators and a jagged bottom drawn by `::after`, never by a mask on a long element.
+- At most one rosette (`ROSE` / `.wm`) per page, and never behind a list, a chart or an input.
+- Statistik: the total sits in the header; chart cards stay plain so numbers read well.
+- Catat: one slip (`.slip`) whose sections are split by tear lines. Lunasi: a receipt (`.pap`) printed from a slot (`.slot`) once per visit; settled = short receipt with the LUNAS stamp.
+- `.bleed` stretches the header past the 600px column; `.edge` adds the scalloped bottom.

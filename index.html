@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/paper.css">
 </head>
 <body>
 <div class="snack" id="snack" role="status"></div>
@@ -55,10 +56,10 @@
     </div><div class="r"><div class="who" id="who"><div class="sk"></div><div class="sk"></div></div></div></div>
   </div></div>
   <div class="wrap main">
-    <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div></button>
+    <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div><span class="ms go" aria-hidden="true">chevron_right</span></button>
     <section class="card hide badrows" id="badRows"></section>
     <section class="card hide" id="monthCard"></section>
-    <section class="card">
+    <section class="card paper">
       <div class="ch"><h2>Terakhir</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
       <div id="recentList"><div class="empty">Memuat…</div></div>
     </section>
@@ -69,8 +70,8 @@
 <!-- ============ RIWAYAT ============ -->
 <div class="hide" id="vHist">
   <div class="wrap">
-    <header class="topbar"><h1 style="margin-left:16px">Riwayat</h1><span id="histCount" style="font-size:13px;color:var(--on2);padding-right:12px"></span></header>
-    <div class="hbar">
+    <header class="topbar gh bleed"><h1 style="margin-left:16px">Riwayat</h1><span id="histCount" style="font-size:13px;padding-right:12px"></span></header>
+    <div class="hbar gh bleed edge">
       <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">search</span><input id="hq" type="search" autocomplete="off" placeholder="Cari transaksi"></div>
       <div class="chips" id="hf"></div>
     </div>
@@ -83,7 +84,7 @@
 <!-- ============ STATISTIK ============ -->
 <div class="hide" id="vStats">
   <div class="wrap">
-    <div class="stickhd">
+    <div class="stickhd gh bleed edge">
       <header class="topbar"><h1 style="margin-left:16px">Statistik</h1><button class="ib" id="wrBtn" aria-label="Wrapped"><span class="ms" aria-hidden="true">auto_awesome</span></button></header>
       <!-- periode: ‹ [November 2026 ▾] ›  — ketuk nama periode untuk memilih tahun & bulan atau Semua waktu -->
       <div class="pbar">
@@ -112,11 +113,12 @@
 </div>
 <div class="hide" id="vForm">
   <div class="wrap">
-    <header class="topbar">
+    <header class="topbar gh bleed">
       <button class="ib" id="closeForm" aria-label="Tutup"><span class="ms" aria-hidden="true">close</span></button>
       <h1 id="formTitle">Catat</h1>
       <button type="button" class="scanhd hide" id="scanBtn" aria-label="Scan struk"><span class="ms" aria-hidden="true">document_scanner</span></button>
     </header>
+    <div class="gz gh bleed edge"></div>
     <div style="padding:4px 16px 0">
       <div class="payer" id="by" role="group" aria-label="Yang bayar">
         <button data-v="A"><span class="av A" style="width:32px;height:32px;font-size:13px">A</span>A</button>
@@ -131,6 +133,7 @@
       <!-- SCAN STRUK: paling atas karena mengisi semua kolom sekaligus -->
       <div class="scanst hide" id="scanStat" role="status" style="margin:0 4px 12px"></div>
 
+      <div class="paper slip">
       <section class="card">
         <div class="lbl"><label for="desc">Keterangan</label></div>
         <div class="inp"><span class="ms" aria-hidden="true" style="color:var(--on2);font-size:20px">sell</span><input id="desc" autocomplete="off" enterkeyhint="next" placeholder="Bubur, Gofood…"></div>
@@ -173,6 +176,7 @@
           <label class="chip dpick" id="dpick"><span class="ms" aria-hidden="true" style="font-size:18px">calendar_month</span><span id="dpickT">Tanggal lain</span><input type="date" id="date" aria-label="Pilih tanggal lain"></label>
         </div>
       </section>
+      </div>
 
       <div style="height:100px"></div>
     </div>
@@ -186,11 +190,12 @@
 <!-- ============ PELUNASAN ============ -->
 <div class="hide" id="vPay">
   <div class="wrap">
-    <header class="topbar">
+    <header class="topbar gh bleed">
       <h1 style="margin-left:16px" id="payTitle">Bayar</h1>
       <button class="chip hide" id="assistBtn" style="margin-right:4px"></button>
       <button class="ib hide" id="shareBtn" aria-label="Bagikan ke WhatsApp"><span class="ms" aria-hidden="true">share</span></button>
     </header>
+    <div class="gz gh bleed edge"></div>
     <div style="padding:4px 16px 0" id="payBody"><section class="card"><div class="empty">Memuat…</div></section></div>
     <div style="height:110px"></div>
   </div>
@@ -219,6 +224,7 @@
 
 <!-- Sheet profil & pengaturan -->
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="Profil dan pengaturan"><div class="in" tabindex="-1">
+  <div class="setb gh edge" aria-hidden="true"></div>
   <div class="grab"></div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="stAv"></span><b id="stName" style="font-size:17px;font-weight:600"></b></div>
   <div class="act">

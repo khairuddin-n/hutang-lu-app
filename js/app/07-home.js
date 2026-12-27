@@ -40,7 +40,7 @@ function renderInfo(info){
   $('monthCard').classList.toggle('hide', !m);
   if (m){
     const chg = m.prev ? m.total / m.prev - 1 : 0;
-    $('monthCard').innerHTML = `<button class="mcard">
+    $('monthCard').innerHTML = `${ROSE}<button class="mcard">
       <div class="m"><div style="font-size:13px;color:var(--on2)">Talangan bulan ini</div>
         <div class="v n">${fmt(m.total)}</div>
         <div class="t2 n">${m.n} transaksi${m.prev ? ` · <span class="${chg>0?'up':'down'}">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}%</span>` : ''}</div></div>
