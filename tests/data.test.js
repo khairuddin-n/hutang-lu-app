@@ -70,3 +70,12 @@ test('peek: riwayat, statistik, dan pelunasan dihitung dari salinan tanpa memuat
   assert.strictEqual(HL.peek('getSettle', []).data.rows.length, 1);
   assert.strictEqual(HL.peek('addEntry', [{}]), null);
 });
+
+test('tulisan berbeda dengan maksud sama dihitung satu kelompok', async () => {
+  const d = ['Gocar', 'Gocar pulang', 'Go car dari kantor', 'gocar malam', 'Naspad', 'Nasi Padang Sederhana', 'Sate', 'Sate Padang', 'Ayam', 'Ayam', 'Ayam Hainan', 'Toko Maju', 'Toko Maju', 'Toko Maju - Blok A', 'Martabakku', 'Pizza Napoli', 'Pizza Napolli', 'ALFAMIDI', 'Alfamidi'];
+  const { HLG } = makeSheet({ rows: d.map((x, i) => row(daysAgo(0), x, B, 1000 + i)) });
+  const HL = loadApp(HLG); await HL.call('getInfo', []);
+  assert.deepStrictEqual(d.map(HL.group), ['Gocar', 'Gocar', 'Gocar', 'Gocar', 'Nasi padang', 'Nasi padang', 'Sate', 'Sate', 'Ayam', 'Ayam', 'Ayam Hainan', 'Toko Maju', 'Toko Maju', 'Toko Maju', 'Martabakku', 'Pizza Napoli', 'Pizza Napoli', 'Alfamidi', 'Alfamidi']);
+  const s = await HL.call('getStats', ['all']);
+  assert.strictEqual(s.places[0].name, 'Gocar'); assert.strictEqual(s.places[0].n, 4);
+});

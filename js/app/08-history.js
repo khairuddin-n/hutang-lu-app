@@ -40,7 +40,7 @@ function loadHist(bg){
 }
 function filterHist(){
   initHF();
-  HS.list = HS.all.filter(r => (!HS.q || r.desc.toLowerCase().includes(HS.q))
+  HS.list = HS.all.filter(r => (!HS.q || r.desc.toLowerCase().includes(HS.q) || HL.group(r.desc).toLowerCase().includes(HS.q))
     && (!HS.st || (HS.st === 'paid') === r.paid)
     && (!HS.by || r.by === HS.by)
     && (!HS.cat || catOf(r.desc)[0] === HS.cat));
