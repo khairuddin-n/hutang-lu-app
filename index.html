@@ -173,8 +173,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .guil.rose{ z-index:-1; left:50%; top:50%; width:290px; height:290px; margin:-145px 0 0 -145px; animation:rose 1.1s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes rose{ from{ transform:rotate(-24deg) scale(.92); opacity:0; } }
   .hrow{ display:flex; align-items:center; padding:8px 24px 0 0; } .hrow .l{ flex:1; min-width:0; } .hrow .r{ position:relative; flex:none; }
-  .hero::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:9px; z-index:2; pointer-events:none;
-    background:radial-gradient(circle at 7px 9px, var(--page) 5.5px, transparent 6px) 0 0/14px 9px repeat-x; }
+  .hero::after{ content:''; position:absolute; left:0; right:0; bottom:-7px; height:16px; z-index:2; pointer-events:none;      /* ubin 16px berisi lingkaran utuh, separuh bawah terpotong: tanpa garis tipis di sambungan */
+    background:radial-gradient(circle at 7px 9px, var(--page) 5.5px, transparent 6px) 0 0/14px 16px repeat-x; }
   .hero .bar{ display:flex; align-items:center; gap:8px; height:60px; padding:0 8px 0 20px; }
   .hero .bar h1{ margin:0; flex:1; font:700 19px/1 var(--display); letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
   .hero .bar h1 i{ width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16); display:grid; place-items:center; font-style:normal; }
@@ -676,7 +676,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   @media (prefers-reduced-motion: reduce){ .kpad, .savebar{ transition:none; } }
   /* ---------- Kertas berharga: kepala halaman hijau berukir, isi kertas struk ---------- */
   /* garis ukir samar di latar halaman (diam, tidak ikut bergulir); bentuknya --wave dari guilloche() */
-  body{ background:none; }
+  body{ background:none; overflow-x:clip; }      /* clip (bukan hidden): tidak membuat wadah gulir, tapi hiasan tidak bisa melebarkan halaman */
   body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:var(--pri); opacity:.085; -webkit-mask:var(--wave) 50% 0/390px 320px; mask:var(--wave) 50% 0/390px 320px; }
   span.av b{ color:inherit !important; font:700 1em/1 var(--display) !important; letter-spacing:0 !important; }
   /* kepala hijau; .bleed = selebar layar walau isinya dibatasi 600px */
@@ -684,13 +684,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .gh::before{ content:''; position:absolute; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; pointer-events:none; background:var(--onbrand); opacity:.2; -webkit-mask:var(--wave) 50% var(--wy, 0)/390px 320px; mask:var(--wave) 50% var(--wy, 0)/390px 320px; }
   .gh > *{ position:relative; } .gh :focus-visible{ outline-color:var(--onbrand); }
   .gh.bleed{ box-shadow:0 0 0 100vmax var(--brand); clip-path:inset(0 -100vmax); }
-  .gh.edge::after{ content:''; position:absolute; bottom:0; left:calc(50% - 50vw); width:100vw; height:9px; pointer-events:none; background:radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 9px repeat-x; }
-  .gh.edge.bleed{ clip-path:inset(0 -100vmax 1px); } #vStats:has(.sth) .stickhd{ clip-path:inset(0 -100vmax); }
+  .gh.edge::after{ content:''; position:absolute; bottom:-7px; left:calc(50% - 50vw); width:100vw; height:16px; pointer-events:none; background:radial-gradient(circle at 7px 9px, var(--edge, var(--page)) 5.5px, transparent 6px) 0 0/14px 16px repeat-x; }
+  .gh.edge:not(.bleed){ clip-path:inset(0); }
   html.dk .gh::before{ opacity:.15; }
   .gz{ position:relative; height:116px; margin-bottom:-116px; --wy:-60px; } .gz + *{ position:relative; }
   /* kertas struk: ujung bawah bergerigi (gigi digambar di bawah kartu, tanpa mask supaya gulir tetap ringan) */
   .paper{ position:relative; background:var(--card); border-radius:20px 20px 0 0; box-shadow:none; padding:16px 16px 18px; margin-bottom:21px; }
-  .paper::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; pointer-events:none; background:conic-gradient(from -45deg at 50% 100%, var(--card) 90deg, transparent 0) 0 0/14px 8px round; filter:drop-shadow(0 1.5px 1px rgba(60,40,20,.09)); }
+  .paper::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:8px; pointer-events:none; background:conic-gradient(from -45deg at 50% 100%, var(--card) 90deg, transparent 0) 0 0/14px 8px round; filter:drop-shadow(0 1.5px 1px rgba(60,40,20,.09)); clip-path:inset(0 0 -4px); }
   .paper .tx + .tx, .paper .ur + .ur{ border-top:1.5px dashed var(--line); }
   .paper .mhead > *{ white-space:nowrap; } .paper .mhead{ gap:6px; padding-bottom:12px; border-bottom:2px dashed var(--outline); }
   .wm{ position:absolute; overflow:visible; pointer-events:none; fill:none; stroke:var(--pri); stroke-width:.65; opacity:.16; } .gh .wm{ position:absolute; stroke:var(--onbrand); opacity:.2; }
@@ -710,7 +710,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   /* Statistik */
   .stickhd .topbar{ background:none; } .pbar .pbtn, .pbar .pbtn .ms{ color:var(--onbrand); }
   .sth{ position:relative; margin:0 -16px 14px; padding:8px 20px 34px; --wy:-112px; } .sth h2{ margin:0; font-size:16px; font-weight:700; } .sth .ch span, .sth .split2l, .sth .split2l b, .sth .t2{ color:inherit; }
-  .sth .wm{ width:240px; height:240px; right:-70px; top:-50px; } .sth .split2{ height:12px; border-radius:7px; border:2px solid var(--onbrand); background:none; } .sth .split2l .av{ box-shadow:0 0 0 1.5px var(--onbrand); }
+  .sth .wmb{ position:absolute; right:0; top:0; bottom:0; width:200px; overflow:hidden; } .sth .wm{ width:240px; height:240px; right:-70px; top:-50px; } .sth .split2{ height:12px; border-radius:7px; border:2px solid var(--onbrand); background:none; } .sth .split2l .av{ box-shadow:0 0 0 1.5px var(--onbrand); }
   #vStats:not(:has(.sth)) .stickhd{ padding-bottom:22px; margin-bottom:12px; } .stickhd.edge::after{ display:none; } #vStats:not(:has(.sth)) .stickhd.edge::after{ display:block; }
   /* Catat */
   #vForm .payer button{ border-color:transparent; color:var(--onbrand); } #vForm .payer button.on{ background:var(--card); color:var(--on); } html.dk #vForm .payer button.on{ background:var(--onbrand); color:var(--brand); }
@@ -725,7 +725,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #payBody > .card{ margin-left:8px; margin-right:8px; } #vPay .topbar .chip{ color:inherit; background:transparent; border-color:color-mix(in srgb, var(--onbrand) 45%, transparent); }
   .slot{ position:relative; height:12px; border-radius:6px; margin:2px -4px 0; background:color-mix(in srgb, var(--brand) 48%, #000); box-shadow:inset 0 2px 3px rgba(0,0,0,.45), 0 1px 0 color-mix(in srgb, var(--onbrand) 30%, transparent); }
   .pap{ margin:-6px 8px 23px; padding:26px 18px 18px; border-radius:0; } .pap::before{ content:''; position:absolute; left:0; right:0; top:0; height:14px; background:linear-gradient(rgba(0,0,0,.2), transparent); }
-  .pap.print{ animation:print .7s cubic-bezier(.25,.7,.3,1) both; } @keyframes print{ from{ transform:translateY(-150px); clip-path:inset(150px 0 100% 0); } to{ transform:none; clip-path:inset(0 0 -12px 0); } }
+  /* seperti printer struk: ujung bergerigi keluar dulu, turun baris demi baris dengan jeda pendek. --o = bagian yang masih di dalam mesin */
+  @property --o{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+  .pap.print{ transform:translateY(calc(var(--o) * -1)); clip-path:inset(var(--o) -12px -12px); animation:print 3s linear both; } .pap.print.quick{ animation-duration:.9s; }
+  @keyframes print{ 0%, 5%{ --o:100%; } 20%{ --o:80%; } 25%{ --o:80%; } 40%{ --o:59%; } 45%{ --o:59%; } 60%{ --o:38%; } 65%{ --o:38%; } 80%{ --o:17%; } 85%{ --o:17%; } 100%{ --o:0%; } }
   .pap .wmb{ position:absolute; left:0; right:0; top:0; height:min(216px, 100%); overflow:hidden; } .pap .wm{ width:300px; height:300px; left:50%; margin-left:-150px; top:-52px; } .pap > *{ position:relative; } .pap > .wmb{ position:absolute; }
   .pap .fl{ display:flex; align-items:center; justify-content:center; gap:16px; } .pap .fl .av{ cursor:pointer; box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in srgb, var(--pri) 45%, transparent); }
   .pap .fl .lane{ width:64px; height:2px; color:var(--pri); background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); position:relative; } .pap .fl .lane::after{ content:''; position:absolute; right:-3px; top:-5px; border:6px solid transparent; border-left:8px solid currentColor; border-right:0; }
@@ -1201,7 +1204,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function bkRemove(sid){
     const cur = store.get('hl_sid');
-    store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid);
+    store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid, 'hl_db');
     if (sid !== cur) { snack('Sheet dihapus dari app'); return openBooks(); }
     bkClear(); closeSheet();
     const next = bkList()[0];
@@ -1706,7 +1709,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const so = $('stOut'), t = so.querySelector('.m').firstChild;
     if (!so.classList.contains('arm')) { so.classList.add('arm'); t.textContent = Q.length ? `Yakin? ${Q.length} catatan offline ikut hilang` : 'Yakin keluar?'; return; }
     HLG.signOut(); bkForgetAll();
-    store.del('hl_faces', 'hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
+    store.del('hl_db', 'hl_faces', 'hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'hl_email', 'hl_gname', 'hl_join', 'hl_gemini', 'hl_gem_model', 'hl_gem_models', 'hl_gem_model2', 'hl_gem_models2');
     location.replace(location.pathname);
   };
   // buang cache tampilan app lalu muat ulang dari internet
@@ -2100,7 +2103,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       $('monthCard').querySelector('button').onclick = () => setView('stats');
     }
     histStale = true; payStale = true;
-    if (view === 'hist') loadHist();          // misalnya habis hapus dari tab Riwayat
+    if (view === 'hist') loadHist(true);          // misalnya habis hapus dari tab Riwayat
+    if (view === 'stats' && S) loadStats(S.ym, true);
+    if (view === 'pay') loadPay(true);
     renderSuggest();
   }
 
@@ -2181,11 +2186,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   initHF();
   $('hq').oninput = () => { clearTimeout(HS.t); HS.t = setTimeout(() => { HS.q = $('hq').value.trim().toLowerCase(); filterHist(); }, 200); };
 
-  function loadHist(){
-    $('histList').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
-    API.run.withSuccessHandler(rows => { HS.all = rows || []; histStale = false; filterHist(); })
-      .withFailureHandler(e => errCard($('histList'), e, loadHist))
-      .getHistory();
+  function loadHist(bg){
+    swr('getHistory', [], (rows, bg) => { const n = bg ? HS.shown : 0, y = window.scrollY; HS.all = rows || []; histStale = false; filterHist();
+        if (n > HS.shown) { while (HS.shown < Math.min(n, HS.list.length)) moreHist(); } if (bg) window.scrollTo(0, y); },
+      () => { $('histList').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
+      e => errCard($('histList'), e, () => loadHist()), bg);
   }
   function filterHist(){
     initHF();
@@ -2545,15 +2550,30 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       .addEntry(payload);
   }
 
+  // ---------- Tampilkan dulu dari data di HP, perbarui di belakang ----------
+  // Riwayat, Statistik, dan Lunasi dihitung dari salinan sheet terakhir (HL.peek), jadi langsung tampil tanpa menunggu internet.
+  // Salinan > 1 menit: ambil yang baru di belakang, gambar ulang hanya kalau isinya berubah. bg = penyegaran, bukan dibuka pengguna.
+  const SEEN = {}, SEQ = {};
+  function swr(fn, args, draw, wait, fail, bg){
+    const id = SEQ[fn] = (SEQ[fn] || 0) + 1, key = d => JSON.stringify([args, d]), p = HL.peek && HL.peek(fn, args);
+    if (p) {
+      const k = key(p.data);
+      if (!bg || SEEN[fn] !== k) { SEEN[fn] = k; draw(p.data, bg); }
+      if (Date.now() - p.at < 60000 || infoLoading) return;      // sedang memuat info: renderInfo() yang menyegarkan
+    } else if (!bg) wait();
+    API.run.withSuccessHandler(d => { if (id !== SEQ[fn]) return; const k = key(d); if ((p || bg) && SEEN[fn] === k) return; SEEN[fn] = k; draw(d, !!p || bg); })
+      .withFailureHandler(e => { if (id !== SEQ[fn]) return; if (isAuth(e)) needAuth(); if (!p && !bg) fail(e); })[fn](...args);
+  }
+
   // ---------- Statistik ----------
   const CAT_ICON = Object.fromEntries(CATS.map(c => [c[0], [c[1], c[2]]]));
   let statsMonth = '';     // bulan terakhir yang dilihat, untuk kembali dari "Semua"
-  function loadStats(ym){
-    $('statsBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
-    API.run
-      .withSuccessHandler(s=>{ statsStale=false; S=s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); })
-      .withFailureHandler(e => errCard($('statsBody'), e, () => loadStats(ym)))
-      .getStats(ym || '');
+  function loadStats(ym, bg){
+    swr('getStats', [ym || ''], s => { statsStale = false; S = s; if (!s.all && s.ym) statsMonth = s.ym; renderStats(s); },
+      () => {      // belum ada salinan di HP: kerangka dengan bentuk yang sama, supaya kepala halaman tidak melompat
+        const d = new Date(); if (!S) $('mTitle').textContent = MONF[d.getMonth()] + ' ' + d.getFullYear();
+        $('statsBody').innerHTML = '<section class="sth gh bleed edge"><div class="ch"><h2>Total talangan</h2></div><div class="sk" style="width:190px;height:35px;margin:2px 0 14px"></div><div class="sk" style="height:12px"></div><div class="sk" style="width:120px;height:20px;margin-top:8px"></div></section><section class="card"><div class="empty">Memuat…</div></section>';
+      }, e => errCard($('statsBody'), e, () => loadStats(ym)), bg);
   }
   // Pilih periode: lembar bawah berisi tahun (‹ 2026 ›), 12 bulan (bulan tanpa data redup), dan Semua waktu
   const PER = { months: [], y: 0 };
@@ -2700,7 +2720,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const WD = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'], wmax = Math.max(...s.wd), wtop = wmax > 0 ? s.wd.indexOf(wmax) : -1;
     const P = s.path, h = s.habit;
     $('statsBody').innerHTML = `
-      <section class="sth gh bleed edge">${ROSE}
+      <section class="sth gh bleed edge"><div class="wmb">${ROSE}</div>
         <div class="ch"><h2>Total talangan</h2>${!s.all && pt ? `<span class="n">${chg>0?'▲':'▼'} ${Math.abs(Math.round(chg*100))}% vs ${esc(p.label)}</span>` : ''}</div>
         <div class="n" style="font:800 32px/1.1 var(--display);letter-spacing:-.02em;margin:2px 0 14px">${fmt(ct)}</div>
         ${ct > 0 ? `<div class="split2">${pp.map(k => `<i class="bg-${k}" style="width:${share(k)/ct*100}%"></i>`).join('')}</div>
@@ -2886,17 +2906,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const P = { rows: [], log: [], payer: null, to: null, total: 0, cum: [0], k: 0, amount: 0, typed: '' };
   $('payBtn').onclick = () => setView('pay');
 
-  function loadPay(){
-    $('payBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>';
-    API.run.withSuccessHandler(d => setPay(d, true)).withFailureHandler(e => errCard($('payBody'), e, loadPay)).getSettle();
+  function loadPay(bg){
+    swr('getSettle', [], (d, bg) => {
+        if (bg && (P.partial || P.assist || kpEl || document.querySelector('#payGo.arm, #payGo:disabled'))) { payStale = true; return; }      // sedang diisi: jangan diganti di tengah jalan
+        setPay(d, true, bg); },
+      () => { $('payBody').innerHTML = '<section class="card"><div class="empty">Memuat…</div></section>'; },
+      e => errCard($('payBody'), e, () => loadPay()), bg);
   }
+
+  // ketuk layar = struk langsung keluar semua, tidak perlu menunggu
+  $('vPay').addEventListener('pointerdown', () => { const x = document.querySelector('.pap.print'); if (x) x.classList.remove('print'); });
 
   $('assistBtn').onclick = () => {
     P.assist = !P.assist;
     if (P.assist){ P.k = P.rows.length; P.amount = P.total; P.typed = fmtN(P.total); }
     renderPay(); window.scrollTo(0, 0);
   };
-  function setPay(d, fresh){
+  function setPay(d, fresh, bg){
     payStale = false;
     if (fresh) P.assist = false;
     P.rows = d.rows || []; P.log = d.log || [];
@@ -2906,7 +2932,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     P.total = Math.round(Math.abs(T));
     let c = 0;
     P.cum = [0].concat(P.rows.map(r => Math.round(c += (r.by !== P.payer ? r.amt : -r.amt))));
-    if (fresh){ P.print = view === 'pay'; P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
+    if (fresh){ P.print = view === 'pay' && !bg; P.all = false; P.partial = false; P.k = P.rows.length; P.amount = P.total; P.typed = P.total ? fmtN(P.total) : ''; }
     renderPay();
   }
 
@@ -2936,7 +2962,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // Kerangka halaman Bayar. Bagian yang berubah saat mengetik digambar di paintPay(), jadi kolom nominal tidak ikut dibuat ulang.
   function renderPay(){
-    const body = $('payBody'), pr = P.print ? ' print' : ''; P.print = false;      // struk "tercetak" hanya saat halaman dibuka
+    const body = $('payBody'), pr = !P.print ? '' : P.printed ? ' print quick' : ' print';      // struk tercetak saat halaman dibuka: pelan sekali per buka app, sesudahnya cepat
+    if (P.print) P.printed = true; P.print = false;
     $('shareBtn').classList.toggle('hide', !P.payer);
     if (!P.payer){
       $('assistBtn').classList.add('hide');

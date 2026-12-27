@@ -20,6 +20,25 @@
   let SID = null, DB = null, META = null, ME = '';
   try { SID = localStorage.getItem('hl_sid'); } catch (e) {}
 
+  // Salinan terakhir sheet aktif, juga di HP (hl_db): dipakai HL.peek untuk menampilkan halaman tanpa menunggu internet.
+  // Hanya untuk dibaca; semua perubahan tetap memuat sheet dulu lewat load().
+  let SNAP = null, OTHER = false;
+  try { const x = JSON.parse(localStorage.getItem('hl_db') || 'null'); if (x && x.sid && x.DB && x.META) SNAP = x; } catch (e) {}
+  const SNAP_MD = ['hl_cat', 'hl_log', 'hl_pays', 'hl_members'];
+  function snap() {
+    if (OTHER) return;
+    const m = {}; SNAP_MD.forEach(k => { if (META.md[k]) m[k] = META.md[k]; });
+    SNAP = { sid: SID, at: Date.now(), DB, META: { title: META.title, tabs: META.tabs, md: m } };
+    try { localStorage.setItem('hl_db', JSON.stringify(SNAP)); } catch (e) { try { localStorage.removeItem('hl_db'); } catch (x) {} }
+  }
+  function peek(fn, args) {
+    const f = PEEK[fn]; if (!f || !SNAP || !SID || SNAP.sid !== SID) return null;
+    const keep = [DB, META]; DB = SNAP.DB; META = SNAP.META;
+    try { return { data: f.apply(null, args || []), at: SNAP.at }; } catch (e) { return null; } finally { DB = keep[0]; META = keep[1]; }
+  }
+  // baca saja: kalau sheet baru saja dimuat (panggilan sebelumnya di antrean), tidak perlu mengunduh lagi
+  const loadRead = () => (SNAP && DB && SNAP.DB === DB && SNAP.sid === SID && Date.now() - SNAP.at < 5000 ? Promise.resolve(DB) : load());
+
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const num = v => (typeof v === 'number' ? v : parseFloat(String(v || '').replace(',', '.')) || 0);
   const r2 = v => Math.round(v * 100) / 100;
@@ -143,6 +162,7 @@
                 D: num(x[3]), E: num(x[4]), F: num(x[5]), G: num(x[6]), H: num(x[7]), I: num(x[8]), paid: String(x[9] || '').trim() !== '' });
     });
     DB = { names, tx, last, bad, gridRows: META.tabs[TAB].rows };
+    snap();
     return DB;
   }
 
@@ -296,7 +316,8 @@
     return { info: info() };
   }
   async function getInfo() { await load(); return info(); }
-  async function getHistory() { await load(); return DB.tx.slice().reverse().map(txRow); }
+  const histData = () => DB.tx.slice().reverse().map(txRow);
+  async function getHistory() { await loadRead(); return histData(); }
 
   // ---------- Kategori manual (per keterangan) ----------
   function setCatMap(desc, name) {
@@ -329,7 +350,7 @@
                when: x.t ? label(isoOf(new Date(x.t))) : '', undo: x.id === lastId }; });
     return { rows, log };
   }
-  async function getSettle() { await load(); return settleData(); }
+  async function getSettle() { await loadRead(); return settleData(); }
   async function settle(p) {
     await load();
     if (!p || (p.payer !== 'A' && p.payer !== 'B')) throw new Error('Pembayar tidak valid');
@@ -402,8 +423,8 @@
     }
     return { list, since };
   }
-  async function getStats(ym) {
-    await load();
+  async function getStats(ym) { await loadRead(); return statsData(ym); }
+  function statsData(ym) {
     const today = new Date(), now = todayIso(), ALL = ym === 'all';
     const sel = ALL ? ymOf(today) : /^\d{4}-\d{2}$/.test(ym || '') ? ym : ymOf(today);
     const [sy, sm] = sel.split('-').map(Number);
@@ -803,17 +824,19 @@
   }
 
   const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, settle, undoSettle, scanReceipt };
+  const PEEK = { getHistory: histData, getStats: statsData, getSettle: settleData };
   // panggilan ke sheet dijalankan bergiliran, supaya callOn (sheet lain) tidak bercampur dengan sheet aktif
   let LOCK = Promise.resolve();
   const locked = job => { const p = LOCK.then(job, job); LOCK = p.catch(() => {}); return p; };
   window.HL = {
+    peek,
     call: (fn, args) => { const f = FNS[fn]; if (!f) return Promise.reject(new Error('Perintah tidak dikenal: ' + fn));
       return fn === 'scanReceipt' ? f.apply(null, args || []) : locked(() => f.apply(null, args || [])); },
     // jalankan satu perintah di sheet lain lalu kembalikan sheet aktif
     callOn: (sid, me, fn, args) => locked(async () => {
       const f = FNS[fn]; if (!f) throw new Error('Perintah tidak dikenal: ' + fn);
-      const keep = [SID, DB, META, ME]; SID = sid; DB = null; META = null; ME = me || '';
-      try { return await f.apply(null, args || []); } finally { SID = keep[0]; DB = keep[1]; META = keep[2]; ME = keep[3]; }
+      const keep = [SID, DB, META, ME]; SID = sid; DB = null; META = null; ME = me || ''; OTHER = true;
+      try { return await f.apply(null, args || []); } finally { OTHER = false; SID = keep[0]; DB = keep[1]; META = keep[2]; ME = keep[3]; }
     }),
     connect, create, inspect, claim, whoByEmail, importOldState,
     members: () => (DB ? members() : []),
