@@ -731,7 +731,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .pap .fl{ display:flex; align-items:center; justify-content:center; gap:16px; } .pap .fl .av{ cursor:pointer; box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in srgb, var(--pri) 45%, transparent); }
   .pap .fl .lane{ width:64px; height:2px; color:var(--pri); background:repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); position:relative; } .pap .fl .lane::after{ content:''; position:absolute; right:-3px; top:-5px; border:6px solid transparent; border-left:8px solid currentColor; border-right:0; }
   .pap .amt{ font:800 46px/1.05 var(--display); letter-spacing:-.03em; text-align:center; margin-top:20px; white-space:nowrap; font-variation-settings:'opsz' 96; } .pap .cnt{ text-align:center; font-size:13px; color:var(--on2); margin-top:6px; }
-  .bank{ display:flex; align-items:center; gap:12px; width:100%; margin-top:16px; padding:11px 14px 11px 16px; border:0; border-radius:14px; background:var(--brandsoft); color:var(--onbrandsoft); font-family:inherit; text-align:left; cursor:pointer; } .bank .m{ flex:1; min-width:0; } .bank small{ display:block; font-size:12px; } .bank b{ display:block; font:800 19px/1.25 var(--display); overflow-wrap:anywhere; } .bank .ms{ font-size:20px; }
   .pap .tear{ height:0; border-top:2px dashed var(--outline); margin:20px -4px 18px; } .pap .card{ background:none; box-shadow:none; border-radius:0; padding:0; margin:0; } .pap #paySum .card{ margin-top:14px; } .pap .btn{ margin:16px 0 0; }
   .pap.z .fl{ gap:0; } .pap.z .fl .av + .av{ margin-left:-14px; } .pap .stamp{ display:block; width:max-content; margin:24px auto 10px; font-size:46px; color:var(--pri); animation:none; }
   .ur.ro .cicw{ opacity:1; } .ur.ro .t1{ color:var(--on); }
@@ -778,7 +777,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     /* kartu bagikan tercetak */
     .shimg.out{ animation:unroll .75s cubic-bezier(.3,.6,.2,1) both; } @keyframes unroll{ from{ clip-path:inset(0 0 100% 0 round 16px); transform:translateY(-10px); } to{ clip-path:inset(0 0 0 0 round 16px); } }
     /* tombol terasa ditekan */
-    .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .bank, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .bank:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
+    .btn, .chip, .fchip, .paybtn, .savebtn, .wrban, .payer button, .pbtn, .kpad button{ transition:scale .14s cubic-bezier(.2,.8,.3,1), background .15s, opacity .15s; } .btn:active, .chip:active, .fchip:active, .paybtn:active, .savebtn:active, .wrban:active, .payer button:active, .pbtn:active{ scale:.965; } .kpad button:active{ scale:.92; }
     .nav button.pop i{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); } @keyframes pop{ 35%{ transform:scale(.78); } 70%{ transform:scale(1.12); } }
   }
 </style>
@@ -994,14 +993,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
   <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
   <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
-
-  <div class="sec">Rekening</div>
-  <button class="row" id="stBank" aria-expanded="false"><span class="ms" aria-hidden="true">account_balance</span><div class="m">Tujuan transfer</div><span id="stBankS" class="n" style="color:var(--on2);font-size:14px"></span></button>
-  <div class="hide" id="stBankBox" style="margin:-2px 0 10px">
-    <div class="inp"><input id="stBankB" autocomplete="off" maxlength="24" placeholder="Bank atau e-wallet" aria-label="Nama bank atau e-wallet"></div>
-    <div class="inp" style="margin-top:8px"><input id="stBankN" class="n" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Nomor" aria-label="Nomor rekening atau e-wallet"></div>
-    <button class="btn fill" id="stBankOk" style="width:100%;margin-top:10px">Simpan</button>
-  </div>
 
   <div class="sec">Aplikasi</div>
   <button class="row" id="stGem" aria-expanded="false"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span></button>
@@ -1669,7 +1660,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stInviteT').textContent = 'Undang ' + NAME(o);
     $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
     $('stGemBox').classList.add('hide'); $('stGem').setAttribute('aria-expanded', 'false');
-    $('stBankBox').classList.add('hide'); $('stBank').setAttribute('aria-expanded', 'false'); paintBank();
     $('stEmail').textContent = store.get('hl_email') || '';
     const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
     $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -1772,20 +1762,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   $('stQueue').onclick = () => flushQueue(true);
   $('stInvite').onclick = () => { closeSheet(); showInvite(); };
-  const paintBank = () => { const b = bankOf(ME); $('stBankS').textContent = b ? [b.b, b.n].filter(Boolean).join(' ') : ''; };
-  $('stBank').onclick = () => {
-    const open = $('stBankBox').classList.toggle('hide') === false, b = bankOf(ME);
-    $('stBank').setAttribute('aria-expanded', open);
-    if (open) { $('stBankB').value = b ? b.b : ''; $('stBankN').value = b ? b.n : ''; $('stBankB').focus(); }
-  };
-  $('stBankOk').onclick = () => {
-    const b = $('stBankOk'), n = $('stBankN').value.trim(), had = !!bankOf(ME);
-    if (!n && !had) { $('stBankN').focus(); return snack('Nomor belum diisi'); }
-    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-    const end = () => { b.disabled = false; b.textContent = 'Simpan'; };
-    API.run.withSuccessHandler(info => { end(); renderInfo(info); paintBank(); $('stBankBox').classList.add('hide'); $('stBank').setAttribute('aria-expanded', 'false'); snack(n ? 'Rekening disimpan' : 'Rekening dihapus'); })
-      .withFailureHandler(e => { end(); snack(errMsg(e)); }).setBank($('stBankB').value, n);
-  };
   $('stGem').onclick = () => {
     const open = $('stGemBox').classList.toggle('hide') === false;
     $('stGem').setAttribute('aria-expanded', open);
@@ -3096,7 +3072,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       <div class="fl" role="img" aria-label="${esc(NAME(P.payer))} bayar ke ${esc(NAME(P.to))}, ${fmt(P.total)}">${av(P.payer, 60)}<span class="lane" aria-hidden="true"></span>${av(P.to, 60)}</div>
       <div class="amt n" style="font-size:min(46px, calc((100vw - 90px) / ${(fmt(P.total).length * .58).toFixed(2)}))">${fmt(P.total)}</div>
       <div class="cnt">${P.rows.length} transaksi</div>
-      ${mine && bankOf(P.to) ? `<button class="bank" id="payBank" aria-label="Salin nomor rekening ${esc(NAME(P.to))}"><span class="m"><small>${esc([bankOf(P.to).b, NAME(P.to)].filter(Boolean).join(' · '))}</small><b class="n">${esc(bankOf(P.to).n)}</b></span><span class="ms" aria-hidden="true">content_copy</span></button>` : ''}
       ${ro ? `<button class="btn fill" id="billWa" style="width:100%"><span class="ms" aria-hidden="true" style="font-size:20px">send</span>Kirim tagihan</button>` : `
       <div class="tear"></div>
       <section class="card">
@@ -3123,7 +3098,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       };
       $('payGo').onclick = payGo;
     }
-    const pb0 = $('payBank'); if (pb0) pb0.onclick = async () => { const ok = await copyText(bankOf(P.to).n.replace(/[ -]/g, '')); snack(ok ? 'Nomor disalin' : 'Gagal menyalin'); };
     const bw = $('billWa'); if (bw) bw.onclick = () => openShare('Tagihan', billText, billCard, true);
     bindLog();
     paintPay();
@@ -3316,7 +3290,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     });
   }
   // Kartu bagikan = struk di atas latar berukir, sama dengan halaman Lunasi (selalu versi terang).
-  // c = { title, from, to, amount, sub, sections:[[{ l, r, d? }]], bank:{ b, n, name }?, stamp? }
+  // c = { title, from, to, amount, sub, sections:[[{ l, r, d? }]], stamp? }
   async function drawCard(c){
     const S = 3, W = 360, M = 22, X = M + 20, R = W - M - 20, RH = 32, TOP = 26, ink = '#1E1B17', dim = '#655E54', brand = accentLight();
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
@@ -3324,7 +3298,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     try { await Promise.all([document.fonts.load('400 14px "Plus Jakarta Sans"'), document.fonts.load('600 14px "Plus Jakarta Sans"'), document.fonts.load('800 44px "Bricolage Grotesque"')]); } catch (e) {}
     const [fa, fb] = await Promise.all([faceImg(c.from), faceImg(c.to)]);
     const secs = c.sections.filter(x => x.length), head = 238;
-    const paper = head + secs.reduce((a, r) => a + 26 + r.length * RH, 0) + (c.stamp ? 88 : 0) + (c.bank ? 96 : 0) + (c.bank || c.stamp ? 14 : 2);
+    const paper = head + secs.reduce((a, r) => a + 26 + r.length * RH, 0) + (c.stamp ? 88 : 0) + (c.stamp ? 14 : 2);
     const H = TOP + paper + 38; cv.width = W * S; cv.height = H * S; g.scale(S, S);
     const text = (t, x, y, f, col, al) => { g.font = f; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(t, x, y); };
     const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
@@ -3376,17 +3350,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       const w = g.measureText(c.stamp).width; g.textAlign = 'left'; g.fillStyle = brand; g.fillText(c.stamp, -w / 2 + 2, 15);
       g.strokeStyle = brand; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - 14, -28, w + 28, 56, 11) : g.rect(-w / 2 - 14, -28, w + 28, 56); g.stroke(); g.restore(); y += 88;
     }
-    if (c.bank) {
-      tear(y); y += 16; g.save(); g.globalAlpha = .12; g.fillStyle = brand; g.beginPath(); g.roundRect ? g.roundRect(X, y, R - X, 66, 14) : g.rect(X, y, R - X, 66); g.fill(); g.restore();
-      g.font = F(12.5); text(fit([c.bank.b, c.bank.name].filter(Boolean).join(' · '), R - X - 32), X + 16, y + 26, F(12.5), dim);
-      let bs = 20; g.font = D(bs); while (bs > 12 && g.measureText(c.bank.n).width > R - X - 32) g.font = D(--bs); text(c.bank.n, X + 16, y + 50, D(bs), ink);
-    }
     return cv;
   }
-  const bankOf = p => { const b = lastInfo && lastInfo.bank && lastInfo.bank[p]; return b && b.n ? { b: b.b, n: b.n, name: NAME(p) } : null; };
   const payLink = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#bayar';
 
-  // gambar tagihan: total, per bulan ATAU rincian, rencana bayar, rekening tujuan
+  // gambar tagihan: total, per bulan ATAU rincian, rencana bayar
   function billMonths(){
     const out = [];
     P.rows.forEach(r => {
@@ -3406,7 +3374,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       sections.push(rows);
     } else if (months.length > 1) sections.push(months.map(m => ({ l: m.name, r: rpR(m.v) })));
     if (billPart()) sections.push([{ l: `Bayar · ${P.k} transaksi`, r: fmtR(P.amount) }, { l: 'Sisa', r: fmtR(Math.max(0, P.total - P.amount)) }]);
-    return { title: 'Tagihan', from: P.payer, to: P.to, amount: P.total, sections, bank: bankOf(P.to),
+    return { title: 'Tagihan', from: P.payer, to: P.to, amount: P.total, sections,
              sub: `${n} transaksi · ${shortLbl(first.label)} – ${shortLbl(last.label)}` };
   }
   const rpR = v => (v < 0 ? '−' : '') + fmtR(Math.abs(v));
@@ -3433,7 +3401,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const partial = P.amount > 0 && (P.k < n || Math.abs(P.amount - P.total) >= 1);
     if (partial) L.push('', `Bayar ${fmt(P.amount)} · sisa ${fmt(Math.max(0, P.total - P.amount))}`);
     if (detail){ L.push(''); P.rows.forEach(r => L.push(`${shortLbl(r.label)} · ${r.desc} · ${r.by === P.payer ? '−' : ''}${fmtN(r.amt)}`)); }
-    const b = bankOf(P.to); if (b) L.push('', `${b.b ? b.b + ' ' : ''}${b.n} · ${b.name}`);
     L.push('', payLink());
     return L.join('\n').trim();
   }
