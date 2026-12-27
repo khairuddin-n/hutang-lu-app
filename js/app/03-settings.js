@@ -60,19 +60,23 @@ const quickAmts = () => [100000, 200000, 300000, 500000, 1000000];
   const ok = () => view !== 'form' && !document.querySelector('.sheet.show') && $('wr').classList.contains('hide') && !kpEl && window.scrollY <= 0;
   const put = (t, o, rot) => { P.style.transform = `translateY(${t - 70}px) rotate(${rot}deg)`; P.style.opacity = o; };
   const hide = () => { P.classList.add('back'); P.classList.remove('ready', 'busy'); put(0, 0, 0); setTimeout(() => P.classList.remove('back'), 220); };
+  const stop = () => { on = false; dead = true; if (!busy) hide(); };
+  // pendengar gerakannya pasif: gulir halaman tidak pernah menunggu atau ditahan kode ini (overscroll browser sudah dimatikan di CSS)
   document.addEventListener('touchstart', e => {
     dead = busy || e.touches.length > 1 || !ok() || !!e.target.closest('.sheet, .kpad, #nav, input, textarea, .chips, [data-hscroll]');
-    if (dead) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
+    if (on) stop();
+  if (dead) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (dead) return;
     const t = e.touches[0], dy = t.clientY - y0, dx = Math.abs(t.clientX - x0);
     if (!on) { if (Math.abs(dy) < 8 && dx < 8) return; if (dy <= 0 || dx > dy || window.scrollY > 0) { dead = true; return; } on = true; P.classList.remove('back'); }
-    d = Math.min(MAX, dy * 0.5); put(d, Math.min(1, d / GO), d * 4); P.classList.toggle('ready', d >= GO);
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
+    if (dy <= 0 || window.scrollY > 0) return stop();      // jari berbalik naik: batal, halaman bergulir biasa
+  d = Math.min(MAX, dy * 0.5); put(d, Math.min(1, d / GO), d * 4); P.classList.toggle('ready', d >= GO);
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (on && !dead) stop(); });
   document.addEventListener('touchend', () => {
-    if (dead || !on) return; dead = true;
+    if (dead || !on) return; dead = true; on = false;
     if (d < GO) return hide();
     busy = true; P.classList.add('back', 'busy'); put(GO + 10, 1, 0);
     try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}

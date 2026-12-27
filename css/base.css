@@ -15,7 +15,7 @@ html.dk{
     --shadow:none; --fab-shadow:0 2px 6px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.4);
 }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body{ margin:0; background:var(--page); overflow-x:hidden; }
+html,body{ margin:0; background:var(--page); } html{ overflow-x:hidden; }      /* jangan di body juga: body jadi wadah gulir sendiri dan sentuhan bisa macet */
 body{ font-family:'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--on); font-size:16px; caret-color:var(--acc); accent-color:var(--acc); -webkit-font-smoothing:antialiased; }
 ::selection{ background:var(--brandsoft); color:var(--onbrandsoft); }
 :focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }

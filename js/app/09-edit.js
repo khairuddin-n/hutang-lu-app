@@ -66,7 +66,9 @@ function showSheet(id){
     if (!s || e.touches.length > 1 || e.target.closest('.crop, input[type=range]')) { sh = null; return; }
     sh = s; inn = s.querySelector('.in'); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; on = false; dead = false;
   }, { passive: true });
-  document.addEventListener('touchmove', e => {
+  const back = () => { const s = sh; sh = null; on = false; if (s) { s.classList.remove('drag'); s.style.transform = ''; } };
+  // hanya di dalam lembar: pendengar non-pasif di seluruh dokumen membuat gulir halaman utama menunggu JS
+  document.querySelectorAll('.sheet').forEach(el => el.addEventListener('touchmove', e => {
     if (!sh || dead) return;
     const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
     if (!on) {
@@ -76,9 +78,11 @@ function showSheet(id){
       if (d <= 0 || dx > Math.abs(d) || inn.scrollTop > 0) { dead = true; return; }
       on = true; sh.classList.add('drag');
     }
-    dy = Math.max(0, d); sh.style.transform = `translateY(${dy}px)`;
+    if (d <= 0) return back();      // jari berbalik naik: isi lembar bergulir biasa
+    dy = d; sh.style.transform = `translateY(${dy}px)`;
     if (e.cancelable) e.preventDefault();
-  }, { passive: false });
+  }, { passive: false }));
+  document.addEventListener('touchcancel', () => { if (on) back(); else sh = null; });
   document.addEventListener('touchend', () => {
     if (!sh || !on) { sh = null; return; }
     const s = sh, fast = dy / Math.max(1, Date.now() - t0) > 0.6;
