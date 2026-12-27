@@ -183,6 +183,8 @@ function renderStats(s){
       <div class="bdet n" id="bDet"></div>
     </section>` : ''}
 
+    ${ct > 0 && s.cal ? '<section class="card" id="statCal"></section>' : ''}
+
     ${P.length > 1 ? `<section class="card">
       <div class="ch"><h2>Perjalanan saldo</h2></div>
       ${pathChart(s)}
@@ -220,6 +222,7 @@ function renderStats(s){
     <div style="font-size:12px;color:var(--on2);padding:0 4px 80px">Angka = bagian yang ditalangin.</div>`;
 
   bindBars(s); bindPath(s);
+  if ($('statCal')) paintCal($('statCal'), s.cal, () => '<div class="ch"><h2>Kalender</h2></div>');
   const cl = $('catList');
   if (cl) cl.querySelectorAll('button.catrow').forEach(b => b.onclick = () => {
     const i = +b.dataset.c, box = cl.querySelector(`[data-sub="${i}"]`), x = s.cats[i];

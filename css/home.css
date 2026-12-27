@@ -7,4 +7,4 @@
 .cal .d{ position:relative; width:min(38px, 100% - 2px); aspect-ratio:1; border-radius:50%; border:0; padding:0; display:grid; place-items:center; font:inherit; font-size:14px; color:var(--on2); } .cal .fut{ opacity:.45; } .cal .now{ color:var(--on); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--outline); }
 .cal .bg-A{ background:var(--ca); } .cal .bg-B{ background:var(--cb); } .cal button.d{ color:#FFFFFF; font-weight:700; cursor:pointer; } .cal button.d::after{ content:''; position:absolute; inset:-3px; border-radius:50%; } .cal .both{ background:linear-gradient(115deg, var(--ca) 50%, var(--cb) 50%); }
 .cal .d[aria-pressed="true"]{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--pri); }
-#calDay.on{ border-top:2px dashed var(--outline); margin-top:14px; padding-top:4px; }
+.calday.on{ border-top:2px dashed var(--outline); margin-top:14px; padding-top:4px; }

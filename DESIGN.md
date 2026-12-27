@@ -96,6 +96,6 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 ## Home
 - Two cards under the hero: the receipt, then this month's calendar. Nothing here repeats Statistik or Riwayat as is.
 - Receipt "Belum lunas": newest unpaid entries (5, or 4 + "n lainnya") and a Total equal to the hero amount. Entries that reduce the debt carry a minus. All settled → "Pelunasan terakhir" (payer → receiver, amount, date); no second LUNAS stamp, the hero already has it.
-- Calendar: a filled date = someone paid, in that person's color, split when both did. Tap a date to list it, tap again to close. The header shows the month total and opens Statistik.
+- Calendar: a filled date = someone paid, in that person's color, split when both did. Tap a date to list it, tap again to close. The header shows the month total and opens Statistik. The same card (`paintCal`) sits in Statistik under Harian and follows the chosen month; hidden for Semua waktu.
 - `fitBig()` keeps the hero amount clear of the avatars; it needs `#bigAmt` to be `flex:none; white-space:nowrap`.
 - The settings button is a plain gear, not a photo: the hero already shows both faces.

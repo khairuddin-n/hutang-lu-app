@@ -105,25 +105,31 @@ function bindTx(box, list){ box.querySelectorAll('.tx[data-i]').forEach(el => el
 // Kalender bulan ini: warna = siapa yang bayar, ketuk tanggal → isinya
 function renderCal(){
   const C = lastInfo && lastInfo.cal, box = $('calCard'); box.classList.toggle('hide', !C); if (!C) return;
+  paintCal(box, C, (name, total) => `<button class="ch calh"><h2>${name}</h2><span class="n">${total}<span class="ms" aria-hidden="true">chevron_right</span></span></button>`);
+  box.querySelector('.calh').onclick = () => setView('stats');
+}
+// dipakai Beranda dan Statistik; tanggal yang sedang dibuka diingat per kartu
+const CALSEL = {};
+function paintCal(box, C, head){
   const [y, m] = C.ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), pad = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const now = new Date(), today = now.getFullYear() === y && now.getMonth() + 1 === m ? now.getDate() : 99, D = {};
   C.rows.forEach(r => { const d = +r.raw.date.slice(8); (D[d] = D[d] || []).push(r); });
   const val = r => r.by === 'B' ? r.raw.H : r.raw.I, sum = L => Math.round(L.reduce((a, r) => a + val(r), 0));
-  if (state.calYm !== C.ym || !D[state.calDay]) state.calDay = 0; state.calYm = C.ym;
+  const sel = CALSEL[box.id] = CALSEL[box.id] || {}; if (sel.ym !== C.ym || !D[sel.d]) sel.d = 0; sel.ym = C.ym;
   let h = ['S','S','R','K','J','S','M'].map(x => `<span class="wd" aria-hidden="true">${x}</span>`).join('');
   for (let d = 1; d <= last; d++) {
     const L = D[d], st = d === 1 && pad ? ` style="grid-column-start:${pad + 1}"` : '';
     if (!L) { h += `<span class="d ${d > today ? 'fut' : d === today ? 'now' : ''}"${st}>${d}</span>`; continue; }
     const a = L.some(r => r.by === 'A'), b = L.some(r => r.by === 'B');
-    h += `<button class="d ${a && b ? 'both' : a ? 'bg-A' : 'bg-B'}" data-d="${d}"${st} aria-pressed="${state.calDay === d}" aria-label="${d} ${MONF[m - 1]}, ${L.length} transaksi, ${fmt(sum(L))}">${d}</button>`;
+    h += `<button class="d ${a && b ? 'both' : a ? 'bg-A' : 'bg-B'}" data-d="${d}"${st} aria-pressed="${sel.d === d}" aria-label="${d} ${MONF[m - 1]}, ${L.length} transaksi, ${fmt(sum(L))}">${d}</button>`;
   }
-  box.innerHTML = `<button class="ch calh"><h2>${MONF[m - 1]}</h2><span class="n">${fmt(sum(C.rows))}<span class="ms" aria-hidden="true">chevron_right</span></span></button><div class="cal n">${h}</div><div id="calDay"></div>`;
-  box.querySelector('.calh').onclick = () => setView('stats');
+  box.innerHTML = `${head(MONF[m - 1], fmt(sum(C.rows)))}<div class="cal n">${h}</div><div class="calday"></div>`;
+  const list = box.querySelector('.calday');
   const day = () => {
-    const L = D[state.calDay] || [];
-    box.querySelectorAll('.d[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === state.calDay));
-    $('calDay').innerHTML = L.map((r, i) => txHtml(r, i, 'cal', true)).join(''); $('calDay').className = L.length ? 'on' : ''; bindTx($('calDay'), L);
+    const L = D[sel.d] || [];
+    box.querySelectorAll('.d[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === sel.d));
+    list.innerHTML = L.map((r, i) => txHtml(r, i, 'cal', true)).join(''); list.classList.toggle('on', !!L.length); bindTx(list, L);
   };
-  box.querySelectorAll('.d[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; state.calDay = state.calDay === d ? 0 : d; day(); });
+  box.querySelectorAll('.d[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; sel.d = sel.d === d ? 0 : d; day(); });
   day();
 }
