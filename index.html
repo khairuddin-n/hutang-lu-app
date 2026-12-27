@@ -276,9 +276,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   /* Transisi */
   /* yang bergeser isinya saja: transform di #vForm membuat tombol Simpan (fixed) menempel ke ujung isi, bukan layar */
-  .form-in > .wrap{ animation:fin .3s cubic-bezier(.2,0,0,1); }
+  .form-in :is(.topbar h1, .payer, .slip){ animation:fin .3s cubic-bezier(.2,0,0,1); }
   @keyframes fin{ from{ opacity:0; transform:translateY(36px); } }
-  @media (prefers-reduced-motion: reduce){ .form-in > .wrap{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .form-in :is(.topbar h1, .payer, .slip){ animation:none; } }
   #formTitle.sw{ cursor:pointer; display:flex; align-items:center; gap:2px; }
   #formTitle .ms{ font-size:22px; color:var(--on2); margin-left:6px; }
   #vForm.reading .card, #vForm.reading .owe{ opacity:.4; pointer-events:none; transition:opacity .2s; }
