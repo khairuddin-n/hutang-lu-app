@@ -43,7 +43,7 @@ function refreshCats(){
 function closeSheet(){
   const was = !!document.querySelector('.sheet.show');
   $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet','bkSheet'].forEach(id => $(id).classList.remove('show'));
-  document.body.classList.remove('sheeton');
+  document.body.classList.remove('sheeton'); document.documentElement.classList.remove('nopull');
   if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
   if (was) sheetFocus = null;
   ovlCheck();
@@ -54,10 +54,39 @@ function showSheet(id){
   const el = $(id);
   if (!document.querySelector('.sheet.show')) sheetFocus = document.activeElement;
   $('scrim').classList.add('show'); el.classList.add('show');
-  document.body.classList.add('sheeton');
+  document.body.classList.add('sheeton'); document.documentElement.classList.add('nopull');
   ovlOpen();
   setTimeout(() => { if (el.classList.contains('show')) el.querySelector('.in').focus({ preventScroll: true }); }, 60);
 }
+// tarik lembar ke bawah saat isinya sudah di paling atas → lembar ikut turun, lepas cukup jauh/cepat → tertutup
+(() => {
+  let sh = null, inn = null, y0 = 0, x0 = 0, t0 = 0, dy = 0, on = false, dead = false;
+  document.addEventListener('touchstart', e => {
+    const s = e.target.closest && e.target.closest('.sheet.show');
+    if (!s || e.touches.length > 1 || e.target.closest('.crop, input[type=range]')) { sh = null; return; }
+    sh = s; inn = s.querySelector('.in'); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; on = false; dead = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!sh || dead) return;
+    const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
+    if (!on) {
+      if (Math.abs(d) < 6 && dx < 6) return;
+      // hanya tarikan ke bawah, tegak, dan saat isi lembar (atau gulungan di dalamnya) sudah di paling atas
+      let sc = e.target; while (sc && sc !== sh) { if (sc.scrollTop > 0) { dead = true; return; } sc = sc.parentElement; }
+      if (d <= 0 || dx > Math.abs(d) || inn.scrollTop > 0) { dead = true; return; }
+      on = true; sh.classList.add('drag');
+    }
+    dy = Math.max(0, d); sh.style.transform = `translateY(${dy}px)`;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', () => {
+    if (!sh || !on) { sh = null; return; }
+    const s = sh, fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+    sh = null; s.classList.remove('drag');
+    if (dy > Math.min(140, s.offsetHeight * 0.3) || (fast && dy > 40)) { s.style.transform = 'translateY(105%)'; closeSheet(); setTimeout(() => { s.style.transform = ''; }, 300); }
+    else s.style.transform = '';
+  });
+})();
 document.addEventListener('keydown', e => {
   const sh = document.querySelector('.sheet.show');
   if (e.key === 'Escape'){
