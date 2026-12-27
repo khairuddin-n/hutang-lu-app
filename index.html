@@ -34,6 +34,7 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     var pal = accent(dark), st = document.documentElement.style;
     ACC_VARS.forEach(function (k) { if (pal) st.setProperty('--' + k, pal[k]); else st.removeProperty('--' + k); });
+    st.setProperty('--wr2', hsl2hex((hex2hsl(accentLight())[0] + 60) % 360, 60, 30)); st.setProperty('--wr1', accentLight());      // gradasi banner Wrapped
     var m = document.getElementById('themeColor'); if (m) m.content = pal ? pal.brand : (dark ? '#0B3D37' : '#00695C');
     return t;
   };
@@ -654,7 +655,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .setup .back{ align-self:flex-start; margin:-8px 0 16px -12px; }
 
   /* Wrapped */
-  .wrban{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:20px; padding:16px; margin-bottom:12px; color:#fff; font-size:16px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
+  .wrban{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:20px; padding:16px; margin-bottom:12px; color:#fff; background:linear-gradient(135deg, var(--wr1), var(--wr2)); font-size:16px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
   .wrban .ms{ font-size:28px; } .wrban small{ display:block; font-size:13px; font-weight:400; opacity:.85; margin-top:2px; }
   .wr{ position:fixed; inset:0; z-index:40; background:#000; display:flex; align-items:center; justify-content:center; }
   .wr canvas{ width:min(100vw, calc(100vh * 9 / 16)); height:auto; aspect-ratio:9/16; display:block; touch-action:manipulation; cursor:pointer; }
@@ -3210,7 +3211,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const m = new Date().getMonth();
     if (m !== 11 && m !== 0) return;
     $('wrBanner').classList.remove('hide'); $('wrBanTxt').textContent = 'Wrapped ' + wrYear();
-    $('wrBanner').style.background = `linear-gradient(135deg, ${accentLight()}, ${hsl2hex((hex2hsl(accentLight())[0] + 60) % 360, 60, 30)})`;
   })();
   $('wrBanner').onclick = $('wrBtn').onclick = () => openWrapped(wrYear());
 
