@@ -833,6 +833,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .cal .bg-A{ background:var(--ca); } .cal .bg-B{ background:var(--cb); } .cal button.d{ color:#FFFFFF; font-weight:700; cursor:pointer; } .cal button.d::after{ content:''; position:absolute; inset:-3px; border-radius:50%; } .cal .both{ background:linear-gradient(115deg, var(--ca) 50%, var(--cb) 50%); }
   .cal .d[aria-pressed="true"]{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--pri); }
   .calday.on{ border-top:2px dashed var(--outline); margin-top:14px; padding-top:4px; }
+  /* ---------- Profil & pengaturan ---------- */
+  #setSheet .in{ background:var(--page); } #setSheet .setb{ --edge:var(--page); } #setSheet .card{ margin:0 0 14px; } #setSheet #stAv .av{ box-shadow:0 0 0 4px var(--page); }
+  .pfh{ display:flex; flex-direction:column; align-items:center; margin-bottom:20px; } .pfh b{ font:700 20px/1.2 var(--display); margin-top:10px; } #stEmail{ font-size:13px; color:var(--on2); margin-top:3px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pfb{ position:relative; border:0; background:none; padding:0; border-radius:50%; cursor:pointer; } .pfb > .ms{ position:absolute; right:-2px; bottom:0; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:18px; background:var(--pri); color:var(--onpri); box-shadow:0 0 0 3px var(--page); }
+  .phbox{ display:flex; justify-content:center; gap:8px; margin:-4px 0 20px; } .phbox button{ display:flex; align-items:center; gap:7px; height:44px; padding:0 16px; border:1.5px solid var(--outline); border-radius:22px; background:var(--card); color:var(--on); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .phbox .ms{ font-size:19px; color:var(--on2); }
+  #setSheet .swg{ grid-template-columns:repeat(9,minmax(0,1fr)); justify-content:stretch; justify-items:center; gap:0; padding:0; margin:12px -4px -6px; } #setSheet .swg button{ width:min(30px, 100% - 6px); height:auto; aspect-ratio:1; margin:7px 0; } #setSheet .swg button::after{ content:''; position:absolute; inset:-7px -3px; } #setSheet .swg .ms{ font-size:17px !important; }
+  .setl{ padding:4px 16px !important; } .setl .row{ background:none; border-radius:0; margin:0; padding:0; min-height:54px; gap:14px; } .setl .row > .ms:first-child{ font-size:22px; } .setl .row > .end{ font-size:20px; transition:rotate .2s; } .setl .row[aria-expanded="true"] > .end{ rotate:180deg; }
+  .setl > .row:not(.hide) ~ .row{ border-top:1.5px dashed var(--line); } .setl .row.arm{ background:none; color:var(--red); } #stGemBox{ padding:2px 0 16px; } #setSheet .help a{ color:var(--acc); } @media (max-width:350px){ #themeSeg .ms{ display:none; } }
 </style>
 </head>
 <body>
@@ -1029,40 +1037,41 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="Profil dan pengaturan"><div class="in" tabindex="-1">
   <div class="setb gh edge" aria-hidden="true"></div>
   <div class="grab"></div>
-  <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="stAv"></span><b id="stName" style="font-size:17px;font-weight:600"></b></div>
-  <div class="act">
-    <button class="btn tonal" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true" style="font-size:20px">photo_camera</span>Kamera</button>
-    <button class="btn tonal" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true" style="font-size:20px">image</span>Galeri</button>
+  <div class="pfh">
+    <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <b id="stName"></b><span id="stEmail"></span>
   </div>
-  <div style="text-align:center;margin-top:8px"><button class="linkbtn" id="phDel">Hapus foto</button></div>
+  <div class="phbox hide" id="phBox">
+    <button id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span>Kamera</button>
+    <button id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">image</span>Galeri</button>
+    <button id="phDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
+  </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
   <input type="file" id="phFile" accept="image/*" class="hide">
 
-  <div class="sec">Tema</div>
-  <div class="seg" id="themeSeg" role="group" aria-label="Tema">
-    <button data-v="auto"><span class="ms" aria-hidden="true" style="font-size:18px">brightness_auto</span>Otomatis</button>
-    <button data-v="light"><span class="ms" aria-hidden="true" style="font-size:18px">light_mode</span>Terang</button>
-    <button data-v="dark"><span class="ms" aria-hidden="true" style="font-size:18px">dark_mode</span>Gelap</button>
-  </div>
+  <section class="card">
+    <div class="seg" id="themeSeg" role="group" aria-label="Tema">
+      <button data-v="auto"><span class="ms" aria-hidden="true" style="font-size:18px">brightness_auto</span>Otomatis</button>
+      <button data-v="light"><span class="ms" aria-hidden="true" style="font-size:18px">light_mode</span>Terang</button>
+      <button data-v="dark"><span class="ms" aria-hidden="true" style="font-size:18px">dark_mode</span>Gelap</button>
+    </div>
+    <div class="sw swg" id="accSw" role="group" aria-label="Warna aplikasi"></div>
+  </section>
 
-  <div class="sec">Warna aplikasi</div>
-  <div class="sw swg" id="accSw"></div>
-
-  <div class="sec">Data</div>
-  <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms" aria-hidden="true">open_in_new</span></a>
-  <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
-  <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
-  <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
-
-  <div class="sec">Aplikasi</div>
-  <button class="row" id="stGem" aria-expanded="false"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span></button>
-  <div class="hide" id="stGemBox" style="margin:-2px 0 10px">
-    <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
-    <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
-    <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
-  </div>
-  <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
-  <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar<div class="t2" id="stEmail"></div></div></button>
+  <section class="card setl">
+    <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms end" aria-hidden="true">open_in_new</span></a>
+    <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
+    <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
+    <button class="row" id="stGem" aria-expanded="false" aria-controls="stGemBox"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">expand_more</span></button>
+    <div class="hide" id="stGemBox">
+      <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
+      <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
+      <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
+    </div>
+    <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
+    <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
+    <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar</div></button>
+  </section>
   <div class="note" id="stVer"></div>
 </div></div>
 
@@ -1732,7 +1741,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // ---------- Profil & pengaturan ----------
   function openSettings(){
-    $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
+    $('phBox').classList.add('hide'); $('phOpen').setAttribute('aria-expanded', 'false'); $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
     $('phDel').classList.toggle('hide', !PHOTOS[ME]);
     $('setSheet').querySelector('.in').scrollTop = 0;
     setSeg('themeSeg', 'theme', applyTheme());
@@ -1894,6 +1903,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
     API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
   }
+  $('phOpen').onclick = () => $('phOpen').setAttribute('aria-expanded', !$('phBox').classList.toggle('hide'));
   ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
   $('phCamIn').onchange = $('phFile').onchange = e => {
     const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f);
