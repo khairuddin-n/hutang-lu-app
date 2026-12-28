@@ -31,12 +31,13 @@ function suWelcome(msg){
     catch (e) { suWelcome(e.message); }
   };
 }
+const suSwitch = () => { if (bkAdding()) return bkCancel(); HLG.signOut(); bkForgetAll(); store.del('hl_sid', 'hl_email', 'hl_gname'); HL.forget(); suWelcome(); };
 function suFail(e){
   if (isAuth(e)) return suWelcome('Sesi Google habis. Masuk lagi.');
   su(`<h2>Ada masalah</h2><div class="err">${esc(e && e.message || e)}</div><div class="grow"></div>
     <button class="btn fill" id="suRetry">Coba lagi</button><button class="btn line" id="suOut">Ganti akun</button>`);
   $('suRetry').onclick = afterLogin;
-  $('suOut').onclick = () => { if (bkAdding()) return bkCancel(); HLG.signOut(); bkForgetAll(); store.del('hl_sid', 'hl_email'); HL.forget(); suWelcome(); };
+  $('suOut').onclick = suSwitch;
 }
 let U = null;            // akun Google yang sedang masuk { email, name }
 async function afterLogin(){
@@ -70,7 +71,8 @@ function suNone(msg){
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <button class="pick" id="suNew"><span class="ms" aria-hidden="true">add_circle</span><div class="m"><b>Buat baru</b><small>Sheet baru di Google Drive kamu</small></div></button>
     <button class="pick" id="suOld"><span class="ms" aria-hidden="true">folder_open</span><div class="m"><b>Pakai sheet yang sudah ada</b><small>Sheet dengan tab "Debt Tracker", milikmu atau yang dibagikan ke akun ini</small></div></button>
-    <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>`, bkAdding() ? bkCancel : null);
+    <div class="grow"></div><div class="fine">Diundang${add ? '' : ' pasangan'}? Buka link undangan darinya.</div>${bkAdding() ? '' : '<button class="btn line" id="suOut">Ganti akun</button>'}`, bkAdding() ? bkCancel : null);
+  if (!bkAdding()) $('suOut').onclick = suSwitch;
   $('suNew').onclick = () => suCreate();
   $('suOld').onclick = pickExisting;
 }
@@ -117,7 +119,7 @@ function suJoin(id){
     try { doc = await HLG.pick({ fileId: id, title: 'Buka undangan Hutang Lu' }); } catch (e) { return snack(e.message); }
     if (!doc) return;
     suBusy('Membuka…');
-    try { await HL.connect(doc.id); store.del('hl_join'); pickMe(); }
+    try { await HL.connect(doc.id); store.del('hl_join'); pickMe(true); }
     catch (e) {
       if (e.status === 404 || e.status === 403) {
         su(`<h2>Undangan belum sampai</h2><p>Sheet ini belum dibagikan ke <b>${esc(U.email)}</b>. Minta pasanganmu mengundang email ini dari Pengaturan, lalu buka link undangannya lagi.</p>
@@ -128,19 +130,20 @@ function suJoin(id){
   };
 }
 // cocokkan akun Google dengan anggota; kalau belum, tanya sekali
-function pickMe(){
+function pickMe(invited){
   const s = HL.whoByEmail(U.email);
   if (s) return finish(s);
   const list = HL.members();
   if (list.length < 2) return suFail(new Error('Tab Anggota di sheet ini belum berisi dua nama'));
   const free = list.filter(m => !m.email);
-  if (free.length === 1) {          // biasanya: pasangan membuka undangan → otomatis jadi anggota yang belum punya akun
+  if (invited && free.length === 1) {          // pasangan membuka link undangan → otomatis jadi anggota yang belum punya akun. Tanpa undangan selalu ditanya
     suBusy('Menyimpan…');
     return HL.claim(free[0].key, U.email).then(() => finish(free[0].key), suFail);
   }
   su(`<h2>Kamu yang mana?</h2><p>Sekali saja. Akun <b>${esc(U.email)}</b> akan diingat sebagai orang ini.</p>
     ${list.map(m => `<button class="pick" data-k="${m.key}" ${m.email ? 'disabled' : ''}><span class="av ${m.key}" style="width:40px;height:40px;font-size:17px"><b class="ini">${esc((m.name[0] || '?').toUpperCase())}</b></span>
-      <div class="m"><b>${esc(m.name)}</b>${m.email ? `<small>Sudah dipakai ${esc(m.email)}</small>` : ''}</div></button>`).join('')}`);
+      <div class="m"><b>${esc(m.name)}</b>${m.email ? `<small>Sudah dipakai ${esc(m.email)}</small>` : ''}</div></button>`).join('')}<div class="grow"></div><button class="btn line" id="suOut">Ganti akun</button>`);
+  $('suOut').onclick = suSwitch;
   SU.querySelectorAll('.pick:not([disabled])').forEach(b => b.onclick = async () => {
     suBusy('Menyimpan…');
     try { await HL.claim(b.dataset.k, U.email); finish(b.dataset.k); } catch (e) { suFail(e); }
