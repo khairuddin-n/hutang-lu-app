@@ -313,7 +313,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .sic.warn{ background:#FFF1DA; color:#9A5B00; }
   html.dk .sic.warn{ background:#3A2A10; color:#FFC46B; }
   .up, .down{ color:var(--on2); }
-  .seeall{ border:0; background:none; color:var(--acc); font-size:13px; font-weight:600; cursor:pointer; padding:12px 10px; margin:-12px -10px; }
+  .seeall{ display:flex; align-items:center; gap:2px; border:0; background:none; color:var(--on2); font:inherit; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; padding:12px 10px; margin:-12px -10px; } .seeall .ms{ font-size:20px; color:var(--on2); margin-right:-6px; }
 
   /* Riwayat */
   .hbar{ position:sticky; top:0; z-index:3; background:var(--page); padding:0 16px 10px; }
@@ -825,8 +825,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     .onb{ transition:scale .14s, background .15s; } .onb:active{ scale:.97; }
   }
   /* ---------- Beranda: struk belum lunas, pelunasan terakhir, kalender ---------- */
-  .moretx .m{ color:var(--acc); font-size:15px; font-weight:600; } .moretx b{ font-size:15px; font-weight:600; } .tx.moretx{ min-height:48px; }
-  .rtot{ display:flex; align-items:baseline; justify-content:space-between; border-top:2px dashed var(--outline); padding-top:14px; font:700 20px/1.2 var(--display); }
   .lastpay{ text-align:center; padding:10px 0 6px; } .lastpay .fl{ display:flex; align-items:center; justify-content:center; gap:14px; } .lastpay .v{ font:800 32px/1.2 var(--display); letter-spacing:-.02em; margin-top:12px; } .lastpay .t2{ font-size:13px; color:var(--on2); margin-top:4px; }
   .calh{ width:100%; border:0; background:none; padding:0; font:inherit; color:var(--on); cursor:pointer; text-align:left; } .calh h2{ margin:0; } .calh > span{ display:flex; align-items:center; gap:2px; font-size:15px; font-weight:600; } .calh .ms{ font-size:20px; color:var(--on2); margin-right:-6px; }
   .cal{ --ca:#3949AB; --cb:#C2410C; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); justify-items:center; row-gap:4px; } .cal .wd{ font-size:12px; color:var(--on2); height:24px; line-height:24px; }
@@ -875,10 +873,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     </div><div class="r"><div class="who" id="who"><div class="sk"></div><div class="sk"></div></div></div></div>
   </div></div>
   <div class="wrap main">
-    <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun kalian</small></div><span class="ms go" aria-hidden="true">chevron_right</span></button>
+    <button class="wrban hide" id="wrBanner"><span class="ms" aria-hidden="true">auto_awesome</span><div><span id="wrBanTxt">Wrapped</span><small>Rekap setahun</small></div><span class="ms go" aria-hidden="true">chevron_right</span></button>
     <section class="card hide badrows" id="badRows"></section>
     <section class="card paper" id="recCard">
-      <div class="ch"><h2 id="recH">Belum lunas</h2><button class="seeall" id="seeAll">Lihat semua</button></div>
+      <div class="ch"><h2 id="recH">Belum lunas</h2><button class="seeall" id="seeAll">Lihat semua<span class="ms" aria-hidden="true">chevron_right</span></button></div>
       <div id="recentList"><div class="skr" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i></div></div>
     </section>
     <section class="card hide" id="calCard"></section>
@@ -2411,14 +2409,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function renderRecent(){
     const I = lastInfo || {}, O = I.open, more = O && O.n > 5, rec = state.recent.slice(0, more ? 4 : 5);
     const net = I.summary ? digits(I.summary.netB) - digits(I.summary.netA) : 0, cr = net < 0 ? 'B' : 'A';   // cr = yang ditalangin; transaksi yang dibayar lawannya mengurangi
-    const sgn = r => (r.by === cr ? 1 : -1), rest = more ? Math.abs(net) - Math.round(rec.reduce((a, r) => a + sgn(r) * (r.by === 'B' ? r.raw.H : r.raw.I), 0)) : 0;
+    const sgn = r => (r.by === cr ? 1 : -1);
     const pend = Q.map((x, qi) => { const p = x.payload, d = p.date.split('-').map(Number);
       return `<button class="tx pend ${x.err ? 'qerr' : ''}" data-q="${qi}" aria-label="${esc(p.desc)}, ${x.err ? 'gagal terkirim' : 'belum terkirim'}">${cicBy(p.desc, p.by)}
         <div class="m"><div class="t1">${esc(p.desc)}</div><div class="t2 n">${d[2]} ${MON[d[1]-1]}</div></div>
         <div class="e n"><b class="c-${p.by}">${fmt(p.mode==='split' ? p.total : p.amount)}</b><small><span class="ms" aria-hidden="true" style="font-size:16px">${x.err ? 'error' : 'cloud_off'}</span></small></div></button>`; }).join('');
     const done = O && !O.n && !Q.length && I.lastPay;      // semua lunas: struk pelunasan terakhir
     $('recH').textContent = done ? 'Pelunasan terakhir' : O && (O.n || Q.length) ? 'Belum lunas' : 'Terakhir';
-    $('seeAll').textContent = done ? 'Riwayat bayar' : 'Lihat semua';
+    const no = O && !done ? O.n + Q.length : 0;
+    $('seeAll').innerHTML = `${done ? 'Riwayat bayar' : no ? no + ' transaksi' : 'Lihat semua'}<span class="ms" aria-hidden="true">chevron_right</span>`;
     $('seeAll').onclick = () => { if (done) return setView('pay'); if (O && O.n) { HS.st = 'open'; histStale = true; } setView('hist'); };
     if (done) {
       const l = I.lastPay;
@@ -2426,10 +2425,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
         <div class="v n">${fmt(l.paid)}</div><div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>`;
       return;
     }
-    $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : none('receipt_long', 'Belum ada transaksi')))
-      + (more ? `<button class="tx moretx" id="moreTx"><span class="m">${O.n - 4} lainnya</span><b class="n">${rest < 0 ? '−' : ''}${fmt(Math.abs(rest))}</b></button>` : '')
-      + (O && O.n ? `<div class="rtot"><span>Total</span><span class="n">${fmt(Math.abs(net))}</span></div>` : '');
-    if (more) $('moreTx').onclick = $('seeAll').onclick;
+    $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : none('receipt_long', 'Belum ada transaksi')));
     bindTx($('recentList'), state.recent);
     if (state.newRow) { const i = rec.findIndex(r => r.row === state.newRow); state.newRow = 0; const e = i >= 0 && $('recentList').querySelector(`.tx[data-i="${i}"]`); if (e && !CALM.matches) { e.classList.add('fresh'); setTimeout(() => e.classList.remove('fresh'), 4000); } }
     $('recentList').querySelectorAll('.tx[data-q]').forEach(el => el.onclick = () => {
@@ -3855,7 +3851,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       wrCoin(g, C, 238, 88, { p: win }, t, .8);
     });
     if (D.places.length) S.push((g, t) => {                     // langganan
-      const p = D.places[0]; wrPaper(g, 520, t); head(g, 'Langganan kalian', 140); wrT(g, p.name, C, 218, wrD(56), INK, 'center', 276); wrT(g, `${Math.round(up(t, .8, 1, p.n))} kali`, C, 296, wrD(40), accentLight(), 'center'); wrT(g, rpJt(p.t), C, 326, wrF(16), DIM, 'center'); wrTear(g, 366);
+      const p = D.places[0]; wrPaper(g, 520, t); head(g, 'Tempat langganan', 140); wrT(g, p.name, C, 218, wrD(56), INK, 'center', 276); wrT(g, `${Math.round(up(t, .8, 1, p.n))} kali`, C, 296, wrD(40), accentLight(), 'center'); wrT(g, rpJt(p.t), C, 326, wrF(16), DIM, 'center'); wrTear(g, 366);
       D.places.slice(1, 4).forEach((q, k) => wrRow(g, 408 + k * 40, q.name, `${q.n} kali`));
     });
     if (D.cats.length) S.push((g, t) => {                       // kategori juara
