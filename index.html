@@ -850,10 +850,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #hq::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; width:22px; height:22px; margin:0; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; cursor:pointer; }
   @media (prefers-reduced-motion:no-preference){ .skr i{ animation:skr 1.4s ease-in-out infinite; } .skr i:nth-child(2){ animation-delay:.12s; } .skr i:nth-child(3){ animation-delay:.24s; } .skr i:nth-child(4){ animation-delay:.36s; } @keyframes skr{ 50%{ opacity:.45; } } }
   /* halaman di dalam lembar pengaturan */
-  #stPhoto .pfh{ margin-bottom:28px; } #stPhoto .pfh .av{ box-shadow:0 0 0 4px var(--page); } #stAv2{ display:block; } #stCrop .crop{ position:relative; box-shadow:0 0 0 6px var(--page); } #stCrop .btn.tonal{ background:var(--card); box-shadow:var(--shadow); }
+  #stPhoto .pfh, #stNick .pfh{ margin-bottom:28px; } #stPhoto .pfh .av, #stNick .pfh .av{ box-shadow:0 0 0 4px var(--page); } #stAv2, #stAv3{ display:block; } .nmnow{ color:var(--on2); font-size:14px; max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #stCrop .crop{ position:relative; box-shadow:0 0 0 6px var(--page); } #stCrop .btn.tonal{ background:var(--card); box-shadow:var(--shadow); }
   .stback{ position:absolute; left:6px; top:14px; z-index:1; color:var(--onbrand); } .pfc svg{ width:96px; height:103px; overflow:visible; display:block; filter:drop-shadow(0 5px 7px rgba(20,14,6,.28)); } .pfc{ height:96px; } .st2{ font-size:13px; color:var(--on2); margin-top:3px; }
-  #gemForm .inp{ background:var(--card); min-height:56px; box-shadow:var(--shadow); } #stGemIn{ -webkit-text-security:disc; } #stGemIn:placeholder-shown{ -webkit-text-security:none; } .paste{ flex:none; border:0; background:none; color:var(--acc); font:inherit; font-size:15px; font-weight:600; height:44px; padding:0 4px 0 10px; cursor:pointer; }
-  #gemForm .inp.bad{ border-color:var(--red); } .gerr{ color:var(--red); font-size:13px; margin:8px 4px 0; } #stGemOk, .gnew{ width:100%; margin-top:12px; } .gnew{ color:var(--acc); text-decoration:none; margin-top:4px; } .gnew .ms{ font-size:18px; } #gemMask{ color:var(--on2); font-size:14px; }
+  #gemForm .inp, .fld{ background:var(--card); min-height:56px; box-shadow:var(--shadow); } #stGemIn{ -webkit-text-security:disc; } #stGemIn:placeholder-shown{ -webkit-text-security:none; } .paste{ flex:none; border:0; background:none; color:var(--acc); font:inherit; font-size:15px; font-weight:600; height:44px; padding:0 4px 0 10px; cursor:pointer; }
+  #setSheet .inp.bad{ border-color:var(--red); } .gerr{ color:var(--red); font-size:13px; margin:8px 4px 0; } #stGemOk, #nmOk, .gnew{ width:100%; margin-top:12px; } .gnew{ color:var(--acc); text-decoration:none; margin-top:4px; } .gnew .ms{ font-size:18px; } #gemMask{ color:var(--on2); font-size:14px; }
   @media (prefers-reduced-motion:no-preference){ .sht2:not(.hide){ animation:subin .24s cubic-bezier(.2,.8,.2,1); } @keyframes subin{ from{ opacity:0; transform:translateX(28px); } } .subback{ animation:subbk .24s cubic-bezier(.2,.8,.2,1); } @keyframes subbk{ from{ opacity:0; transform:translateX(-28px); } } }
 </style>
 </head>
@@ -1053,7 +1053,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <div class="grab"></div>
   <div id="stMain">
   <div class="pfh">
-    <button class="pfb" id="phOpen" aria-label="Ganti foto profil"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <button class="pfb" id="phOpen" aria-label="Ubah nama dan foto"><span id="stAv"></span><span class="ms" aria-hidden="true">edit</span></button>
     <b id="stName"></b><span id="stEmail"></span>
   </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
@@ -1081,12 +1081,22 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   </div>
   <div class="sht2 hide" id="stPhoto">
     <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
-    <div class="pfh"><span id="stAv2"></span><b>Foto profil</b></div>
+    <div class="pfh"><span id="stAv2"></span><b>Profil</b></div>
+    <section class="card setl">
+      <button class="row" id="nmRow"><span class="ms" aria-hidden="true">badge</span><div class="m">Nama panggilan</div><span id="nmNow" class="nmnow"></span><span class="ms end" aria-hidden="true">chevron_right</span></button>
+    </section>
     <section class="card setl">
       <button class="row" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span><div class="m">Ambil foto</div></button>
       <button class="row" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">photo_library</span><div class="m">Pilih dari galeri</div></button>
       <button class="row" id="phDel"><span class="ms" aria-hidden="true">delete</span><div class="m">Hapus foto</div></button>
     </section>
+  </div>
+  <div class="sht2 hide" id="stNick">
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><span id="stAv3"></span><b>Nama panggilan</b></div>
+    <div class="inp fld" id="nmInp"><input id="nmIn" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="Nama panggilan" aria-label="Nama panggilan" aria-describedby="nmErr"></div>
+    <div class="gerr hide" id="nmErr" role="alert"></div>
+    <button class="btn fill" id="nmOk">Simpan</button>
   </div>
   <div class="sht2 hide" id="stCrop">
     <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
@@ -1781,7 +1791,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stInvite').classList.toggle('hide', !!oe || RELAY);
     ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
     $('stInviteT').textContent = 'Undang ' + NAME(o);
-    stPage = ''; ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
+    stPage = ''; ['stScan', 'stPhoto', 'stCrop', 'stNick'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
     $('stEmail').textContent = store.get('hl_email') || '';
     const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
     $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -1894,20 +1904,33 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
   }
   function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
-  // halaman di dalam lembar pengaturan: stPhoto → stCrop, stScan. '' = halaman utama
+  // halaman di dalam lembar pengaturan: stPhoto → stCrop / stNick, stScan. '' = halaman utama
   let stPage = '';
   function stSub(id){
     const inn = $('setSheet').querySelector('.in'), was = stPage; if (id === was) return;
     if (!was) inn.style.minHeight = inn.offsetHeight + 'px';
     if (inn.contains(document.activeElement)) document.activeElement.blur();
     if (id === 'stScan') gemPaint();
-    if (id === 'stPhoto') { $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
-    stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
-    const back = !id || was === 'stCrop'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
+    if (id === 'stNick') { $('stAv3').innerHTML = av(ME, 96); $('nmIn').value = NAME(ME); nmChk(); }
+    if (id === 'stPhoto') { $('nmNow').textContent = NAME(ME); $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
+    stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop', 'stNick'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
+    const back = !id || was === 'stCrop' || was === 'stNick'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
     if (back) ovlCheck(); else ovlOpen();
   }
-  const stBack = () => stSub(stPage === 'stCrop' ? 'stPhoto' : '');
+  const stBack = () => stSub(stPage === 'stCrop' || stPage === 'stNick' ? 'stPhoto' : '');
   $('stGem').onclick = () => stSub('stScan'); $('phOpen').onclick = () => stSub('stPhoto'); document.querySelectorAll('.stback').forEach(b => b.onclick = stBack);
+  // nama panggilan: hanya tampilan di app (berlaku untuk berdua), isi sheet tidak diubah
+  function nmChk(t){
+    const v = $('nmIn').value.trim(), dup = v.toLowerCase() === NAME(other(ME)).trim().toLowerCase(); t = t || (v && dup ? `Sama dengan nama ${NAME(other(ME))}` : '');
+    $('nmErr').textContent = t; $('nmErr').classList.toggle('hide', !t); $('nmInp').classList.toggle('bad', !!t); $('nmOk').disabled = !v || dup || v === NAME(ME);
+  }
+  $('nmRow').onclick = () => stSub('stNick');
+  $('nmIn').oninput = () => nmChk(); $('nmIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('nmOk').click(); } };
+  $('nmOk').onclick = () => {
+    const b = $('nmOk'); if (b.disabled) return; $('nmIn').blur(); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    API.run.withSuccessHandler(info => { b.textContent = 'Simpan'; renderInfo(info); $('stName').textContent = NAME(ME); $('nmNow').textContent = NAME(ME); if (stPage === 'stNick') stSub('stPhoto'); })
+      .withFailureHandler(e => { b.textContent = 'Simpan'; nmChk(e.message || errMsg(e)); }).setNick($('nmIn').value.trim());
+  };
   $('gemChange').onclick = () => gemPaint(true);
   $('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
   $('stPaste').onclick = async () => {
@@ -2612,7 +2635,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // tab selain Beranda juga satu lapisan: back dari Riwayat/Statistik/Lunasi kembali ke Beranda dulu
   // halaman kedua di dalam lembar (opsi sheet, scan struk): back kembali ke halaman pertamanya
   const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
-  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? subOpen().id === 'stCrop' ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? /stCrop|stNick/.test(subOpen().id) ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
   function ovlSync(){
     clearTimeout(syncT);
     const n = layerCount();
