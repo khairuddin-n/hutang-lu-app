@@ -3088,7 +3088,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     store.set('hl_cam', '1'); camStream = s; $('camV').srcObject = s;
     $('camAsk').classList.add('hide'); play($('camFr'), 'in', 600); $('camShot').focus({ preventScroll: true });
   }
-  function camGallery(){ camClose(); $('scanFile').click(); }
+  // layar scan tetap terbuka di belakang galeri: batal memilih = kembali ke sini
+  function camGallery(){ $('scanFile').click(); }
+  // sistem bisa mematikan atau menjeda kamera selama galeri / aplikasi lain terbuka
+  function camWake(){
+    if (!camOn || !camStream || document.hidden) return;
+    if (camStream.getTracks().some(t => t.readyState === 'ended')) { camStream = null; camStart(); } else $('camV').play().catch(() => {});
+  }
+  document.addEventListener('visibilitychange', camWake); $('scanFile').addEventListener('cancel', camWake);
   function camClose(fromBack){
     if (!camOn) return;
     camOn = false; $('cam').classList.add('hide');
@@ -3112,7 +3119,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   };
   $('cam').addEventListener('keydown', e => { if (e.key === 'Escape') camClose(); });
   $('scanBtn').onclick = camOpen;
-  $('scanCam').onchange = $('scanFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanFrom(f); };
+  $('scanCam').onchange = $('scanFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { camClose(); scanFrom(f); } };
   // f = gambar (Blob/File), atau { text } dari teks yang dibagikan aplikasi lain
   async function scanFrom(f){
     if (view !== 'form') openNew('direct', true);
