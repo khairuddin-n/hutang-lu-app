@@ -110,6 +110,8 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 - Lunasi rows carry one amount only.
 
 ## Wrapped (3.9.0)
+
+Entry point is Statistik. The Beranda ticket is off for 2026; from Wrapped 2027 it shows in December and January until Wrapped is opened once (`hl_wrseen` = year, per phone).
 - One year as one receipt: engraved ground in the app color, paper fed from a slot below the controls, coins for winners, coin stacks for weekdays, LUNAS and year stamps. No gradients, no colors outside brand, white, ink and the two person colors.
 - `WR.slides[i](g, t)` draws page i at t seconds on a 360-wide canvas, content between y 40 and 600. `wrRender` places it, shrinks it on short screens and also makes the 1080×1920 share image (t = end state). Still layers go through `wrLayer`.
 
