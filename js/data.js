@@ -298,9 +298,10 @@
     return Object.values(m).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 6).map(x => ({ desc: x.desc, by: x.by, amount: x.amount }));
   }
   const nick = k => String(md('hl_names', {})[k] || '').trim();      // nama panggilan pilihan pengguna; nama di kolom sheet tetap
+  const mail = v => { v = String(v || ''); return v.includes('@') ? v : ''; };      // tanda lama 'link-pribadi' bukan akun: tempatnya masih kosong
   function members() {
     const em = md('hl_members', {});
-    return DB.names.map((n, i) => { const k = i ? 'B' : 'A'; return { key: k, id: k, name: nick(k) || n, email: String(em[k] || '') }; });
+    return DB.names.map((n, i) => { const k = i ? 'B' : 'A'; return { key: k, id: k, name: nick(k) || n, email: mail(em[k]) }; });
   }
   const photoVer = () => { const v = s => { const p = md('hl_photo_' + s, null); return p && p.v ? String(p.v) : '0'; }; return { A: v('A'), B: v('B') }; };
   // beranda: struk "Belum lunas" (5 terbaru, sisanya dijumlah di layar) dan kalender bulan ini
@@ -785,7 +786,7 @@
   async function claim(slot, email) {
     await load();
     const em = Object.assign({}, md('hl_members', {}));
-    if (em[slot] && em[slot] !== email) throw new Error('Nama ini sudah dipakai akun Google lain');
+    if (mail(em[slot]) && em[slot] !== email) throw new Error('Nama ini sudah dipakai akun Google lain');
     em[slot] = email;
     await setMd({ hl_members: em });
     await load();
