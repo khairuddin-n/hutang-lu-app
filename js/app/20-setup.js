@@ -189,10 +189,10 @@ function showInvite(){
     const em = $('suMail').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('suMail').focus(); return snack('Email belum benar'); }
     if (em === store.get('hl_email')) return snack('Itu email kamu sendiri');
-    store.set(memo, em);
     const b = $('suSend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
     try {
       await HLG.share(HL.sheetId(), em, `${NAME(ME)} mengajakmu mencatat utang berdua di aplikasi Hutang Lu.\n\nMulai dari link ini, bukan dari tombol Open:\n${suLink()}`);
+      store.set(memo, em);      // baru dicatat setelah benar-benar terkirim
       const msg = `${NAME(ME)} mengajakmu mencatat utang berdua di aplikasi Hutang Lu:`, can = !!navigator.share;
       su(`<h2>Undangan terkirim</h2><p>Sekarang kirim link ini ke ${esc(n)}. Hanya <b>${esc(em)}</b> yang bisa membukanya.</p>
         <div class="grow"></div>${can ? '<button class="btn fill" id="suShare"><span class="ms" aria-hidden="true" style="font-size:20px">share</span>Kirim link</button>' : ''}

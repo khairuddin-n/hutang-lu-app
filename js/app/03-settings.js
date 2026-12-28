@@ -11,7 +11,7 @@ function openSettings(){
   const o = other(ME), oe = MEMS[o] && MEMS[o].email;
   $('stInvite').classList.toggle('hide', !!oe || RELAY);
   ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
-  $('stInviteT').textContent = 'Undang ' + NAME(o);
+  $('stInviteT').textContent = store.get('hl_inv_' + HL.sheetId()) ? 'Kirim ulang undangan' : 'Undang ' + NAME(o);
   stPage = ''; ['stScan', 'stPhoto', 'stCrop', 'stNick'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
   $('stEmail').textContent = store.get('hl_email') || '';
   const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
