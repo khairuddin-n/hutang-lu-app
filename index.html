@@ -4152,10 +4152,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       const b = $('suSend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
       try {
         await HLG.share(HL.sheetId(), em, `${NAME(ME)} mengajakmu mencatat utang berdua di aplikasi Hutang Lu.\n\nMulai dari link ini, bukan dari tombol Open:\n${suLink()}`);
-        su(`<h2>Undangan terkirim</h2><p>${esc(n)} akan menerima email dari Google di <b>${esc(em)}</b>. Kalau belum masuk, kirim link ini lewat WhatsApp. Link hanya bisa dibuka akun yang diundang.</p>
-          <div class="inp" style="margin-bottom:10px"><input id="suLinkT" readonly value="${esc(suLink())}" aria-label="Link undangan"></div>
-          <div class="grow"></div><button class="btn fill" id="suCopy"><span class="ms" aria-hidden="true" style="font-size:20px">content_copy</span>Salin link</button>
+        const msg = `${NAME(ME)} mengajakmu mencatat utang berdua di aplikasi Hutang Lu:`, can = !!navigator.share;
+        su(`<h2>Undangan terkirim</h2><p>Sekarang kirim link ini ke ${esc(n)}. Hanya <b>${esc(em)}</b> yang bisa membukanya.</p>
+          <div class="grow"></div>${can ? '<button class="btn fill" id="suShare"><span class="ms" aria-hidden="true" style="font-size:20px">share</span>Kirim link</button>' : ''}
+          <button class="btn ${can ? 'line' : 'fill'}" id="suCopy">Salin link</button>
           <button class="btn line" id="suOk">Selesai</button>`);
+        if (can) $('suShare').onclick = () => navigator.share({ text: msg, url: suLink() }).catch(e => { if (e.name !== 'AbortError') snack('Gagal membuka menu bagikan. Salin link saja.'); });
         $('suCopy').onclick = async () => snack(await copyText(suLink()) ? 'Link disalin' : 'Gagal menyalin');
         $('suOk').onclick = suDone;
       } catch (e) { b.disabled = false; b.innerHTML = 'Kirim undangan'; snack(errMsg(e)); }
