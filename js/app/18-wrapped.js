@@ -151,7 +151,7 @@ function wrSlides(D){
     wrCoin(g, C, 238, 88, { p: win }, t, .8);
   });
   if (D.places.length) S.push((g, t) => {                     // langganan
-    const p = D.places[0]; wrPaper(g, 520, t); head(g, 'Langganan kalian', 140); wrT(g, p.name, C, 218, wrD(56), INK, 'center', 276); wrT(g, `${Math.round(up(t, .8, 1, p.n))} kali`, C, 296, wrD(40), accentLight(), 'center'); wrT(g, rpJt(p.t), C, 326, wrF(16), DIM, 'center'); wrTear(g, 366);
+    const p = D.places[0]; wrPaper(g, 520, t); head(g, 'Tempat langganan', 140); wrT(g, p.name, C, 218, wrD(56), INK, 'center', 276); wrT(g, `${Math.round(up(t, .8, 1, p.n))} kali`, C, 296, wrD(40), accentLight(), 'center'); wrT(g, rpJt(p.t), C, 326, wrF(16), DIM, 'center'); wrTear(g, 366);
     D.places.slice(1, 4).forEach((q, k) => wrRow(g, 408 + k * 40, q.name, `${q.n} kali`));
   });
   if (D.cats.length) S.push((g, t) => {                       // kategori juara

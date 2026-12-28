@@ -7,7 +7,7 @@
 .sic.warn{ background:#FFF1DA; color:#9A5B00; }
 html.dk .sic.warn{ background:#3A2A10; color:#FFC46B; }
 .up, .down{ color:var(--on2); }
-.seeall{ border:0; background:none; color:var(--acc); font-size:13px; font-weight:600; cursor:pointer; padding:12px 10px; margin:-12px -10px; }
+.seeall{ display:flex; align-items:center; gap:2px; border:0; background:none; color:var(--on2); font:inherit; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; padding:12px 10px; margin:-12px -10px; } .seeall .ms{ font-size:20px; color:var(--on2); margin-right:-6px; }
 
 /* Riwayat */
 .hbar{ position:sticky; top:0; z-index:3; background:var(--page); padding:0 16px 10px; }

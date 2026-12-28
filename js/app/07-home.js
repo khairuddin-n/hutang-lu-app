@@ -60,14 +60,15 @@ function renderBad(bad){
 function renderRecent(){
   const I = lastInfo || {}, O = I.open, more = O && O.n > 5, rec = state.recent.slice(0, more ? 4 : 5);
   const net = I.summary ? digits(I.summary.netB) - digits(I.summary.netA) : 0, cr = net < 0 ? 'B' : 'A';   // cr = yang ditalangin; transaksi yang dibayar lawannya mengurangi
-  const sgn = r => (r.by === cr ? 1 : -1), rest = more ? Math.abs(net) - Math.round(rec.reduce((a, r) => a + sgn(r) * (r.by === 'B' ? r.raw.H : r.raw.I), 0)) : 0;
+  const sgn = r => (r.by === cr ? 1 : -1);
   const pend = Q.map((x, qi) => { const p = x.payload, d = p.date.split('-').map(Number);
     return `<button class="tx pend ${x.err ? 'qerr' : ''}" data-q="${qi}" aria-label="${esc(p.desc)}, ${x.err ? 'gagal terkirim' : 'belum terkirim'}">${cicBy(p.desc, p.by)}
       <div class="m"><div class="t1">${esc(p.desc)}</div><div class="t2 n">${d[2]} ${MON[d[1]-1]}</div></div>
       <div class="e n"><b class="c-${p.by}">${fmt(p.mode==='split' ? p.total : p.amount)}</b><small><span class="ms" aria-hidden="true" style="font-size:16px">${x.err ? 'error' : 'cloud_off'}</span></small></div></button>`; }).join('');
   const done = O && !O.n && !Q.length && I.lastPay;      // semua lunas: struk pelunasan terakhir
   $('recH').textContent = done ? 'Pelunasan terakhir' : O && (O.n || Q.length) ? 'Belum lunas' : 'Terakhir';
-  $('seeAll').textContent = done ? 'Riwayat bayar' : 'Lihat semua';
+  const no = O && !done ? O.n + Q.length : 0;
+  $('seeAll').innerHTML = `${done ? 'Riwayat bayar' : no ? no + ' transaksi' : 'Lihat semua'}<span class="ms" aria-hidden="true">chevron_right</span>`;
   $('seeAll').onclick = () => { if (done) return setView('pay'); if (O && O.n) { HS.st = 'open'; histStale = true; } setView('hist'); };
   if (done) {
     const l = I.lastPay;
@@ -75,10 +76,7 @@ function renderRecent(){
       <div class="v n">${fmt(l.paid)}</div><div class="t2 n">${esc(l.when)}${l.n != null ? ` · ${l.n} transaksi` : ''}</div></div>`;
     return;
   }
-  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : none('receipt_long', 'Belum ada transaksi')))
-    + (more ? `<button class="tx moretx" id="moreTx"><span class="m">${O.n - 4} lainnya</span><b class="n">${rest < 0 ? '−' : ''}${fmt(Math.abs(rest))}</b></button>` : '')
-    + (O && O.n ? `<div class="rtot"><span>Total</span><span class="n">${fmt(Math.abs(net))}</span></div>` : '');
-  if (more) $('moreTx').onclick = $('seeAll').onclick;
+  $('recentList').innerHTML = pend + (rec.length ? rec.map((r,i) => txHtml(r, i, 'recent', true, O && O.n && sgn(r) < 0)).join('') : (pend ? '' : none('receipt_long', 'Belum ada transaksi')));
   bindTx($('recentList'), state.recent);
   if (state.newRow) { const i = rec.findIndex(r => r.row === state.newRow); state.newRow = 0; const e = i >= 0 && $('recentList').querySelector(`.tx[data-i="${i}"]`); if (e && !CALM.matches) { e.classList.add('fresh'); setTimeout(() => e.classList.remove('fresh'), 4000); } }
   $('recentList').querySelectorAll('.tx[data-q]').forEach(el => el.onclick = () => {
