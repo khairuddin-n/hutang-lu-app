@@ -840,7 +840,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .phbox{ display:flex; justify-content:center; gap:8px; margin:-4px 0 20px; } .phbox button{ display:flex; align-items:center; gap:7px; height:44px; padding:0 16px; border:1.5px solid var(--outline); border-radius:22px; background:var(--card); color:var(--on); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .phbox .ms{ font-size:19px; color:var(--on2); }
   #setSheet .swg{ grid-template-columns:repeat(9,minmax(0,1fr)); justify-content:stretch; justify-items:center; gap:0; padding:0; margin:12px -4px -6px; } #setSheet .swg button{ width:min(30px, 100% - 6px); height:auto; aspect-ratio:1; margin:7px 0; } #setSheet .swg button::after{ content:''; position:absolute; inset:-7px -3px; } #setSheet .swg .ms{ font-size:17px !important; }
   .setl{ padding:4px 16px !important; } .setl .row{ background:none; border-radius:0; margin:0; padding:0; min-height:54px; gap:14px; } .setl .row > .ms:first-child{ font-size:22px; } .setl .row > .end{ font-size:20px; transition:rotate .2s; } .setl .row[aria-expanded="true"] > .end{ rotate:180deg; }
-  .setl > .row:not(.hide) ~ .row{ border-top:1.5px dashed var(--line); } .setl .row.arm{ background:none; color:var(--red); } #stGemBox{ padding:2px 0 16px; } #setSheet .help a{ color:var(--acc); } @media (max-width:350px){ #themeSeg .ms{ display:none; } }
+  .setl > .row:not(.hide) ~ .row{ border-top:1.5px dashed var(--line); } .setl .row.arm{ background:none; color:var(--red); } @media (max-width:350px){ #themeSeg .ms{ display:none; } }
   /* ---------- Panel bawah, memuat, kosong ---------- */
   :is(#bkSheet, #fSheet, #periodSheet, #addSheet, #shareSheet, #cropSheet) .in{ background:var(--page); } :is(#bkSheet, #fSheet) .ch h2, #shTitle{ font:700 20px/1.2 var(--display) !important; margin:0 4px; }
   .plist{ background:var(--card); border-radius:20px; padding:2px 16px; margin-top:12px; box-shadow:var(--shadow); } .plist .bkrow, .plist .fopt{ border-bottom:1.5px dashed var(--line); } .plist .fopt:last-child{ border-bottom:0; } .plist .fopt, .plist .bkgo, .plist .bkadd{ padding-left:0; }
@@ -850,6 +850,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .none{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px 0 14px; color:var(--on2); font-size:15px; } .none svg{ width:72px; height:77px; overflow:visible; filter:drop-shadow(0 4px 5px rgba(30,20,10,.2)); }
   #hq::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; width:22px; height:22px; margin:0; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; cursor:pointer; }
   @media (prefers-reduced-motion:no-preference){ .skr i{ animation:skr 1.4s ease-in-out infinite; } .skr i:nth-child(2){ animation-delay:.12s; } .skr i:nth-child(3){ animation-delay:.24s; } .skr i:nth-child(4){ animation-delay:.36s; } @keyframes skr{ 50%{ opacity:.45; } } }
+  /* halaman di dalam lembar pengaturan */
+  .stback{ position:absolute; left:6px; top:14px; z-index:1; color:var(--onbrand); } .pfc svg{ width:96px; height:103px; overflow:visible; display:block; filter:drop-shadow(0 5px 7px rgba(20,14,6,.28)); } .pfc{ height:96px; } .st2{ font-size:13px; color:var(--on2); margin-top:3px; }
+  #gemForm .inp{ background:var(--card); min-height:56px; box-shadow:var(--shadow); } #stGemIn{ -webkit-text-security:disc; } #stGemIn:placeholder-shown{ -webkit-text-security:none; } .paste{ flex:none; border:0; background:none; color:var(--acc); font:inherit; font-size:15px; font-weight:600; height:44px; padding:0 4px 0 10px; cursor:pointer; }
+  #gemForm .inp.bad{ border-color:var(--red); } .gerr{ color:var(--red); font-size:13px; margin:8px 4px 0; } #stGemOk, .gnew{ width:100%; margin-top:12px; } .gnew{ color:var(--acc); text-decoration:none; margin-top:4px; } .gnew .ms{ font-size:18px; } #gemMask{ color:var(--on2); font-size:14px; }
+  @media (prefers-reduced-motion:no-preference){ .sht2:not(.hide){ animation:subin .24s cubic-bezier(.2,.8,.2,1); } @keyframes subin{ from{ opacity:0; transform:translateX(28px); } } .subback{ animation:subbk .24s cubic-bezier(.2,.8,.2,1); } @keyframes subbk{ from{ opacity:0; transform:translateX(-28px); } } }
 </style>
 </head>
 <body>
@@ -1046,6 +1051,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="Profil dan pengaturan"><div class="in" tabindex="-1">
   <div class="setb gh edge" aria-hidden="true"></div>
   <div class="grab"></div>
+  <div id="stMain">
   <div class="pfh">
     <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
     <b id="stName"></b><span id="stEmail"></span>
@@ -1071,17 +1077,27 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms end" aria-hidden="true">open_in_new</span></a>
     <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
     <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
-    <button class="row" id="stGem" aria-expanded="false" aria-controls="stGemBox"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">expand_more</span></button>
-    <div class="hide" id="stGemBox">
-      <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
-      <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
-      <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
-    </div>
+    <button class="row" id="stGem"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">chevron_right</span></button>
     <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
     <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
     <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar</div></button>
   </section>
   <div class="note" id="stVer"></div>
+  </div>
+  <div class="sht2 hide" id="stScan">
+    <button class="ib stback" id="stBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><div class="pfc" id="stGemIc"></div><b>Scan struk</b><span class="st2" id="stGemT"></span></div>
+    <div id="gemForm">
+      <div class="inp" id="gemInp"><input id="stGemIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Kunci Gemini" aria-label="Kunci Gemini" aria-describedby="stGemErr"><button class="paste" id="stPaste">Tempel</button></div>
+      <div class="gerr hide" id="stGemErr" role="alert"></div>
+      <button class="btn fill" id="stGemOk">Aktifkan</button>
+      <a class="btn gnew" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buat kunci gratis<span class="ms" aria-hidden="true">open_in_new</span></a>
+    </div>
+    <section class="card setl hide" id="gemOn">
+      <button class="row" id="gemChange"><span class="ms" aria-hidden="true">key</span><div class="m">Ganti kunci</div><span class="n" id="gemMask"></span></button>
+      <button class="row" id="gemOff"><span class="ms" aria-hidden="true">power_settings_new</span><div class="m">Matikan</div></button>
+    </section>
+  </div>
 </div></div>
 
 <!-- Sheet pilih periode statistik: tahun ‹ › + 12 bulan + Semua waktu -->
@@ -1101,7 +1117,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     <div class="plist"><div id="bkList"></div>
     <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button></div>
   </div>
-  <div class="bkdet hide" id="bkDet">
+  <div class="bkdet sht2 hide" id="bkDet">
     <div class="hd"><button class="ib" id="bkDetBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button><b id="bkDetT"></b></div>
     <button class="row" id="bkRm"><span class="ms" aria-hidden="true">remove_circle_outline</span><div class="m"><span>Hapus dari app</span><div class="t2">Sheet tetap ada di Google Drive</div></div></button>
     <button class="row" id="bkTrash"><span class="ms" aria-hidden="true">delete</span><div class="m"><span>Hapus sheet</span><div class="t2">Pindah ke sampah Google Drive</div></div></button>
@@ -1309,7 +1325,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     bkView(false);
     showSheet('bkSheet');
   }
-  function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); }
+  function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); if (det) ovlOpen(); else ovlCheck(); }
   $('bkDetBack').onclick = () => bkView(false);
   // opsi satu sheet: hapus dari app saja, atau sekalian buang sheetnya ke sampah Drive. Keduanya ketuk dua kali.
   function bkDetail(sid, name, q){
@@ -1763,8 +1779,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stInvite').classList.toggle('hide', !!oe || RELAY);
     ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
     $('stInviteT').textContent = 'Undang ' + NAME(o);
-    $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
-    $('stGemBox').classList.add('hide'); $('stGem').setAttribute('aria-expanded', 'false');
+    $('stScan').classList.add('hide'); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
     $('stEmail').textContent = store.get('hl_email') || '';
     const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
     $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -1867,21 +1882,40 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   $('stQueue').onclick = () => flushQueue(true);
   $('stInvite').onclick = () => { closeSheet(); showInvite(); };
-  $('stGem').onclick = () => {
-    const open = $('stGemBox').classList.toggle('hide') === false;
-    $('stGem').setAttribute('aria-expanded', open);
-    if (open) { $('stGemIn').value = HL.geminiKey(); $('stGemIn').focus(); }
+  // Scan struk = halaman sendiri di dalam lembar (tinggi lembar tetap, keyboard hanya muncul kalau kolomnya diketuk)
+  function gemPaint(edit){
+    const k = HL.geminiKey(), form = !k || edit;
+    if (!$('stGemIc').firstChild) $('stGemIc').innerHTML = coinSvg('document_scanner');
+    $('stGemS').textContent = k ? 'Aktif' : 'Mati'; $('stGemT').textContent = k ? `Aktif untuk kamu & ${NAME(other(ME))}` : 'Belum aktif';
+    $('gemForm').classList.toggle('hide', !form); $('gemOn').classList.toggle('hide', form); $('gemMask').textContent = '•••• ' + k.slice(-4);
+    $('stGemIn').value = ''; $('stGemOk').textContent = k ? 'Simpan' : 'Aktifkan'; $('stPaste').classList.toggle('hide', !(navigator.clipboard && navigator.clipboard.readText)); gemErr('');
+    const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
+  }
+  function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
+  function stSub(on){
+    const inn = $('setSheet').querySelector('.in'); if ($('stScan').classList.contains('hide') === !on) return;
+    if (on) { inn.style.minHeight = inn.offsetHeight + 'px'; gemPaint(); } else if (inn.contains(document.activeElement)) document.activeElement.blur();
+    $('stMain').classList.toggle('hide', on); $('stScan').classList.toggle('hide', !on); inn.scrollTop = 0;
+    if (on) ovlOpen(); else { inn.style.minHeight = ''; if ($('setSheet').classList.contains('show')) play($('stMain'), 'subback', 260); ovlCheck(); }
+  }
+  $('stGem').onclick = () => stSub(true); $('stBack').onclick = () => stSub(false);
+  $('gemChange').onclick = () => gemPaint(true);
+  $('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
+  $('stPaste').onclick = async () => {
+    try { const t = (await navigator.clipboard.readText()).trim(); if (!t) throw 0; $('stGemIn').value = t; gemErr(''); } catch (e) { $('stGemIn').focus(); }      // tidak diizinkan / kosong: tempel sendiri
   };
-  // kunci disimpan di sheet bersama: pasangan otomatis bisa scan tanpa mengisi lagi
+  // kunci disimpan di sheet bersama: pasangan otomatis bisa scan tanpa mengisi lagi. Dicoba dulu ke Gemini sebelum disimpan.
   $('stGemOk').onclick = async () => {
-    const k = $('stGemIn').value.trim(), b = $('stGemOk');
-    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-    try {
-      await HL.setGeminiKey(k);
-      $('stGemS').textContent = k ? 'Aktif' : 'Mati'; $('stGemBox').classList.add('hide');
-      renderMode(); snack(k ? `Scan struk aktif untuk kamu & ${NAME(other(ME))}` : 'Scan struk dimatikan');
-    } catch (e) { snack(errMsg(e)); }
-    finally { b.disabled = false; b.textContent = 'Simpan'; }
+    const k = $('stGemIn').value.trim(), b = $('stGemOk'); if (!k || b.disabled) return;
+    $('stGemIn').blur(); gemErr(''); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try { await HL.checkGeminiKey(k); await HL.setGeminiKey(k); renderMode(); gemPaint(); }
+    catch (e) { b.textContent = HL.geminiKey() ? 'Simpan' : 'Aktifkan'; gemErr(e.message || errMsg(e)); }
+  };
+  $('gemOff').onclick = async () => {
+    const o = $('gemOff'), t = o.querySelector('.m'); if (!o.classList.contains('arm')) { o.classList.add('arm'); t.textContent = 'Matikan untuk berdua?'; return; }
+    o.disabled = true; t.innerHTML = '<span class="spin"></span>';
+    try { await HL.setGeminiKey(''); renderMode(); } catch (e) { snack(errMsg(e)); }
+    gemPaint();
   };
   // keluar: hapus semua data akun ini dari HP (sheet di Drive tetap ada)
   $('stOut').onclick = () => {
@@ -2565,7 +2599,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   let depth = 0, skipPop = 0, syncT = 0;
   const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.show') || !$('wr').classList.contains('hide');
   // tab selain Beranda juga satu lapisan: back dari Riwayat/Statistik/Lunasi kembali ke Beranda dulu
-  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+  // halaman kedua di dalam lembar (opsi sheet, scan struk): back kembali ke halaman pertamanya
+  const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
+  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
   function ovlSync(){
     clearTimeout(syncT);
     const n = layerCount();
@@ -2580,6 +2616,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!depth) return;
     depth--;
     if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); return; }   // back pertama: turunkan keypad saja
+    const sub = subOpen(); if (sub) return sub.id === 'stScan' ? stSub(false) : bkView(false);
     if (document.querySelector('.sheet.show')) closeSheet();
     else if (!$('wr').classList.contains('hide')) closeWrapped();
     else if (view === 'form') closeFormKeep();
