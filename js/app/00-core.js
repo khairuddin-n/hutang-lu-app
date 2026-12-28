@@ -10,7 +10,7 @@ const fmt = n => HIDE ? MASK : fmtR(n);
 const jt = n => HIDE ? MASK : jtR(n);
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  set(k,v){ if (store.off) return; try { localStorage.setItem(k,v); } catch(e){} },      // off: sedang pindah sheet, data sheet lama jangan menimpa
   del(...ks){ ks.forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); }
 };
 // Link pribadi lama (#k=…) → mode jembatan lewat Apps Script, tanpa login Google (HP Delpus)
@@ -67,6 +67,16 @@ function setPhotos(ph){
 }
 
 // ---------- Banyak sheet: data sheet yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
+// muat ulang app untuk sheet lain. Entri riwayat milik lapisan yang terbuka dirapikan DULU: history.go yang jalan
+// saat halaman sedang dimuat ulang akan membatalkan pemuatan itu, dan layar tertinggal di sheet lama.
+function restart(){
+  store.off = true; clearTimeout(syncT); document.documentElement.style.pointerEvents = 'none';
+  const k = depth, go = () => location.replace(location.pathname); depth = 0;
+  if (!k) return go();
+  let t = 0; const done = () => { clearTimeout(t); window.removeEventListener('popstate', done); go(); };
+  window.addEventListener('popstate', done); t = setTimeout(done, 600);
+  skipPop++; history.go(-k);
+}
 const BK_KEYS = ['hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'by', 'hl_oldstate'];
 const bkJSON = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
 const bkList = () => bkJSON('hl_books', []).filter(x => typeof x === 'string');
@@ -78,17 +88,17 @@ function bkOpen(sid){                       // pindah sheet: simpan yang aktif, 
   bkStash(); bkClear();
   const o = bkJSON('hl_bk_' + sid, {}); Object.keys(o).forEach(k => store.set(k, o[k]));
   store.set('hl_sid', sid); store.del('hl_addbook', 'hl_prevbook');
-  location.replace(location.pathname);
+  restart();
 }
 function bkStartAdd(){                       // tambah sheet: sheet aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
   const prev = bkStash(); bkClear();
   store.set('hl_addbook', '1'); if (prev) store.set('hl_prevbook', prev);
-  location.replace(location.pathname);
+  restart();
 }
-function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else location.replace(location.pathname); }
+function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else restart(); }
 const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
 const bkNoPick = () => bkAdding() || store.get('hl_nopick') === '1';
-function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
+function bkForgetAll(){ Object.keys(localStorage).forEach(k => { if (/^hl_(bk|lost)_/.test(k)) store.del(k); }); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
 // nama sheet di app = kamu & pasangan
 function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
   const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
@@ -144,9 +154,42 @@ function bkDetail(sid, name, q){
   };
   const lost = q ? ` ${q} catatan offline ikut hilang` : '';
   arm('bkRm', 'Hapus dari app', `Yakin hapus dari app?${lost}`, () => bkRemove(sid));
-  arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { await HLG.trashSheet(sid); bkRemove(sid); });
+  arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { try { await HLG.trashSheet(sid); } catch (e) { if (e.status !== 404) throw e; } bkRemove(sid); });
   bkView(true);
 }
+// sheet yang dihapus dari luar app (sampah Drive masih bisa dibaca lewat API, jadi statusnya ditanyakan ke Drive)
+let bkChecking = false;
+async function bkCheck(){
+  if (bkChecking || RELAY || !HLG.token()) return; bkChecking = true;
+  try {
+    const gone = []; let mine = null;
+    await Promise.all(bkList().map(async sid => {
+      try { if ((await HLG.fileInfo(sid)).trashed) gone.push([sid, 'sudah dihapus']); }
+      catch (e) {
+        if (e.status !== 404) return;
+        if (!mine) mine = HLG.me().then(u => u.email === store.get('hl_email'), () => false);
+        if (await mine) gone.push([sid, 'sudah tidak bisa dibuka']);      // akun Google lain: jangan disimpulkan terhapus
+      }
+    }));
+    if (!gone.length) return;
+    while (anyOverlay()) await new Promise(r => setTimeout(r, 500));      // jangan memotong yang sedang dikerjakan
+    const cur = store.get('hl_sid'), left = gone.filter(([sid]) => bkList().includes(sid));
+    if (!left.length) return;
+    left.sort((a, b) => (a[0] === cur) - (b[0] === cur));
+    const names = left.map(([sid]) => { const o = sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {}); return bkName(bkParse(o.hl_mems), o.me); });
+    const note = left.length > 1 ? `${left.length} sheet sudah dihapus` : `Sheet ${names[0]} ${left[0][1]}`;
+    left.forEach(([sid]) => {      // catatan yang belum terkirim disimpan, dipasang lagi kalau sheetnya dipulihkan
+      const q = (sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {})).hl_queue;
+      if (q && q !== '[]') store.set('hl_lost_' + sid, q);
+    });
+    if (left.some(([sid]) => sid === cur)) store.set('hl_note', note); else snack(note);
+    const ids = left.map(x => x[0]);
+    ids.forEach(sid => store.del('hl_bk_' + sid, 'hl_inv_' + sid));
+    store.set('hl_books', JSON.stringify(bkList().filter(x => !ids.includes(x) || x === cur)));
+    if (ids.includes(cur)) bkRemove(cur);
+  } finally { bkChecking = false; }
+}
+const bkParse = v => { try { return JSON.parse(v || '{}') || {}; } catch (e) { return {}; } };
 function bkRemove(sid){
   const cur = store.get('hl_sid');
   store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid, 'hl_db');
@@ -155,7 +198,7 @@ function bkRemove(sid){
   const next = bkList()[0];
   if (next) return bkOpen(next);
   store.set('hl_nopick', '1');          // tidak ada sheet lagi: jangan pilih sheet otomatis, tampilkan pilihan
-  location.replace(location.pathname);
+  restart();
 }
 $('bkBtn').onclick = () => { if (!RELAY) openBooks(); };
 $('bkAdd').onclick = () => { closeSheet(); bkStartAdd(); };

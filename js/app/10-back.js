@@ -9,7 +9,7 @@ const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.sho
 const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
 const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? /stCrop|stNick/.test(subOpen().id) ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
 function ovlSync(){
-  clearTimeout(syncT);
+  clearTimeout(syncT); if (store.off) return;
   const n = layerCount();
   while (depth < n) { depth++; try { history.pushState({ hl: depth }, ''); } catch (e) {} }
   if (depth > n) { const k = depth - n; depth = n; skipPop++; history.go(-k); }

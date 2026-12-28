@@ -36,7 +36,7 @@ function gemUI(){
   $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
 }
 function loadInfo(){
-  if (infoLoading) return; infoLoading = true; paintStale();
+  if (infoLoading) return; infoLoading = true; paintStale(); bkCheck();
   API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
     .withFailureHandler(e => { infoLoading = false; loadOff = isOffline(e) && !isAuth(e); paintStale(); if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
 }

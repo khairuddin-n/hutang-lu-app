@@ -180,7 +180,8 @@ body.setupon{ overflow:hidden; } body.setupon .nav{ display:none; }
 .setup .fine{ text-align:center; font-size:13px; color:var(--on2); margin-top:18px; }
 .setup .fine a{ color:var(--on2); }
 .setup .busy{ display:flex; align-items:center; gap:12px; color:var(--on2); font-size:15px; margin-top:8vh; }
-.setup .fld{ margin-bottom:14px; } .setup .fld .lbl{ margin-left:2px; }
+.setup .fld{ margin-bottom:14px; background:none; box-shadow:none; min-height:0; } .setup .fld .lbl{ margin-left:2px; } .setup .fld .inp{ background:var(--card); }
+.need{ float:right; color:var(--red); font-weight:600; margin-right:2px; } .setup .inp:has([aria-invalid="true"]){ border-color:var(--red); }
 .setup .pick{ display:flex; align-items:center; gap:14px; width:100%; border:1.5px solid var(--line); background:var(--card); border-radius:18px; padding:14px 16px; margin-bottom:10px; text-align:left; color:var(--on); font:inherit; cursor:pointer; }
 .setup .pick .m{ flex:1; min-width:0; } .setup .pick b{ display:block; font-size:16px; font-weight:600; } .setup .pick small{ color:var(--on2); font-size:13px; }
 .setup .pick:disabled{ opacity:.5; cursor:default; }

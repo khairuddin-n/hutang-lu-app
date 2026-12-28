@@ -77,14 +77,17 @@ function suNone(msg){
 function suCreate(){
   const first = String(U.name || '').split(' ')[0];
   su(`<h2>Siapa saja?</h2><p>Nama yang tampil di app. Bisa diganti nanti di sheet.</p>
-    <div class="fld"><div class="lbl"><label for="suMe">Nama kamu</label></div><div class="inp"><input id="suMe" maxlength="24" autocomplete="given-name" value="${esc(first)}"></div></div>
-    <div class="fld"><div class="lbl"><label for="suPa">Nama pasangan</label></div><div class="inp"><input id="suPa" maxlength="24" autocomplete="off" enterkeyhint="done"></div></div>
+    <div class="fld"><div class="lbl"><label for="suMe">Nama kamu</label><span class="need" id="suMeE" role="alert"></span></div><div class="inp"><input id="suMe" maxlength="24" autocomplete="given-name" value="${esc(first)}"></div></div>
+    <div class="fld"><div class="lbl"><label for="suPa">Nama pasangan</label><span class="need" id="suPaE" role="alert"></span></div><div class="inp"><input id="suPa" maxlength="24" autocomplete="off" enterkeyhint="done"></div></div>
     <div class="grow"></div><button class="btn fill" id="suMake">Buat</button>`, () => suNone());
+  const need = (id, msg) => { $(id + 'E').textContent = msg; $(id).setAttribute('aria-invalid', String(!!msg)); if (msg) $(id).focus(); };
+  ['suMe', 'suPa'].forEach(id => $(id).oninput = () => need(id, ''));
   $('suPa').onkeydown = e => { if (e.key === 'Enter') $('suMake').click(); };
   $('suMake').onclick = async () => {
     const a = $('suMe').value.trim(), b = $('suPa').value.trim();
-    if (!a) return $('suMe').focus(); if (!b) return $('suPa').focus();
-    if (a.toLowerCase() === b.toLowerCase()) return snack('Nama kalian harus beda');
+    if (!b) need('suPa', 'Harus diisi'); if (!a) need('suMe', 'Harus diisi');
+    if (!a || !b) return;
+    if (a.toLowerCase() === b.toLowerCase()) return need('suPa', 'Harus beda');
     suBusy('Membuat sheet di Drive kamu…');
     try { await HL.create([a, b], U.email); finish('A', true); } catch (e) { suFail(e); }
   };
@@ -145,6 +148,7 @@ function pickMe(){
 }
 function finish(slot, invite){
   ME = slot; store.set('me', slot);
+  const lost = store.get('hl_lost_' + HL.sheetId()); if (lost) { Q = bkParse(lost); saveQ(); store.del('hl_lost_' + HL.sheetId()); }
   bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook', 'hl_nopick');
   HL.setMe(HL.meId(slot));
   setMembers(HL.members());
@@ -272,3 +276,4 @@ function boot(){
   if (SC) runShortcut(SC); else if (toPay) setView('pay'); else restoreDraft();
 }
 boot();
+if (store.get('hl_note')) { snack(store.get('hl_note')); store.del('hl_note'); }
