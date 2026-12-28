@@ -632,6 +632,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .setup .fine{ text-align:center; font-size:13px; color:var(--on2); margin-top:18px; }
   .setup .fine a{ color:var(--on2); }
   .setup .busy{ display:flex; align-items:center; gap:12px; color:var(--on2); font-size:15px; margin-top:8vh; }
+  .setup .mvh .bigcoin{ width:92px; height:98px; } .setup .mvh{ padding-bottom:26px; } #mvGo{ text-decoration:none; }
+  .mvs{ list-style:none; counter-reset:m; margin:0 0 10px; padding:0; } .mvs li{ counter-increment:m; display:flex; align-items:center; gap:12px; padding:10px 0; font-weight:600; } .mvs li::before{ content:counter(m); width:30px; height:30px; border-radius:50%; background:var(--pri); color:var(--onpri); display:grid; place-items:center; font:700 15px/1 var(--display); flex:none; }
   .setup .fld{ margin-bottom:14px; background:none; box-shadow:none; min-height:0; } .setup .fld .lbl{ margin-left:2px; } .setup .fld .inp{ background:var(--card); }
   .need{ float:right; color:var(--red); font-weight:600; margin-right:2px; } .setup .inp:has([aria-invalid="true"]){ border-color:var(--red); }
   .setup .pick{ display:flex; align-items:center; gap:14px; width:100%; border:1.5px solid var(--line); background:var(--card); border-radius:18px; padding:14px 16px; margin-bottom:10px; text-align:left; color:var(--on); font:inherit; cursor:pointer; }
@@ -1692,7 +1694,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function loadInfo(){
     if (infoLoading) return; infoLoading = true; paintStale(); bkCheck();
-    API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
+    API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); setTimeout(moveCheck, 1200); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
       .withFailureHandler(e => { infoLoading = false; loadOff = isOffline(e) && !isAuth(e); paintStale(); if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
   // token Google habis (±1 jam): satu ketukan untuk sambung lagi, lalu muat ulang & kirim antrean
@@ -3981,6 +3983,22 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (m) { store.set('hl_join', m[1]); history.replaceState(null, '', location.pathname + location.search); }
     return store.get('hl_join');
   }
+  // ---------- Pindah alamat ----------
+  // Ditawarkan paling banyak sekali sehari, dan hanya setelah data termuat & semua catatan terkirim (antrean ada di HP ini, tidak ikut pindah).
+  const MOVED = HL_CONFIG.movedTo || '', movedUrl = () => MOVED + (store.get('hl_join') ? '#join=' + store.get('hl_join') : '');
+  function suMoved(later){
+    su(`<div class="slip wel gh bleed edge mvh"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Pindah alamat</h1><p>Semua catatan tetap sama.</p></div>
+      <ol class="mvs"><li>Buka alamat baru di Chrome atau Safari</li><li>Masuk dengan akun Google yang sama</li><li>Tambahkan ke layar utama</li></ol>
+      <div class="grow"></div>
+      <a class="btn fill" id="mvGo" href="${esc(movedUrl())}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true" style="font-size:20px">open_in_new</span>Buka ${esc(MOVED.replace(/^https:\/\/|\/$/g, ''))}</a>
+      <button class="btn line" id="mvCopy">Salin link</button>${later ? '<button class="btn line" id="mvLater">Nanti saja</button>' : ''}`);
+    $('mvCopy').onclick = async () => snack(await copyText(movedUrl()) ? 'Link disalin' : 'Gagal menyalin');
+    if (later) $('mvLater').onclick = suDone;
+  }
+  function moveCheck(){
+    if (!MOVED || RELAY || Q.length || view !== 'home' || anyOverlay() || !SU.classList.contains('hide') || Date.now() - Number(store.get('hl_moveat') || 0) < 20 * 36e5) return;
+    store.set('hl_moveat', String(Date.now())); suMoved(true);
+  }
   function suWelcome(msg){
     const inv = !!store.get('hl_join');
     su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Hutang Lu</h1>
@@ -4252,6 +4270,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (join === HL.sheetId()) store.del('hl_join');
       else if (bkList().includes(join)) { store.del('hl_join'); return bkOpen(join); }
       else return bkStartAdd();
+    }
+    if (MOVED && !HL.sheetId() && !store.get('hl_addbook')) {      // belum punya data di sini: langsung ke alamat baru
+      if (store.get('hl_join')) return location.replace(movedUrl());
+      return suMoved(false);
     }
     if (store.get('hl_join') || !HL.sheetId() || !ME) { HLG.token() ? afterLogin() : suWelcome(); return; }
     HL.setMe(HL.meId(ME));

@@ -7,5 +7,7 @@ window.HL_CONFIG = {
   appId: '1071117815376',
   // Apps Script lama (deployment "API PWA"), hanya untuk HP yang masih memakai link pribadi #k=… (lihat hutang-lu/Relay.js)
   relayUrl: 'https://script.google.com/macros/s/AKfycbwl4NwoO1TL92RBnMmYRqB0StzXuofTRwdoBeWm20p0-rVCG3jlpoDUh3Ru_dF1se0T/exec',
-  version: '3.9.9'
+  // app pindah alamat: pemakai alamat ini diajak pindah (kosongkan untuk mematikan)
+  movedTo: 'https://hutanglu.pages.dev/',
+  version: '3.9.10'
 };
