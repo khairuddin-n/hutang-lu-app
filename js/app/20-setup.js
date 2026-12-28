@@ -192,7 +192,7 @@ function showInvite(){
     store.set(memo, em);
     const b = $('suSend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
     try {
-      await HLG.share(HL.sheetId(), em, `${NAME(ME)} mengajak kamu mencatat utang bersama di Hutang Lu. Buka link ini di HP: ${suLink()}`);
+      await HLG.share(HL.sheetId(), em, `${NAME(ME)} mengajakmu mencatat utang berdua di aplikasi Hutang Lu.\n\nMulai dari link ini, bukan dari tombol Open:\n${suLink()}`);
       su(`<h2>Undangan terkirim</h2><p>${esc(n)} akan menerima email dari Google di <b>${esc(em)}</b>. Kalau belum masuk, kirim link ini lewat WhatsApp. Link hanya bisa dibuka akun yang diundang.</p>
         <div class="inp" style="margin-bottom:10px"><input id="suLinkT" readonly value="${esc(suLink())}" aria-label="Link undangan"></div>
         <div class="grow"></div><button class="btn fill" id="suCopy"><span class="ms" aria-hidden="true" style="font-size:20px">content_copy</span>Salin link</button>

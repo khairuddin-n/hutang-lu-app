@@ -848,9 +848,8 @@
         name: 'HUTANG LU', range: rng(dt, 0, ROWS, 0, 10),
         rowsProperties: { headerColorStyle: { rgbColor: GREEN }, firstBandColorStyle: { rgbColor: WHITE }, secondBandColorStyle: { rgbColor: BAND2 } },
         columnProperties: heads.map((h, i) => Object.assign({ columnIndex: i, columnName: h },
-          i === 0 ? { columnType: 'DATE' } : i === 2 ? { columnType: 'DROPDOWN', dataValidationRule: { condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: a }, { userEnteredValue: b }] } } }
-          : i === 9 ? { columnType: 'DROPDOWN', dataValidationRule: { condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'Paid' }] } } }
-          : i >= 3 ? { columnType: 'CURRENCY' } : {}))
+          i === 2 ? { columnType: 'DROPDOWN', dataValidationRule: { condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: a }, { userEnteredValue: b }] } } }
+          : i === 9 ? { columnType: 'DROPDOWN', dataValidationRule: { condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'Paid' }] } } } : {}))      // tanpa tipe DATE/CURRENCY: tipe itu menimpa format Rp & tanggal (jadi $ di sheet berbahasa Inggris)
       } } }]);
     } catch (e) {
       const list = (r, vals) => ({ setDataValidation: { range: r, rule: { condition: { type: 'ONE_OF_LIST', values: vals.map(v => ({ userEnteredValue: v })) }, showCustomUi: true, strict: false } } });
