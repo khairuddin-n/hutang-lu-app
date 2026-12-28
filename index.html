@@ -1312,7 +1312,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else restart(); }
   const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
   const bkNoPick = () => bkAdding() || store.get('hl_nopick') === '1';
-  function bkForgetAll(){ Object.keys(localStorage).forEach(k => { if (/^hl_(bk|lost)_/.test(k)) store.del(k); }); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
+  function bkForgetAll(){ Object.keys(localStorage).forEach(k => { if (/^hl_(bk|lost|rp)_/.test(k)) store.del(k); }); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
   // nama sheet di app = kamu & pasangan
   function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
     const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
@@ -4014,7 +4014,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       const sid = HL.sheetId();
       if (sid) { try { await HL.connect(sid); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); } }
       if (bkNoPick()) return suNone();
-      const files = await HLG.findSheets();
+      const files = await HLG.findSheets(), mine = [];
+      // semua sheet yang mengenal akun ini langsung masuk daftar; yang terakhir dipakai dibuka
+      for (const f of files.slice(0, 12)) {
+        try {
+          const i = await HL.callOn(f.id, '', 'getInfo', []), m = i.members.find(x => String(x.email).toLowerCase() === U.email);
+          if (m) mine.push({ id: f.id, me: m.key, info: i });
+        } catch (e) { if (isAuth(e)) throw e; }
+      }
+      if (mine.length) {
+        await HL.connect(mine[0].id); finish(mine[0].me);
+        mine.slice(1).forEach(x => {
+          const mems = {}; x.info.members.forEach(m => { mems[m.key] = { name: m.name, email: m.email }; });
+          store.set('hl_bk_' + x.id, JSON.stringify({ hl_sid: x.id, me: x.me, hl_mems: JSON.stringify(mems), hl_info: JSON.stringify({ t: Date.now(), info: x.info }), hl_sheet: x.info.sheetUrl }));
+          bkListed(x.id);
+        });
+        return;
+      }
       for (const f of files) {
         try { await HL.connect(f.id); return pickMe(); } catch (e) { if (isAuth(e)) throw e; HL.forget(); store.del('hl_sid'); }
       }

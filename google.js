@@ -167,6 +167,8 @@
         .map(p => String(p.emailAddress).toLowerCase())),
     // judul, tab, ukuran grid, dan developer metadata (data app yang tidak terlihat di sheet)
     meta: id => sheetsCall(id, `?fields=${enc(FIELDS)}`),
+    // format angka di baris pertama + tabelnya (untuk membetulkan sheet yang tampil $)
+    look: id => sheetsCall(id, `?ranges=${enc("'Debt Tracker'!A2:I2")}&fields=${enc('sheets(tables(tableId,range,columnProperties),data(rowData(values(userEnteredFormat(numberFormat)))))')}`),
     get: (id, ranges) => sheetsCall(id, `/values:batchGet?${ranges.map(r => 'ranges=' + enc(r)).join('&')}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`),
     // USER_ENTERED: rumus & angka terbaca seperti diketik di sheet
     put: (id, data, raw) => sheetsCall(id, '/values:batchUpdate', 'POST', { valueInputOption: raw ? 'RAW' : 'USER_ENTERED', data }),

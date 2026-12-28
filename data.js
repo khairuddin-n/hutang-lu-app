@@ -380,7 +380,20 @@
     await load();
     return { info: info() };
   }
-  async function getInfo() { await load(); return info(); }
+  // Sheet buatan app sebelum 3.9.6 tampil $ karena tipe kolom tabel menimpa format Rp. Dibetulkan sekali; format yang dipilih sendiri tidak disentuh.
+  async function healRp() {
+    const sid = SID, id = META.tabs[TAB].id, key = 'hl_rp_' + sid;
+    if (OTHER || G.relay || !G.look || localStorage.getItem(key)) return;
+    const s = ((await G.look(sid)).sheets || [])[0] || {}, row = (((s.data || [])[0] || {}).rowData || [])[0] || {}, t = (s.tables || [])[0];
+    const bad = (row.values || []).slice(3).some(c => { const n = c.userEnteredFormat && c.userEnteredFormat.numberFormat; return n && n.type === 'CURRENCY' && !n.pattern; });
+    if (bad && t && t.range) {
+      const cols = t.columnProperties.map(c => { c = Object.assign({}, c); if (c.columnType === 'DATE' || c.columnType === 'CURRENCY') delete c.columnType; return c; });
+      const fmt = (c0, c1, numberFormat) => ({ repeatCell: { range: { sheetId: id, startRowIndex: 1, endRowIndex: t.range.endRowIndex, startColumnIndex: c0, endColumnIndex: c1 }, cell: { userEnteredFormat: { numberFormat } }, fields: 'userEnteredFormat.numberFormat' } });
+      await G.batch(sid, [{ updateTable: { table: { tableId: t.tableId, columnProperties: cols }, fields: 'columnProperties' } }, fmt(0, 1, { type: 'DATE', pattern: 'd" "mmm" "yyyy' }), fmt(3, 9, RP)]);
+    }
+    localStorage.setItem(key, '1');
+  }
+  async function getInfo() { await load(); const i = info(); healRp().catch(() => {}); return i; }
   const histData = () => DB.tx.slice().reverse().map(txRow);
   async function getHistory() { await loadRead(); return histData(); }
 
