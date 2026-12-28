@@ -3706,9 +3706,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const wrYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
   const WR = { i: 0, slides: [], D: null, faces: {} };
   const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-  (function(){   // banner di beranda: Desember – Januari
+  (function(){   // banner di beranda: mulai Wrapped 2027, Desember – Januari, sampai pernah dibuka. Selebihnya lewat Statistik.
     const m = new Date().getMonth();
-    if (m !== 11 && m !== 0) return;
+    if ((m !== 11 && m !== 0) || wrYear() < 2027 || Number(store.get('hl_wrseen')) >= wrYear()) return;
     $('wrBanner').classList.remove('hide'); $('wrBanTxt').textContent = 'Wrapped ' + wrYear();
   })();
   $('wrBtn').onclick = () => openWrapped(wrYear());
@@ -3734,6 +3734,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       WR.slides = wrSlides(D);
       $('wrBars').innerHTML = WR.slides.map(() => '<i></i>').join('');
       wrShow(0);
+      store.set('hl_wrseen', String(y)); $('wrBanner').classList.add('hide');
     }).withFailureHandler(e => { closeWrapped(); failSnack(e); }).getWrapped(y);
   }
    function closeWrapped(){ $('wr').classList.add('hide'); ovlCheck(); }
