@@ -1222,11 +1222,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     del(...ks){ ks.forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); }
   };
   // Link pribadi lama (#k=…) → mode jembatan lewat Apps Script, tanpa login Google (HP Delpus)
-  (() => { const m = location.hash.match(/k=([A-Za-z0-9]{20,})/); if (m) { store.set('hl_key', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-  const RELAY = !!store.get('hl_key') && !store.get('hl_email');
+  (() => { const m = location.hash.match(/k=([A-Za-z0-9]{20,})/); if (m) { store.set('hl_key', m[1]); store.del('hl_join'); history.replaceState(null, '', location.pathname + location.search); } })();
+  const OLDLINK = !!store.get('hl_key') && !store.get('hl_email');
+  // HP link lama membuka undangan → pindah ke login Google. Kuncinya disimpan sampai login berhasil; catatan yang belum terkirim ikut pindah.
+  const MOVING = OLDLINK && (/join=[A-Za-z0-9_-]{20,}/.test(location.hash) || !!store.get('hl_join'));
+  const RELAY = OLDLINK && !MOVING;
   if (RELAY) {
     HLG.useRelay(HL_CONFIG.relayUrl, store.get('hl_key'));
     if (store.get('hl_relay') !== '3') { store.del('hl_me', 'me', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_sav', 'hl_mems', 'hl_sid'); store.set('hl_relay', '3'); }
+  } else if (MOVING) {
+    const q = store.get('hl_queue'), sid = store.get('hl_sid'); if (sid && q && q !== '[]') store.set('hl_lost_' + sid, q);
+    store.del('hl_me', 'me', 'hl_info', 'hl_queue', 'hl_mems', 'hl_sid', 'hl_db', 'hl_relay', 'hl_draft');
   } else if (!store.get('hl_sid')) store.del('hl_key', 'hl_me', 'me', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_sav', 'hl_mems');
   const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   // Dua anggota pertama di sheet = slot 'A' dan 'B'. Nama tampil dari tab Anggota (disimpan juga di HP).
