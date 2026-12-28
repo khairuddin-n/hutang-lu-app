@@ -632,7 +632,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .setup .fine{ text-align:center; font-size:13px; color:var(--on2); margin-top:18px; }
   .setup .fine a{ color:var(--on2); }
   .setup .busy{ display:flex; align-items:center; gap:12px; color:var(--on2); font-size:15px; margin-top:8vh; }
-  .setup .fld{ margin-bottom:14px; } .setup .fld .lbl{ margin-left:2px; }
+  .setup .fld{ margin-bottom:14px; background:none; box-shadow:none; min-height:0; } .setup .fld .lbl{ margin-left:2px; } .setup .fld .inp{ background:var(--card); }
+  .need{ float:right; color:var(--red); font-weight:600; margin-right:2px; } .setup .inp:has([aria-invalid="true"]){ border-color:var(--red); }
   .setup .pick{ display:flex; align-items:center; gap:14px; width:100%; border:1.5px solid var(--line); background:var(--card); border-radius:18px; padding:14px 16px; margin-bottom:10px; text-align:left; color:var(--on); font:inherit; cursor:pointer; }
   .setup .pick .m{ flex:1; min-width:0; } .setup .pick b{ display:block; font-size:16px; font-weight:600; } .setup .pick small{ color:var(--on2); font-size:13px; }
   .setup .pick:disabled{ opacity:.5; cursor:default; }
@@ -1219,7 +1220,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const jt = n => HIDE ? MASK : jtR(n);
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+    set(k,v){ if (store.off) return; try { localStorage.setItem(k,v); } catch(e){} },      // off: sedang pindah sheet, data sheet lama jangan menimpa
     del(...ks){ ks.forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); }
   };
   // Link pribadi lama (#k=…) → mode jembatan lewat Apps Script, tanpa login Google (HP Delpus)
@@ -1276,6 +1277,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
 
   // ---------- Banyak sheet: data sheet yang tidak aktif disimpan utuh di hl_bk_<sid>. ----------
+  // muat ulang app untuk sheet lain. Entri riwayat milik lapisan yang terbuka dirapikan DULU: history.go yang jalan
+  // saat halaman sedang dimuat ulang akan membatalkan pemuatan itu, dan layar tertinggal di sheet lama.
+  function restart(){
+    store.off = true; clearTimeout(syncT); document.documentElement.style.pointerEvents = 'none';
+    const k = depth, go = () => location.replace(location.pathname); depth = 0;
+    if (!k) return go();
+    let t = 0; const done = () => { clearTimeout(t); window.removeEventListener('popstate', done); go(); };
+    window.addEventListener('popstate', done); t = setTimeout(done, 600);
+    skipPop++; history.go(-k);
+  }
   const BK_KEYS = ['hl_sid', 'me', 'hl_mems', 'hl_info', 'hl_photos', 'hl_photover', 'hl_cats', 'hl_queue', 'hl_sheet', 'hl_draft', 'by', 'hl_oldstate'];
   const bkJSON = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
   const bkList = () => bkJSON('hl_books', []).filter(x => typeof x === 'string');
@@ -1287,17 +1298,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     bkStash(); bkClear();
     const o = bkJSON('hl_bk_' + sid, {}); Object.keys(o).forEach(k => store.set(k, o[k]));
     store.set('hl_sid', sid); store.del('hl_addbook', 'hl_prevbook');
-    location.replace(location.pathname);
+    restart();
   }
   function bkStartAdd(){                       // tambah sheet: sheet aktif disimpan, layar masuk dibuka tanpa memilih sheet otomatis
     const prev = bkStash(); bkClear();
     store.set('hl_addbook', '1'); if (prev) store.set('hl_prevbook', prev);
-    location.replace(location.pathname);
+    restart();
   }
-  function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else location.replace(location.pathname); }
+  function bkCancel(){ const p = store.get('hl_prevbook'); store.del('hl_addbook', 'hl_join'); if (p) bkOpen(p); else restart(); }
   const bkAdding = () => store.get('hl_addbook') === '1' && !!store.get('hl_prevbook');
   const bkNoPick = () => bkAdding() || store.get('hl_nopick') === '1';
-  function bkForgetAll(){ bkList().forEach(sid => store.del('hl_bk_' + sid)); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
+  function bkForgetAll(){ Object.keys(localStorage).forEach(k => { if (/^hl_(bk|lost)_/.test(k)) store.del(k); }); store.del('hl_books', 'hl_addbook', 'hl_prevbook', 'hl_nopick'); }
   // nama sheet di app = kamu & pasangan
   function bkName(mems, me){ const m = mems || {}, a = me || 'A', b = a === 'A' ? 'B' : 'A';
     const n = p => (m[p] && m[p].name) || ''; return n(a) && n(b) ? `${n(a)} & ${n(b)}` : (n(a) || n(b) || 'Hutang Lu'); }
@@ -1353,9 +1364,42 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     };
     const lost = q ? ` ${q} catatan offline ikut hilang` : '';
     arm('bkRm', 'Hapus dari app', `Yakin hapus dari app?${lost}`, () => bkRemove(sid));
-    arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { await HLG.trashSheet(sid); bkRemove(sid); });
+    arm('bkTrash', 'Hapus sheet', `Yakin hapus sheet ini?${lost}`, async () => { try { await HLG.trashSheet(sid); } catch (e) { if (e.status !== 404) throw e; } bkRemove(sid); });
     bkView(true);
   }
+  // sheet yang dihapus dari luar app (sampah Drive masih bisa dibaca lewat API, jadi statusnya ditanyakan ke Drive)
+  let bkChecking = false;
+  async function bkCheck(){
+    if (bkChecking || RELAY || !HLG.token()) return; bkChecking = true;
+    try {
+      const gone = []; let mine = null;
+      await Promise.all(bkList().map(async sid => {
+        try { if ((await HLG.fileInfo(sid)).trashed) gone.push([sid, 'sudah dihapus']); }
+        catch (e) {
+          if (e.status !== 404) return;
+          if (!mine) mine = HLG.me().then(u => u.email === store.get('hl_email'), () => false);
+          if (await mine) gone.push([sid, 'sudah tidak bisa dibuka']);      // akun Google lain: jangan disimpulkan terhapus
+        }
+      }));
+      if (!gone.length) return;
+      while (anyOverlay()) await new Promise(r => setTimeout(r, 500));      // jangan memotong yang sedang dikerjakan
+      const cur = store.get('hl_sid'), left = gone.filter(([sid]) => bkList().includes(sid));
+      if (!left.length) return;
+      left.sort((a, b) => (a[0] === cur) - (b[0] === cur));
+      const names = left.map(([sid]) => { const o = sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {}); return bkName(bkParse(o.hl_mems), o.me); });
+      const note = left.length > 1 ? `${left.length} sheet sudah dihapus` : `Sheet ${names[0]} ${left[0][1]}`;
+      left.forEach(([sid]) => {      // catatan yang belum terkirim disimpan, dipasang lagi kalau sheetnya dipulihkan
+        const q = (sid === cur ? bkSnap() : bkJSON('hl_bk_' + sid, {})).hl_queue;
+        if (q && q !== '[]') store.set('hl_lost_' + sid, q);
+      });
+      if (left.some(([sid]) => sid === cur)) store.set('hl_note', note); else snack(note);
+      const ids = left.map(x => x[0]);
+      ids.forEach(sid => store.del('hl_bk_' + sid, 'hl_inv_' + sid));
+      store.set('hl_books', JSON.stringify(bkList().filter(x => !ids.includes(x) || x === cur)));
+      if (ids.includes(cur)) bkRemove(cur);
+    } finally { bkChecking = false; }
+  }
+  const bkParse = v => { try { return JSON.parse(v || '{}') || {}; } catch (e) { return {}; } };
   function bkRemove(sid){
     const cur = store.get('hl_sid');
     store.set('hl_books', JSON.stringify(bkList().filter(x => x !== sid))); store.del('hl_bk_' + sid, 'hl_inv_' + sid, 'hl_db');
@@ -1364,7 +1408,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const next = bkList()[0];
     if (next) return bkOpen(next);
     store.set('hl_nopick', '1');          // tidak ada sheet lagi: jangan pilih sheet otomatis, tampilkan pilihan
-    location.replace(location.pathname);
+    restart();
   }
   $('bkBtn').onclick = () => { if (!RELAY) openBooks(); };
   $('bkAdd').onclick = () => { closeSheet(); bkStartAdd(); };
@@ -1643,7 +1687,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
   }
   function loadInfo(){
-    if (infoLoading) return; infoLoading = true; paintStale();
+    if (infoLoading) return; infoLoading = true; paintStale(); bkCheck();
     API.run.withSuccessHandler(info => { infoLoading = false; loadOff = false; INFO_AT = 0; LOADED_AT = Date.now(); NEED_AUTH = false; paintStale(); lastInfo = info; HL.setMe(HL.meId(ME)); if (ME) renderInfo(info); flushQueue(); gemUI(); setTimeout(flushOthers, 1500); })
       .withFailureHandler(e => { infoLoading = false; loadOff = isOffline(e) && !isAuth(e); paintStale(); if (isAuth(e)) { needAuth(); if (!lastInfo) heroError(e); return; } if (lastInfo) { paintStale(); snack(errMsg(e)); } else heroError(e); }).getInfo();
   }
@@ -2637,7 +2681,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
   const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? /stCrop|stNick/.test(subOpen().id) ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
   function ovlSync(){
-    clearTimeout(syncT);
+    clearTimeout(syncT); if (store.off) return;
     const n = layerCount();
     while (depth < n) { depth++; try { history.pushState({ hl: depth }, ''); } catch (e) {} }
     if (depth > n) { const k = depth - n; depth = n; skipPop++; history.go(-k); }
@@ -3993,14 +4037,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function suCreate(){
     const first = String(U.name || '').split(' ')[0];
     su(`<h2>Siapa saja?</h2><p>Nama yang tampil di app. Bisa diganti nanti di sheet.</p>
-      <div class="fld"><div class="lbl"><label for="suMe">Nama kamu</label></div><div class="inp"><input id="suMe" maxlength="24" autocomplete="given-name" value="${esc(first)}"></div></div>
-      <div class="fld"><div class="lbl"><label for="suPa">Nama pasangan</label></div><div class="inp"><input id="suPa" maxlength="24" autocomplete="off" enterkeyhint="done"></div></div>
+      <div class="fld"><div class="lbl"><label for="suMe">Nama kamu</label><span class="need" id="suMeE" role="alert"></span></div><div class="inp"><input id="suMe" maxlength="24" autocomplete="given-name" value="${esc(first)}"></div></div>
+      <div class="fld"><div class="lbl"><label for="suPa">Nama pasangan</label><span class="need" id="suPaE" role="alert"></span></div><div class="inp"><input id="suPa" maxlength="24" autocomplete="off" enterkeyhint="done"></div></div>
       <div class="grow"></div><button class="btn fill" id="suMake">Buat</button>`, () => suNone());
+    const need = (id, msg) => { $(id + 'E').textContent = msg; $(id).setAttribute('aria-invalid', String(!!msg)); if (msg) $(id).focus(); };
+    ['suMe', 'suPa'].forEach(id => $(id).oninput = () => need(id, ''));
     $('suPa').onkeydown = e => { if (e.key === 'Enter') $('suMake').click(); };
     $('suMake').onclick = async () => {
       const a = $('suMe').value.trim(), b = $('suPa').value.trim();
-      if (!a) return $('suMe').focus(); if (!b) return $('suPa').focus();
-      if (a.toLowerCase() === b.toLowerCase()) return snack('Nama kalian harus beda');
+      if (!b) need('suPa', 'Harus diisi'); if (!a) need('suMe', 'Harus diisi');
+      if (!a || !b) return;
+      if (a.toLowerCase() === b.toLowerCase()) return need('suPa', 'Harus beda');
       suBusy('Membuat sheet di Drive kamu…');
       try { await HL.create([a, b], U.email); finish('A', true); } catch (e) { suFail(e); }
     };
@@ -4061,6 +4108,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function finish(slot, invite){
     ME = slot; store.set('me', slot);
+    const lost = store.get('hl_lost_' + HL.sheetId()); if (lost) { Q = bkParse(lost); saveQ(); store.del('hl_lost_' + HL.sheetId()); }
     bkListed(HL.sheetId()); store.del('hl_addbook', 'hl_prevbook', 'hl_nopick');
     HL.setMe(HL.meId(slot));
     setMembers(HL.members());
@@ -4188,6 +4236,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (SC) runShortcut(SC); else if (toPay) setView('pay'); else restoreDraft();
   }
   boot();
+  if (store.get('hl_note')) { snack(store.get('hl_note')); store.del('hl_note'); }
 </script>
 </body>
 </html>
