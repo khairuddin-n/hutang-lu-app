@@ -24,7 +24,7 @@
   // Hanya untuk dibaca; semua perubahan tetap memuat sheet dulu lewat load().
   let SNAP = null, OTHER = false;
   try { const x = JSON.parse(localStorage.getItem('hl_db') || 'null'); if (x && x.sid && x.DB && x.META) SNAP = x; } catch (e) {}
-  const SNAP_MD = ['hl_cat', 'hl_log', 'hl_pays', 'hl_members'];
+  const SNAP_MD = ['hl_cat', 'hl_log', 'hl_pays', 'hl_members', 'hl_names'];
   function snap() {
     if (OTHER) return;
     const m = {}; SNAP_MD.forEach(k => { if (META.md[k]) m[k] = META.md[k]; });
@@ -297,9 +297,10 @@
     });
     return Object.values(m).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 6).map(x => ({ desc: x.desc, by: x.by, amount: x.amount }));
   }
+  const nick = k => String(md('hl_names', {})[k] || '').trim();      // nama panggilan pilihan pengguna; nama di kolom sheet tetap
   function members() {
     const em = md('hl_members', {});
-    return DB.names.map((n, i) => { const k = i ? 'B' : 'A'; return { key: k, id: k, name: n, email: String(em[k] || '') }; });
+    return DB.names.map((n, i) => { const k = i ? 'B' : 'A'; return { key: k, id: k, name: nick(k) || n, email: String(em[k] || '') }; });
   }
   const photoVer = () => { const v = s => { const p = md('hl_photo_' + s, null); return p && p.v ? String(p.v) : '0'; }; return { A: v('A'), B: v('B') }; };
   // beranda: struk "Belum lunas" (5 terbaru, sisanya dijumlah di layar) dan kalender bulan ini
@@ -381,6 +382,17 @@
   async function getInfo() { await load(); return info(); }
   const histData = () => DB.tx.slice().reverse().map(txRow);
   async function getHistory() { await loadRead(); return histData(); }
+
+  async function setNick(name) {
+    const v = String(name || '').trim().slice(0, 16); if (!v) throw new Error('Nama belum diisi');
+    await load();
+    if (ME !== 'A' && ME !== 'B') throw new Error('Akun ini belum terhubung ke anggota');
+    if (members().some(x => x.key !== ME && x.name.toLowerCase() === v.toLowerCase())) throw new Error('Nama ini sudah dipakai pasanganmu');
+    const m = Object.assign({}, md('hl_names', {})); if (v === DB.names[ME === 'A' ? 0 : 1]) delete m[ME]; else m[ME] = v;
+    await setMd({ hl_names: m });
+    await load();
+    return info();
+  }
 
   // ---------- Kategori manual (per keterangan) ----------
   function setCatMap(desc, name) {
@@ -890,7 +902,7 @@
     if (Object.keys(w).length) { await setMd(w); await load(); }
   }
 
-  const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, settle, undoSettle, scanReceipt };
+  const FNS = { getInfo, getHistory, getStats, getSettle, addEntry, deleteEntry, restoreEntry, setCategory, getWrapped, getPhotos, setPhoto, setNick, settle, undoSettle, scanReceipt };
   const PEEK = { getHistory: histData, getStats: statsData, getSettle: settleData };
   // panggilan ke sheet dijalankan bergiliran, supaya callOn (sheet lain) tidak bercampur dengan sheet aktif
   let LOCK = Promise.resolve();

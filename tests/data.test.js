@@ -92,3 +92,13 @@ test('beranda: struk belum lunas dan kalender bulan ini', async () => {
   assert.strictEqual(i.open.n, 2); assert.strictEqual(i.open.rows[0].desc, 'Parkir');
   assert.strictEqual(i.cal.rows.length, 2); assert.strictEqual(i.summary.netA, 6000); assert.strictEqual(i.lastPay, null);
 });
+
+test('nama panggilan hanya mengubah tampilan, bukan isi sheet', async () => {
+  const { HLG } = makeSheet({ rows: [row(daysAgo(0), 'Bubur', B, 10000)] });
+  const HL = loadApp(HLG); await HL.call('getInfo', []); HL.setMe('A');
+  const i = await HL.call('setNick', ['  Kakak ']);
+  assert.strictEqual(i.members[0].name, 'Kakak'); assert.strictEqual(i.members[1].name, B);
+  assert.strictEqual(i.recent[0].by, 'B'); assert.strictEqual(i.summary.netA, 10000);
+  await assert.rejects(HL.call('setNick', [B.toUpperCase()])); await assert.rejects(HL.call('setNick', [' ']));
+  assert.strictEqual((await HL.call('setNick', [A])).members[0].name, A);
+});

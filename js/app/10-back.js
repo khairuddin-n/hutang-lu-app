@@ -7,7 +7,7 @@ const anyOverlay = () => view === 'form' || !!document.querySelector('.sheet.sho
 // tab selain Beranda juga satu lapisan: back dari Riwayat/Statistik/Lunasi kembali ke Beranda dulu
 // halaman kedua di dalam lembar (opsi sheet, scan struk): back kembali ke halaman pertamanya
 const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
-const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? subOpen().id === 'stCrop' ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? /stCrop|stNick/.test(subOpen().id) ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
 function ovlSync(){
   clearTimeout(syncT);
   const n = layerCount();

@@ -12,7 +12,7 @@ function openSettings(){
   $('stInvite').classList.toggle('hide', !!oe || RELAY);
   ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
   $('stInviteT').textContent = 'Undang ' + NAME(o);
-  stPage = ''; ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
+  stPage = ''; ['stScan', 'stPhoto', 'stCrop', 'stNick'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
   $('stEmail').textContent = store.get('hl_email') || '';
   const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
   $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -125,20 +125,33 @@ function gemPaint(edit){
   const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
 }
 function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
-// halaman di dalam lembar pengaturan: stPhoto → stCrop, stScan. '' = halaman utama
+// halaman di dalam lembar pengaturan: stPhoto → stCrop / stNick, stScan. '' = halaman utama
 let stPage = '';
 function stSub(id){
   const inn = $('setSheet').querySelector('.in'), was = stPage; if (id === was) return;
   if (!was) inn.style.minHeight = inn.offsetHeight + 'px';
   if (inn.contains(document.activeElement)) document.activeElement.blur();
   if (id === 'stScan') gemPaint();
-  if (id === 'stPhoto') { $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
-  stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
-  const back = !id || was === 'stCrop'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
+  if (id === 'stNick') { $('stAv3').innerHTML = av(ME, 96); $('nmIn').value = NAME(ME); nmChk(); }
+  if (id === 'stPhoto') { $('nmNow').textContent = NAME(ME); $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
+  stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop', 'stNick'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
+  const back = !id || was === 'stCrop' || was === 'stNick'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
   if (back) ovlCheck(); else ovlOpen();
 }
-const stBack = () => stSub(stPage === 'stCrop' ? 'stPhoto' : '');
+const stBack = () => stSub(stPage === 'stCrop' || stPage === 'stNick' ? 'stPhoto' : '');
 $('stGem').onclick = () => stSub('stScan'); $('phOpen').onclick = () => stSub('stPhoto'); document.querySelectorAll('.stback').forEach(b => b.onclick = stBack);
+// nama panggilan: hanya tampilan di app (berlaku untuk berdua), isi sheet tidak diubah
+function nmChk(t){
+  const v = $('nmIn').value.trim(), dup = v.toLowerCase() === NAME(other(ME)).trim().toLowerCase(); t = t || (v && dup ? `Sama dengan nama ${NAME(other(ME))}` : '');
+  $('nmErr').textContent = t; $('nmErr').classList.toggle('hide', !t); $('nmInp').classList.toggle('bad', !!t); $('nmOk').disabled = !v || dup || v === NAME(ME);
+}
+$('nmRow').onclick = () => stSub('stNick');
+$('nmIn').oninput = () => nmChk(); $('nmIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('nmOk').click(); } };
+$('nmOk').onclick = () => {
+  const b = $('nmOk'); if (b.disabled) return; $('nmIn').blur(); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  API.run.withSuccessHandler(info => { b.textContent = 'Simpan'; renderInfo(info); $('stName').textContent = NAME(ME); $('nmNow').textContent = NAME(ME); if (stPage === 'stNick') stSub('stPhoto'); })
+    .withFailureHandler(e => { b.textContent = 'Simpan'; nmChk(e.message || errMsg(e)); }).setNick($('nmIn').value.trim());
+};
 $('gemChange').onclick = () => gemPaint(true);
 $('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
 $('stPaste').onclick = async () => {

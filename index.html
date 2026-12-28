@@ -240,7 +240,7 @@
   <div class="grab"></div>
   <div id="stMain">
   <div class="pfh">
-    <button class="pfb" id="phOpen" aria-label="Ganti foto profil"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <button class="pfb" id="phOpen" aria-label="Ubah nama dan foto"><span id="stAv"></span><span class="ms" aria-hidden="true">edit</span></button>
     <b id="stName"></b><span id="stEmail"></span>
   </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
@@ -268,12 +268,22 @@
   </div>
   <div class="sht2 hide" id="stPhoto">
     <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
-    <div class="pfh"><span id="stAv2"></span><b>Foto profil</b></div>
+    <div class="pfh"><span id="stAv2"></span><b>Profil</b></div>
+    <section class="card setl">
+      <button class="row" id="nmRow"><span class="ms" aria-hidden="true">badge</span><div class="m">Nama panggilan</div><span id="nmNow" class="nmnow"></span><span class="ms end" aria-hidden="true">chevron_right</span></button>
+    </section>
     <section class="card setl">
       <button class="row" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span><div class="m">Ambil foto</div></button>
       <button class="row" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">photo_library</span><div class="m">Pilih dari galeri</div></button>
       <button class="row" id="phDel"><span class="ms" aria-hidden="true">delete</span><div class="m">Hapus foto</div></button>
     </section>
+  </div>
+  <div class="sht2 hide" id="stNick">
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><span id="stAv3"></span><b>Nama panggilan</b></div>
+    <div class="inp fld" id="nmInp"><input id="nmIn" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="Nama panggilan" aria-label="Nama panggilan" aria-describedby="nmErr"></div>
+    <div class="gerr hide" id="nmErr" role="alert"></div>
+    <button class="btn fill" id="nmOk">Simpan</button>
   </div>
   <div class="sht2 hide" id="stCrop">
     <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
