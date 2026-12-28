@@ -837,12 +837,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #setSheet .in{ background:var(--page); } #setSheet .setb{ --edge:var(--page); } #setSheet .card{ margin:0 0 14px; } #setSheet #stAv .av{ box-shadow:0 0 0 4px var(--page); }
   .pfh{ display:flex; flex-direction:column; align-items:center; margin-bottom:20px; } .pfh b{ font:700 20px/1.2 var(--display); margin-top:10px; } #stEmail{ font-size:13px; color:var(--on2); margin-top:3px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pfb{ position:relative; border:0; background:none; padding:0; border-radius:50%; cursor:pointer; } .pfb > .ms{ position:absolute; right:-2px; bottom:0; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:18px; background:var(--pri); color:var(--onpri); box-shadow:0 0 0 3px var(--page); }
-  .phbox{ display:flex; justify-content:center; gap:8px; margin:-4px 0 20px; } .phbox button{ display:flex; align-items:center; gap:7px; height:44px; padding:0 16px; border:1.5px solid var(--outline); border-radius:22px; background:var(--card); color:var(--on); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .phbox .ms{ font-size:19px; color:var(--on2); }
   #setSheet .swg{ grid-template-columns:repeat(9,minmax(0,1fr)); justify-content:stretch; justify-items:center; gap:0; padding:0; margin:12px -4px -6px; } #setSheet .swg button{ width:min(30px, 100% - 6px); height:auto; aspect-ratio:1; margin:7px 0; } #setSheet .swg button::after{ content:''; position:absolute; inset:-7px -3px; } #setSheet .swg .ms{ font-size:17px !important; }
   .setl{ padding:4px 16px !important; } .setl .row{ background:none; border-radius:0; margin:0; padding:0; min-height:54px; gap:14px; } .setl .row > .ms:first-child{ font-size:22px; } .setl .row > .end{ font-size:20px; transition:rotate .2s; } .setl .row[aria-expanded="true"] > .end{ rotate:180deg; }
   .setl > .row:not(.hide) ~ .row{ border-top:1.5px dashed var(--line); } .setl .row.arm{ background:none; color:var(--red); } @media (max-width:350px){ #themeSeg .ms{ display:none; } }
   /* ---------- Panel bawah, memuat, kosong ---------- */
-  :is(#bkSheet, #fSheet, #periodSheet, #addSheet, #shareSheet, #cropSheet) .in{ background:var(--page); } :is(#bkSheet, #fSheet) .ch h2, #shTitle{ font:700 20px/1.2 var(--display) !important; margin:0 4px; }
+  :is(#bkSheet, #fSheet, #periodSheet, #addSheet, #shareSheet) .in{ background:var(--page); } :is(#bkSheet, #fSheet) .ch h2, #shTitle{ font:700 20px/1.2 var(--display) !important; margin:0 4px; }
   .plist{ background:var(--card); border-radius:20px; padding:2px 16px; margin-top:12px; box-shadow:var(--shadow); } .plist .bkrow, .plist .fopt{ border-bottom:1.5px dashed var(--line); } .plist .fopt:last-child{ border-bottom:0; } .plist .fopt, .plist .bkgo, .plist .bkadd{ padding-left:0; }
   #bkDet .row{ background:var(--card); } .pgrid button, .pall{ background:var(--card); } #addSheet .addgrid button{ background:var(--card); box-shadow:var(--shadow); } #shareSheet .btn.tonal{ background:var(--card); }
   #photoSheet .grab{ background:color-mix(in srgb, var(--onbrand) 60%, transparent); } .phbig{ position:relative; display:flex; flex-direction:column; align-items:center; gap:18px; padding:34px 0 16px; } .phbig .wm{ width:360px; height:360px; left:50%; top:-46px; margin-left:-180px; opacity:.28 !important; } .phbig .av{ position:relative; box-shadow:0 0 0 5px var(--brand), 0 0 0 7px color-mix(in srgb, var(--onbrand) 60%, transparent); } .phbig b{ position:relative; font:700 24px/1 var(--display); }
@@ -851,6 +850,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   #hq::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; width:22px; height:22px; margin:0; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; cursor:pointer; }
   @media (prefers-reduced-motion:no-preference){ .skr i{ animation:skr 1.4s ease-in-out infinite; } .skr i:nth-child(2){ animation-delay:.12s; } .skr i:nth-child(3){ animation-delay:.24s; } .skr i:nth-child(4){ animation-delay:.36s; } @keyframes skr{ 50%{ opacity:.45; } } }
   /* halaman di dalam lembar pengaturan */
+  #stPhoto .pfh{ margin-bottom:28px; } #stPhoto .pfh .av{ box-shadow:0 0 0 4px var(--page); } #stAv2{ display:block; } #stCrop .crop{ position:relative; box-shadow:0 0 0 6px var(--page); } #stCrop .btn.tonal{ background:var(--card); box-shadow:var(--shadow); }
   .stback{ position:absolute; left:6px; top:14px; z-index:1; color:var(--onbrand); } .pfc svg{ width:96px; height:103px; overflow:visible; display:block; filter:drop-shadow(0 5px 7px rgba(20,14,6,.28)); } .pfc{ height:96px; } .st2{ font-size:13px; color:var(--on2); margin-top:3px; }
   #gemForm .inp{ background:var(--card); min-height:56px; box-shadow:var(--shadow); } #stGemIn{ -webkit-text-security:disc; } #stGemIn:placeholder-shown{ -webkit-text-security:none; } .paste{ flex:none; border:0; background:none; color:var(--acc); font:inherit; font-size:15px; font-weight:600; height:44px; padding:0 4px 0 10px; cursor:pointer; }
   #gemForm .inp.bad{ border-color:var(--red); } .gerr{ color:var(--red); font-size:13px; margin:8px 4px 0; } #stGemOk, .gnew{ width:100%; margin-top:12px; } .gnew{ color:var(--acc); text-decoration:none; margin-top:4px; } .gnew .ms{ font-size:18px; } #gemMask{ color:var(--on2); font-size:14px; }
@@ -1053,13 +1053,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   <div class="grab"></div>
   <div id="stMain">
   <div class="pfh">
-    <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <button class="pfb" id="phOpen" aria-label="Ganti foto profil"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
     <b id="stName"></b><span id="stEmail"></span>
-  </div>
-  <div class="phbox hide" id="phBox">
-    <button id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span>Kamera</button>
-    <button id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">image</span>Galeri</button>
-    <button id="phDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
   </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
   <input type="file" id="phFile" accept="image/*" class="hide">
@@ -1084,8 +1079,25 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   </section>
   <div class="note" id="stVer"></div>
   </div>
+  <div class="sht2 hide" id="stPhoto">
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><span id="stAv2"></span><b>Foto profil</b></div>
+    <section class="card setl">
+      <button class="row" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span><div class="m">Ambil foto</div></button>
+      <button class="row" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">photo_library</span><div class="m">Pilih dari galeri</div></button>
+      <button class="row" id="phDel"><span class="ms" aria-hidden="true">delete</span><div class="m">Hapus foto</div></button>
+    </section>
+  </div>
+  <div class="sht2 hide" id="stCrop">
+    <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
+    <div class="zoomrow"><span class="ms" aria-hidden="true">zoom_out</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span class="ms" aria-hidden="true">zoom_in</span></div>
+    <div class="act">
+      <button class="btn tonal" id="cropCancel">Batal</button>
+      <button class="btn fill" id="cropOk">Simpan</button>
+    </div>
+  </div>
   <div class="sht2 hide" id="stScan">
-    <button class="ib stback" id="stBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
     <div class="pfh"><div class="pfc" id="stGemIc"></div><b>Scan struk</b><span class="st2" id="stGemT"></span></div>
     <div id="gemForm">
       <div class="inp" id="gemInp"><input id="stGemIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Kunci Gemini" aria-label="Kunci Gemini" aria-describedby="stGemErr"><button class="paste" id="stPaste">Tempel</button></div>
@@ -1154,16 +1166,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 </div></div>
 
 <!-- Sheet crop foto -->
-<div class="sheet" id="cropSheet" role="dialog" aria-modal="true" aria-label="Atur foto"><div class="in" tabindex="-1">
-  <div class="grab"></div>
-  <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
-  <div class="zoomrow"><span class="ms" aria-hidden="true">zoom_out</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span class="ms" aria-hidden="true">zoom_in</span></div>
-  <div class="act">
-    <button class="btn tonal" id="cropCancel">Batal</button>
-    <button class="btn fill" id="cropOk">Simpan</button>
-  </div>
-</div></div>
-
 <!-- Wrapped -->
 <div class="wr hide" id="wr" role="dialog" aria-modal="true" aria-label="Wrapped">
   <div class="wrbars" id="wrBars"></div>
@@ -1767,8 +1769,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   // ---------- Profil & pengaturan ----------
   function openSettings(){
-    $('phBox').classList.add('hide'); $('phOpen').setAttribute('aria-expanded', 'false'); $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
-    $('phDel').classList.toggle('hide', !PHOTOS[ME]);
+    $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
+    $('phDel').classList.toggle('hide', !faceOf(ME));
     $('setSheet').querySelector('.in').scrollTop = 0;
     setSeg('themeSeg', 'theme', applyTheme());
     paintAcc();
@@ -1779,7 +1781,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('stInvite').classList.toggle('hide', !!oe || RELAY);
     ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
     $('stInviteT').textContent = 'Undang ' + NAME(o);
-    $('stScan').classList.add('hide'); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
+    stPage = ''; ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
     $('stEmail').textContent = store.get('hl_email') || '';
     const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
     $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -1892,13 +1894,20 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
   }
   function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
-  function stSub(on){
-    const inn = $('setSheet').querySelector('.in'); if ($('stScan').classList.contains('hide') === !on) return;
-    if (on) { inn.style.minHeight = inn.offsetHeight + 'px'; gemPaint(); } else if (inn.contains(document.activeElement)) document.activeElement.blur();
-    $('stMain').classList.toggle('hide', on); $('stScan').classList.toggle('hide', !on); inn.scrollTop = 0;
-    if (on) ovlOpen(); else { inn.style.minHeight = ''; if ($('setSheet').classList.contains('show')) play($('stMain'), 'subback', 260); ovlCheck(); }
+  // halaman di dalam lembar pengaturan: stPhoto → stCrop, stScan. '' = halaman utama
+  let stPage = '';
+  function stSub(id){
+    const inn = $('setSheet').querySelector('.in'), was = stPage; if (id === was) return;
+    if (!was) inn.style.minHeight = inn.offsetHeight + 'px';
+    if (inn.contains(document.activeElement)) document.activeElement.blur();
+    if (id === 'stScan') gemPaint();
+    if (id === 'stPhoto') { $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
+    stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
+    const back = !id || was === 'stCrop'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
+    if (back) ovlCheck(); else ovlOpen();
   }
-  $('stGem').onclick = () => stSub(true); $('stBack').onclick = () => stSub(false);
+  const stBack = () => stSub(stPage === 'stCrop' ? 'stPhoto' : '');
+  $('stGem').onclick = () => stSub('stScan'); $('phOpen').onclick = () => stSub('stPhoto'); document.querySelectorAll('.stback').forEach(b => b.onclick = stBack);
   $('gemChange').onclick = () => gemPaint(true);
   $('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
   $('stPaste').onclick = async () => {
@@ -1935,7 +1944,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function savePhoto(url, btn){
     const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
     API.run
-      .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
+      .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
       .withFailureHandler(e => { btn.disabled = false; btn.innerHTML = h; snack(errMsg(e)); })
       .setPhoto(url);
   }
@@ -1947,7 +1956,6 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
     API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
   }
-  $('phOpen').onclick = () => $('phOpen').setAttribute('aria-expanded', !$('phBox').classList.toggle('hide'));
   ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
   $('phCamIn').onchange = $('phFile').onchange = e => {
     const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f);
@@ -1964,7 +1972,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     };
     img.onerror = () => snack('Gambar tidak bisa dibuka');
     img.src = URL.createObjectURL(file);
-    closeSheet(); showSheet('cropSheet');
+    stSub('stCrop');
   }
   function paintCrop(){
     CR.x = Math.min(0, Math.max(CR.V - CR.w * CR.s, CR.x));
@@ -1993,7 +2001,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   };
   cb.onpointerup = cb.onpointercancel = e => PT.delete(e.pointerId);
   cb.onwheel = e => { e.preventDefault(); const r = cb.getBoundingClientRect(); zoomTo(CR.z * (e.deltaY < 0 ? 1.1 : .9), e.clientX - r.left, e.clientY - r.top); };
-  $('cropCancel').onclick = () => { closeSheet(); openSettings(); };
+  $('cropCancel').onclick = () => stBack();
   $('cropOk').onclick = () => {
     if (!CR.w) return;
     const S = 144, c = document.createElement('canvas'); c.width = c.height = S;
@@ -2002,7 +2010,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     let q = .85, u; do { u = c.toDataURL('image/jpeg', q); q -= .08; } while (u.length > 11500 && q > .2);
     savePhoto(u, $('cropOk'));
   };
-  $('phDel').onclick = () => savePhoto('', $('phDel'));
+  $('phDel').onclick = () => {
+    const d = $('phDel'), t = d.querySelector('.m'); if (!d.classList.contains('arm')) { d.classList.add('arm'); t.textContent = 'Yakin hapus?'; return; }
+    d.classList.remove('arm'); t.textContent = 'Hapus foto'; savePhoto('', d);
+  };
 
   function paintEye(){
     $('eyeBtn').innerHTML = `<span class="ms" aria-hidden="true">${HIDE ? 'visibility_off' : 'visibility'}</span>`;
@@ -2528,7 +2539,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   }
   function closeSheet(){
     const was = !!document.querySelector('.sheet.show');
-    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','cropSheet','periodSheet','fSheet','bkSheet'].forEach(id => $(id).classList.remove('show'));
+    $('scrim').classList.remove('show'); ['sheet','shareSheet','addSheet','photoSheet','setSheet','periodSheet','fSheet','bkSheet'].forEach(id => $(id).classList.remove('show'));
     document.body.classList.remove('sheeton'); document.documentElement.classList.remove('nopull');
     if (was && sheetFocus && sheetFocus.isConnected) sheetFocus.focus({ preventScroll: true });
     if (was) sheetFocus = null;
@@ -2601,7 +2612,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // tab selain Beranda juga satu lapisan: back dari Riwayat/Statistik/Lunasi kembali ke Beranda dulu
   // halaman kedua di dalam lembar (opsi sheet, scan struk): back kembali ke halaman pertamanya
   const subOpen = () => document.querySelector('.sheet.show .sht2:not(.hide)');
-  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
+  const layerCount = () => (lastTab !== 'home' ? 1 : 0) + (view === 'form' ? 1 : 0) + (document.querySelector('.sheet.show') ? 1 : 0) + (subOpen() ? subOpen().id === 'stCrop' ? 2 : 1 : 0) + (!$('wr').classList.contains('hide') ? 1 : 0) + (kpEl ? 1 : 0);
   function ovlSync(){
     clearTimeout(syncT);
     const n = layerCount();
@@ -2616,7 +2627,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!depth) return;
     depth--;
     if (kpEl) { const el = kpEl; evalField(el); el.blur(); kpHide(); return; }   // back pertama: turunkan keypad saja
-    const sub = subOpen(); if (sub) return sub.id === 'stScan' ? stSub(false) : bkView(false);
+    const sub = subOpen(); if (sub) return sub.id === 'bkDet' ? bkView(false) : stBack();
     if (document.querySelector('.sheet.show')) closeSheet();
     else if (!$('wr').classList.contains('hide')) closeWrapped();
     else if (view === 'form') closeFormKeep();

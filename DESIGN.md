@@ -101,7 +101,7 @@ A shared receipt between two people. The hero is a colored receipt slip with a s
 
 ## Settings sheet
 - Same paper look as the pages: engraved header, page-colored ground, two white cards. Card one = theme and color, card two = one list with tear lines. No section titles, no separate gray boxes.
-- Changing the photo is rare, so it hides behind the camera badge on the avatar (Kamera / Galeri / Hapus). Email sits under the name.
+- Changing the photo is rare, so it opens as its own page from the avatar (`stPhoto`, then `stCrop`); nothing appears or disappears inside the list. Email sits under the name.
 - All nine colors stay on one row.
 
 ## Panels, loading, empty (3.9.0)
