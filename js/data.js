@@ -644,6 +644,10 @@
     fee: { type: 'NUMBER' }, total: { type: 'NUMBER' } }, required: ['items', 'total'] };
   // kunci Gemini: milik HP ini, atau yang sudah diisi pasangan (tersimpan di metadata sheet bersama)
   const geminiKey = () => { let k = ''; try { k = localStorage.getItem('hl_gemini') || ''; } catch (e) {} return k || String(md('hl_gemini', '') || ''); };
+  async function checkGeminiKey(k) {
+    const r = await gfetch(GEM + '?pageSize=1', String(k).trim(), null, 10000);
+    if (r.code !== 200) throw new Error(r.code === 0 ? r.error : [400, 401, 403].includes(r.code) ? 'Kunci tidak dikenali Google' : 'Google sedang sibuk, coba lagi');
+  }
   async function setGeminiKey(k) {
     k = String(k || '').trim();
     try { k ? localStorage.setItem('hl_gemini', k) : localStorage.removeItem('hl_gemini'); localStorage.removeItem('hl_gem_model2'); } catch (e) {}
@@ -907,7 +911,7 @@
     meId: slot => slot || '',
     sheetId: () => SID,
     forget: () => { SID = null; DB = null; META = null; },
-    geminiKey, setGeminiKey,
+    geminiKey, setGeminiKey, checkGeminiKey,
     canScan: () => !!(G.relay || geminiKey()),
     setPhotoOf: (slot, url) => setPhoto(url, slot),
     photoOf: slot => { const p = md('hl_photo_' + slot, null); return (p && p.u) || ''; }

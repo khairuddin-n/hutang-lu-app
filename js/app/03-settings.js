@@ -12,8 +12,7 @@ function openSettings(){
   $('stInvite').classList.toggle('hide', !!oe || RELAY);
   ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
   $('stInviteT').textContent = 'Undang ' + NAME(o);
-  $('stGemS').textContent = HL.geminiKey() ? 'Aktif' : 'Mati';
-  $('stGemBox').classList.add('hide'); $('stGem').setAttribute('aria-expanded', 'false');
+  $('stScan').classList.add('hide'); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
   $('stEmail').textContent = store.get('hl_email') || '';
   const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
   $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -116,21 +115,40 @@ function paintQueue(){
 }
 $('stQueue').onclick = () => flushQueue(true);
 $('stInvite').onclick = () => { closeSheet(); showInvite(); };
-$('stGem').onclick = () => {
-  const open = $('stGemBox').classList.toggle('hide') === false;
-  $('stGem').setAttribute('aria-expanded', open);
-  if (open) { $('stGemIn').value = HL.geminiKey(); $('stGemIn').focus(); }
+// Scan struk = halaman sendiri di dalam lembar (tinggi lembar tetap, keyboard hanya muncul kalau kolomnya diketuk)
+function gemPaint(edit){
+  const k = HL.geminiKey(), form = !k || edit;
+  if (!$('stGemIc').firstChild) $('stGemIc').innerHTML = coinSvg('document_scanner');
+  $('stGemS').textContent = k ? 'Aktif' : 'Mati'; $('stGemT').textContent = k ? `Aktif untuk kamu & ${NAME(other(ME))}` : 'Belum aktif';
+  $('gemForm').classList.toggle('hide', !form); $('gemOn').classList.toggle('hide', form); $('gemMask').textContent = '•••• ' + k.slice(-4);
+  $('stGemIn').value = ''; $('stGemOk').textContent = k ? 'Simpan' : 'Aktifkan'; $('stPaste').classList.toggle('hide', !(navigator.clipboard && navigator.clipboard.readText)); gemErr('');
+  const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
+}
+function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
+function stSub(on){
+  const inn = $('setSheet').querySelector('.in'); if ($('stScan').classList.contains('hide') === !on) return;
+  if (on) { inn.style.minHeight = inn.offsetHeight + 'px'; gemPaint(); } else if (inn.contains(document.activeElement)) document.activeElement.blur();
+  $('stMain').classList.toggle('hide', on); $('stScan').classList.toggle('hide', !on); inn.scrollTop = 0;
+  if (on) ovlOpen(); else { inn.style.minHeight = ''; if ($('setSheet').classList.contains('show')) play($('stMain'), 'subback', 260); ovlCheck(); }
+}
+$('stGem').onclick = () => stSub(true); $('stBack').onclick = () => stSub(false);
+$('gemChange').onclick = () => gemPaint(true);
+$('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
+$('stPaste').onclick = async () => {
+  try { const t = (await navigator.clipboard.readText()).trim(); if (!t) throw 0; $('stGemIn').value = t; gemErr(''); } catch (e) { $('stGemIn').focus(); }      // tidak diizinkan / kosong: tempel sendiri
 };
-// kunci disimpan di sheet bersama: pasangan otomatis bisa scan tanpa mengisi lagi
+// kunci disimpan di sheet bersama: pasangan otomatis bisa scan tanpa mengisi lagi. Dicoba dulu ke Gemini sebelum disimpan.
 $('stGemOk').onclick = async () => {
-  const k = $('stGemIn').value.trim(), b = $('stGemOk');
-  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  try {
-    await HL.setGeminiKey(k);
-    $('stGemS').textContent = k ? 'Aktif' : 'Mati'; $('stGemBox').classList.add('hide');
-    renderMode(); snack(k ? `Scan struk aktif untuk kamu & ${NAME(other(ME))}` : 'Scan struk dimatikan');
-  } catch (e) { snack(errMsg(e)); }
-  finally { b.disabled = false; b.textContent = 'Simpan'; }
+  const k = $('stGemIn').value.trim(), b = $('stGemOk'); if (!k || b.disabled) return;
+  $('stGemIn').blur(); gemErr(''); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  try { await HL.checkGeminiKey(k); await HL.setGeminiKey(k); renderMode(); gemPaint(); }
+  catch (e) { b.textContent = HL.geminiKey() ? 'Simpan' : 'Aktifkan'; gemErr(e.message || errMsg(e)); }
+};
+$('gemOff').onclick = async () => {
+  const o = $('gemOff'), t = o.querySelector('.m'); if (!o.classList.contains('arm')) { o.classList.add('arm'); t.textContent = 'Matikan untuk berdua?'; return; }
+  o.disabled = true; t.innerHTML = '<span class="spin"></span>';
+  try { await HL.setGeminiKey(''); renderMode(); } catch (e) { snack(errMsg(e)); }
+  gemPaint();
 };
 // keluar: hapus semua data akun ini dari HP (sheet di Drive tetap ada)
 $('stOut').onclick = () => {

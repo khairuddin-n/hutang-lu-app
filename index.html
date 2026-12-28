@@ -238,6 +238,7 @@
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="Profil dan pengaturan"><div class="in" tabindex="-1">
   <div class="setb gh edge" aria-hidden="true"></div>
   <div class="grab"></div>
+  <div id="stMain">
   <div class="pfh">
     <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
     <b id="stName"></b><span id="stEmail"></span>
@@ -263,17 +264,27 @@
     <a class="row hide" id="stSheet" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">table_view</span><div class="m">Buka Google Sheet</div><span class="ms end" aria-hidden="true">open_in_new</span></a>
     <button class="row hide" id="stInvite"><span class="ms" aria-hidden="true">person_add</span><div class="m" id="stInviteT">Undang</div></button>
     <button class="row hide" id="stQueue"><span class="ms" aria-hidden="true">cloud_upload</span><div class="m">Kirim catatan offline</div><span class="n" id="stQueueN" style="color:var(--on2);font-size:14px"></span></button>
-    <button class="row" id="stGem" aria-expanded="false" aria-controls="stGemBox"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">expand_more</span></button>
-    <div class="hide" id="stGemBox">
-      <div class="inp"><input id="stGemIn" type="password" autocomplete="off" placeholder="API key Gemini" aria-label="API key Gemini"></div>
-      <div class="help">Buat gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Cukup diisi salah satu dari kalian, berlaku untuk berdua. Kosongkan untuk mematikan.</div>
-      <button class="btn fill" id="stGemOk" style="width:100%;margin-top:10px">Simpan</button>
-    </div>
+    <button class="row" id="stGem"><span class="ms" aria-hidden="true">document_scanner</span><div class="m">Scan struk</div><span id="stGemS" style="color:var(--on2);font-size:14px"></span><span class="ms end" aria-hidden="true">chevron_right</span></button>
     <button class="row" id="stCsv"><span class="ms" aria-hidden="true">download</span><div class="m">Ekspor CSV</div></button>
     <button class="row" id="stReload"><span class="ms" aria-hidden="true">refresh</span><div class="m">Muat ulang app</div></button>
     <button class="row" id="stOut"><span class="ms" aria-hidden="true">logout</span><div class="m">Keluar</div></button>
   </section>
   <div class="note" id="stVer"></div>
+  </div>
+  <div class="sht2 hide" id="stScan">
+    <button class="ib stback" id="stBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><div class="pfc" id="stGemIc"></div><b>Scan struk</b><span class="st2" id="stGemT"></span></div>
+    <div id="gemForm">
+      <div class="inp" id="gemInp"><input id="stGemIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Kunci Gemini" aria-label="Kunci Gemini" aria-describedby="stGemErr"><button class="paste" id="stPaste">Tempel</button></div>
+      <div class="gerr hide" id="stGemErr" role="alert"></div>
+      <button class="btn fill" id="stGemOk">Aktifkan</button>
+      <a class="btn gnew" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buat kunci gratis<span class="ms" aria-hidden="true">open_in_new</span></a>
+    </div>
+    <section class="card setl hide" id="gemOn">
+      <button class="row" id="gemChange"><span class="ms" aria-hidden="true">key</span><div class="m">Ganti kunci</div><span class="n" id="gemMask"></span></button>
+      <button class="row" id="gemOff"><span class="ms" aria-hidden="true">power_settings_new</span><div class="m">Matikan</div></button>
+    </section>
+  </div>
 </div></div>
 
 <!-- Sheet pilih periode statistik: tahun ‹ › + 12 bulan + Semua waktu -->
@@ -293,7 +304,7 @@
     <div class="plist"><div id="bkList"></div>
     <button class="bkadd" id="bkAdd"><span class="ms" aria-hidden="true">add</span>Tambah sheet</button></div>
   </div>
-  <div class="bkdet hide" id="bkDet">
+  <div class="bkdet sht2 hide" id="bkDet">
     <div class="hd"><button class="ib" id="bkDetBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button><b id="bkDetT"></b></div>
     <button class="row" id="bkRm"><span class="ms" aria-hidden="true">remove_circle_outline</span><div class="m"><span>Hapus dari app</span><div class="t2">Sheet tetap ada di Google Drive</div></div></button>
     <button class="row" id="bkTrash"><span class="ms" aria-hidden="true">delete</span><div class="m"><span>Hapus sheet</span><div class="t2">Pindah ke sampah Google Drive</div></div></button>

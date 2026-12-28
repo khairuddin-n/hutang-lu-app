@@ -128,7 +128,7 @@ function openBooks(){
   bkView(false);
   showSheet('bkSheet');
 }
-function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); }
+function bkView(det){ $('bkMain').classList.toggle('hide', det); $('bkDet').classList.toggle('hide', !det); if (det) ovlOpen(); else ovlCheck(); }
 $('bkDetBack').onclick = () => bkView(false);
 // opsi satu sheet: hapus dari app saja, atau sekalian buang sheetnya ke sampah Drive. Keduanya ketuk dua kali.
 function bkDetail(sid, name, q){
