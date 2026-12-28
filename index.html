@@ -3988,7 +3988,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const MOVED = HL_CONFIG.movedTo || '', movedUrl = () => MOVED + (store.get('hl_join') ? '#join=' + store.get('hl_join') : '');
   function suMoved(later){
     su(`<div class="slip wel gh bleed edge mvh"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Pindah alamat</h1><p>Semua catatan tetap sama.</p></div>
-      <ol class="mvs"><li>Buka alamat baru di Chrome atau Safari</li><li>Masuk dengan akun Google yang sama</li><li>Tambahkan ke layar utama</li></ol>
+      <ol class="mvs"><li>Buka alamat baru di Chrome atau Safari</li><li>Masuk dengan akun Google yang sama</li><li>Tambahkan ke layar utama</li><li>Hapus aplikasi yang lama ini</li></ol>
       <div class="grow"></div>
       <a class="btn fill" id="mvGo" href="${esc(movedUrl())}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true" style="font-size:20px">open_in_new</span>Buka ${esc(MOVED.replace(/^https:\/\/|\/$/g, ''))}</a>
       <button class="btn line" id="mvCopy">Salin link</button>${later ? '<button class="btn line" id="mvLater">Nanti saja</button>' : ''}`);
