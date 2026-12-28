@@ -9,5 +9,6 @@ window.HL_CONFIG = {
   relayUrl: 'https://script.google.com/macros/s/AKfycbwl4NwoO1TL92RBnMmYRqB0StzXuofTRwdoBeWm20p0-rVCG3jlpoDUh3Ru_dF1se0T/exec',
   // app pindah alamat: pemakai alamat ini diajak pindah (kosongkan untuk mematikan)
   movedTo: 'https://hutanglu.pages.dev/',
+  closeAt: '2027-01-01T00:00:00+07:00',      // sejak saat ini alamat lama hanya menampilkan halaman pindah
   version: '3.9.10'
 };

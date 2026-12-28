@@ -632,8 +632,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .setup .fine{ text-align:center; font-size:13px; color:var(--on2); margin-top:18px; }
   .setup .fine a{ color:var(--on2); }
   .setup .busy{ display:flex; align-items:center; gap:12px; color:var(--on2); font-size:15px; margin-top:8vh; }
-  .setup .mvh .bigcoin{ width:92px; height:98px; } .setup .mvh{ padding-bottom:26px; } #mvGo{ text-decoration:none; }
-  .mvs{ list-style:none; counter-reset:m; margin:0 0 10px; padding:0; } .mvs li{ counter-increment:m; display:flex; align-items:center; gap:12px; padding:10px 0; font-weight:600; } .mvs li::before{ content:counter(m); width:30px; height:30px; border-radius:50%; background:var(--pri); color:var(--onpri); display:grid; place-items:center; font:700 15px/1 var(--display); flex:none; }
+  #mvGo{ text-decoration:none; }
   .setup .fld{ margin-bottom:14px; background:none; box-shadow:none; min-height:0; } .setup .fld .lbl{ margin-left:2px; } .setup .fld .inp{ background:var(--card); }
   .need{ float:right; color:var(--red); font-weight:600; margin-right:2px; } .setup .inp:has([aria-invalid="true"]){ border-color:var(--red); }
   .setup .pick{ display:flex; align-items:center; gap:14px; width:100%; border:1.5px solid var(--line); background:var(--card); border-radius:18px; padding:14px 16px; margin-bottom:10px; text-align:left; color:var(--on); font:inherit; cursor:pointer; }
@@ -816,6 +815,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   .setup .slip.wel{ padding:calc(40px + env(safe-area-inset-top)) 24px 44px; text-align:center; margin-bottom:26px; } .setup .wel p{ margin:12px auto 0; text-wrap:balance; } .setup .wel h1{ font-size:38px; } .setup .wel + p{ text-align:center; text-wrap:balance; }
   .setup .back:has(+ .wel){ position:relative; z-index:1; color:var(--onbrand); } .wel .wmb{ position:absolute; inset:0; overflow:hidden; }
   .wel .bigcoin{ width:min(150px, 21vh); aspect-ratio:64/68; margin:34px auto 34px; position:relative; } .wel .wm{ width:400px; height:400px; left:50%; top:calc(34px + min(75px, 10.5vh)); margin:-200px 0 0 -200px; }
+  .setup .slip.wel.mv{ padding-bottom:0; margin-bottom:22px; } .setup .mv .bigcoin{ width:min(104px,15vh); margin:10px auto 20px; } .mv .wm{ top:calc(14px + min(52px,7.5vh)); }
+  .setup .mv h1{ font-size:32px; line-height:1.1; margin:0 auto; text-wrap:balance; } .setup .mv p{ margin-top:10px; opacity:.92; }
+  .mvd{ position:relative; margin:22px -24px 0; padding:16px 24px 32px; border-top:2px dashed color-mix(in srgb,var(--onbrand) 45%,transparent); display:flex; align-items:center; justify-content:center; gap:16px; text-align:left; }
+  .mvd .mvc{ flex:none; width:62px; border-radius:14px; overflow:hidden; background:#fff; color:#1b1f1e; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.18); } .mvd .mvc i{ display:block; font:700 12px/1 'Plus Jakarta Sans'; padding:6px 0 5px; background:color-mix(in srgb,var(--brand) 22%,#fff); color:#0b2f2a; } .mvd .mvc b{ display:block; font:800 29px/1 var(--display); padding:7px 0 9px; }
+  .mvd span{ font-size:14px; line-height:1.4; } .mvd span b{ display:block; font:700 17px/1.25 var(--display); margin-top:1px; }
+  .setup .mv p b{ color:inherit; } @media (max-height:740px){ .setup .mv .bigcoin{ display:none; } .setup .mv h1{ font-size:27px; } .mvd{ margin-top:14px; padding:12px 24px 32px; } .setup .slip.wel.mv{ margin-bottom:12px; } .mvl li{ min-height:46px; } }
+  .mvl{ list-style:none; margin:0; padding:2px 16px; background:var(--card); border-radius:20px; box-shadow:var(--shadow); } .mvl li{ display:flex; align-items:center; gap:14px; min-height:54px; font-weight:600; font-size:15px; } .mvl li + li{ border-top:1.5px dashed var(--line); } .mvl .ms{ font-size:22px; color:var(--on2); }
+  .mva{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; } .setup .mva .btn{ margin:0; }
+  .setup .slip.wel.mv.end{ padding-bottom:44px; }
   @media (prefers-reduced-motion: no-preference){
     .cam .scanln, .scanst.wait .scanln{ animation:scan 2.6s cubic-bezier(.45,0,.55,1) infinite alternate; } @keyframes scan{ from{ top:3%; } to{ top:96%; } }
     .camask .rcb{ animation:rcin .7s cubic-bezier(.2,1.2,.4,1) both; } @keyframes rcin{ from{ transform:translateY(60px) rotate(5deg); opacity:0; } }
@@ -1227,7 +1235,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   (() => { const m = location.hash.match(/k=([A-Za-z0-9]{20,})/); if (m) { store.set('hl_key', m[1]); store.del('hl_join'); history.replaceState(null, '', location.pathname + location.search); } })();
   const OLDLINK = !!store.get('hl_key') && !store.get('hl_email');
   // HP link lama membuka undangan → pindah ke login Google. Kuncinya disimpan sampai login berhasil; catatan yang belum terkirim ikut pindah.
-  const MOVING = OLDLINK && (/join=[A-Za-z0-9_-]{20,}/.test(location.hash) || !!store.get('hl_join'));
+  const QWAIT = HL_CONFIG.movedTo && !/^(\[\])?$/.test(store.get('hl_queue') || '');      // masih ada catatan belum terkirim: kirim dulu lewat link lama
+  const MOVING = OLDLINK && !QWAIT && (/join=[A-Za-z0-9_-]{20,}/.test(location.hash) || !!store.get('hl_join'));
   const RELAY = OLDLINK && !MOVING;
   if (RELAY) {
     HLG.useRelay(HL_CONFIG.relayUrl, store.get('hl_key'));
@@ -2789,7 +2798,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // Transaksi baru yang gagal terkirim karena tidak ada sinyal disimpan di HP, lalu dikirim otomatis.
   // Setiap transaksi punya cid supaya server tidak mencatat dobel kalau terkirim dua kali.
   let Q = []; try { Q = JSON.parse(store.get('hl_queue') || '[]') || []; } catch (e) {}
-  const saveQ = () => { store.set('hl_queue', JSON.stringify(Q)); paintQueue(); };
+  const saveQ = () => { store.set('hl_queue', JSON.stringify(Q)); paintQueue(); if (!Q.length) setTimeout(moveCheck, 2500); };
   const isAuth = e => !!(e && e.code === 'auth');
   const isOffline = e => isAuth(e) || !navigator.onLine || /koneksi internet|failed to fetch|networkerror|load failed/i.test(String(e && e.message || e));
   function queueEntry(payload){
@@ -2843,7 +2852,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           o.hl_queue = JSON.stringify(q2); store.set('hl_bk_' + sid, JSON.stringify(o));
         }
       }
-    } finally { othersFlushing = false; if (sent) snack(`${sent} catatan offline di sheet lain terkirim`); }
+    } finally { othersFlushing = false; if (sent) setTimeout(moveCheck, 2500); if (sent) snack(`${sent} catatan offline di sheet lain terkirim`); }
   }
   window.addEventListener('online', () => flushOthers());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushOthers(); });
@@ -3984,21 +3993,33 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     return store.get('hl_join');
   }
   // ---------- Pindah alamat ----------
-  // Ditawarkan paling banyak sekali sehari, dan hanya setelah data termuat & semua catatan terkirim (antrean ada di HP ini, tidak ikut pindah).
+  // Sampai tanggal tutup: ditawarkan paling banyak sekali sehari. Sesudahnya: app diganti halaman "sudah ditutup".
+  // Dua-duanya menunggu semua catatan terkirim dulu (antrean ada di HP ini, tidak ikut pindah).
   const MOVED = HL_CONFIG.movedTo || '', movedUrl = () => MOVED + (store.get('hl_join') ? '#join=' + store.get('hl_join') : '');
+  const mvClosed = () => !!MOVED && Date.now() >= Date.parse(HL_CONFIG.closeAt);
+  const mvPending = () => Q.length > 0 || bkList().some(x => { const q = x !== store.get('hl_sid') && (bkJSON('hl_bk_' + x, {}) || {}).hl_queue; return !!q && q !== '[]'; });
+  let mvShown = false;
   function suMoved(later){
-    su(`<div class="slip wel gh bleed edge mvh"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Pindah alamat</h1><p>Semua catatan tetap sama.</p></div>
-      <ol class="mvs"><li>Buka alamat baru di Chrome atau Safari</li><li>Masuk dengan akun Google yang sama</li><li>Tambahkan ke layar utama</li><li>Hapus aplikasi yang lama ini</li></ol>
-      <div class="grow"></div>
-      <a class="btn fill" id="mvGo" href="${esc(movedUrl())}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true" style="font-size:20px">open_in_new</span>Buka ${esc(MOVED.replace(/^https:\/\/|\/$/g, ''))}</a>
-      <button class="btn line" id="mvCopy">Salin link</button>${later ? '<button class="btn line" id="mvLater">Nanti saja</button>' : ''}`);
+    const end = mvClosed(), ic = (n, z) => `<span class="ms" aria-hidden="true"${z ? ' style="font-size:20px"' : ''}>${n}</span>`, host = MOVED.replace(/^https:\/\/|\/$/g, '');
+    if (end) mvShown = true;
+    su(`<div class="slip wel gh bleed edge mv${end ? ' end' : ''}"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div>
+        <h1>${end ? 'Link ini sudah ditutup' : 'Hutang Lu pindah alamat'}</h1><p>${end ? `Hutang Lu sekarang di <b>${esc(host)}</b>. ` : ''}Semua catatan tetap ada.</p>
+        ${end ? '' : '<div class="mvd"><div class="mvc" aria-hidden="true"><i>DES</i><b>31</b></div><span>Link lama ini dibuka sampai<b>31 Desember 2026</b>Setelah itu ditutup permanen.</span></div>'}</div>
+      <ol class="mvl"><li>${ic('login')}${RELAY ? 'Masuk dengan akun Google' : 'Pakai akun Google yang sama'}</li><li>${ic('add_to_home_screen')}Tambahkan ke layar utama</li><li>${ic('delete')}Hapus aplikasi yang lama</li></ol>
+      <div class="grow" style="min-height:18px"></div>
+      <a class="btn fill" id="mvGo" href="${esc(movedUrl())}" target="_blank" rel="noopener">${ic('arrow_forward', 1)}Buka ${esc(host)}</a>
+      ${later ? '<div class="mva"><button class="btn line" id="mvCopy">Salin link</button><button class="btn line" id="mvLater">Nanti saja</button></div>' : '<button class="btn line" id="mvCopy">Salin link</button>'}`);
     $('mvCopy').onclick = async () => snack(await copyText(movedUrl()) ? 'Link disalin' : 'Gagal menyalin');
     if (later) $('mvLater').onclick = suDone;
   }
   function moveCheck(){
-    if (!MOVED || RELAY || Q.length || view !== 'home' || anyOverlay() || !SU.classList.contains('hide') || Date.now() - Number(store.get('hl_moveat') || 0) < 20 * 36e5) return;
+    if (!MOVED || mvShown || mvPending() || anyOverlay()) return;
+    if (/join=[A-Za-z0-9_-]{20,}/.test(location.hash)) { const j = location.hash; history.replaceState(null, '', location.pathname); return location.replace(MOVED + j); }      // undangan yang tadi menunggu antrean
+    if (mvClosed()) return suMoved(false);
+    if (RELAY || view !== 'home' || !SU.classList.contains('hide') || Date.now() - Number(store.get('hl_moveat') || 0) < 20 * 36e5) return;
     store.set('hl_moveat', String(Date.now())); suMoved(true);
   }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mvClosed()) moveCheck(); });
   function suWelcome(msg){
     const inv = !!store.get('hl_join');
     su(`<div class="slip wel gh bleed edge"><div class="wmb">${ROSE}</div><div class="bigcoin" aria-hidden="true">${coinSvg('handshake')}</div><h1>Hutang Lu</h1>
@@ -4253,6 +4274,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   window.addEventListener('hashchange', () => { if (ME && goPay()) { closeSheet(); setView('pay'); } });
   function boot(){
     const toPay = goPay();
+    if (mvClosed() && !mvPending()) { pendingJoin(); return suMoved(false); }
     if (RELAY) {
       if (HL.sheetId() && ME) {            // buka cepat dari cache, lalu segarkan
         HL.setMe(HL.meId(ME)); applyMe(); setSeg('by', 'by', defBy());
