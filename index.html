@@ -240,13 +240,8 @@
   <div class="grab"></div>
   <div id="stMain">
   <div class="pfh">
-    <button class="pfb" id="phOpen" aria-label="Ganti foto profil" aria-expanded="false" aria-controls="phBox"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
+    <button class="pfb" id="phOpen" aria-label="Ganti foto profil"><span id="stAv"></span><span class="ms" aria-hidden="true">photo_camera</span></button>
     <b id="stName"></b><span id="stEmail"></span>
-  </div>
-  <div class="phbox hide" id="phBox">
-    <button id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span>Kamera</button>
-    <button id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">image</span>Galeri</button>
-    <button id="phDel"><span class="ms" aria-hidden="true">delete</span>Hapus</button>
   </div>
   <input type="file" id="phCamIn" accept="image/*" capture="user" class="hide">
   <input type="file" id="phFile" accept="image/*" class="hide">
@@ -271,8 +266,25 @@
   </section>
   <div class="note" id="stVer"></div>
   </div>
+  <div class="sht2 hide" id="stPhoto">
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <div class="pfh"><span id="stAv2"></span><b>Foto profil</b></div>
+    <section class="card setl">
+      <button class="row" id="phCam" data-src="phCamIn"><span class="ms" aria-hidden="true">photo_camera</span><div class="m">Ambil foto</div></button>
+      <button class="row" id="phPick" data-src="phFile"><span class="ms" aria-hidden="true">photo_library</span><div class="m">Pilih dari galeri</div></button>
+      <button class="row" id="phDel"><span class="ms" aria-hidden="true">delete</span><div class="m">Hapus foto</div></button>
+    </section>
+  </div>
+  <div class="sht2 hide" id="stCrop">
+    <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
+    <div class="zoomrow"><span class="ms" aria-hidden="true">zoom_out</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span class="ms" aria-hidden="true">zoom_in</span></div>
+    <div class="act">
+      <button class="btn tonal" id="cropCancel">Batal</button>
+      <button class="btn fill" id="cropOk">Simpan</button>
+    </div>
+  </div>
   <div class="sht2 hide" id="stScan">
-    <button class="ib stback" id="stBack" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
+    <button class="ib stback" aria-label="Kembali"><span class="ms" aria-hidden="true">arrow_back</span></button>
     <div class="pfh"><div class="pfc" id="stGemIc"></div><b>Scan struk</b><span class="st2" id="stGemT"></span></div>
     <div id="gemForm">
       <div class="inp" id="gemInp"><input id="stGemIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Kunci Gemini" aria-label="Kunci Gemini" aria-describedby="stGemErr"><button class="paste" id="stPaste">Tempel</button></div>
@@ -341,16 +353,6 @@
 </div></div>
 
 <!-- Sheet crop foto -->
-<div class="sheet" id="cropSheet" role="dialog" aria-modal="true" aria-label="Atur foto"><div class="in" tabindex="-1">
-  <div class="grab"></div>
-  <div class="crop" id="cropBox"><img id="cropImg" alt=""><div class="cropmask"></div></div>
-  <div class="zoomrow"><span class="ms" aria-hidden="true">zoom_out</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span class="ms" aria-hidden="true">zoom_in</span></div>
-  <div class="act">
-    <button class="btn tonal" id="cropCancel">Batal</button>
-    <button class="btn fill" id="cropOk">Simpan</button>
-  </div>
-</div></div>
-
 <!-- Wrapped -->
 <div class="wr hide" id="wr" role="dialog" aria-modal="true" aria-label="Wrapped">
   <div class="wrbars" id="wrBars"></div>

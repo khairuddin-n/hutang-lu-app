@@ -1,7 +1,7 @@
 // ---------- Profil & pengaturan ----------
 function openSettings(){
-  $('phBox').classList.add('hide'); $('phOpen').setAttribute('aria-expanded', 'false'); $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
-  $('phDel').classList.toggle('hide', !PHOTOS[ME]);
+  $('stAv').innerHTML = av(ME, 96); $('stName').textContent = NAME(ME);
+  $('phDel').classList.toggle('hide', !faceOf(ME));
   $('setSheet').querySelector('.in').scrollTop = 0;
   setSeg('themeSeg', 'theme', applyTheme());
   paintAcc();
@@ -12,7 +12,7 @@ function openSettings(){
   $('stInvite').classList.toggle('hide', !!oe || RELAY);
   ['stGem', 'stOut'].forEach(id => $(id).classList.toggle('hide', RELAY));
   $('stInviteT').textContent = 'Undang ' + NAME(o);
-  $('stScan').classList.add('hide'); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
+  stPage = ''; ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.add('hide')); $('stMain').classList.remove('hide', 'subback'); $('setSheet').querySelector('.in').style.minHeight = ''; gemPaint();
   $('stEmail').textContent = store.get('hl_email') || '';
   const so = $('stOut'); so.classList.remove('arm'); so.querySelector('.m').firstChild.textContent = 'Keluar';
   $('stVer').textContent = 'Versi ' + (window.__VER || '-');
@@ -125,13 +125,20 @@ function gemPaint(edit){
   const o = $('gemOff'); o.classList.remove('arm'); o.disabled = false; o.querySelector('.m').textContent = 'Matikan';
 }
 function gemErr(t){ $('stGemErr').textContent = t; $('stGemErr').classList.toggle('hide', !t); $('gemInp').classList.toggle('bad', !!t); $('stGemOk').disabled = !$('stGemIn').value.trim(); }
-function stSub(on){
-  const inn = $('setSheet').querySelector('.in'); if ($('stScan').classList.contains('hide') === !on) return;
-  if (on) { inn.style.minHeight = inn.offsetHeight + 'px'; gemPaint(); } else if (inn.contains(document.activeElement)) document.activeElement.blur();
-  $('stMain').classList.toggle('hide', on); $('stScan').classList.toggle('hide', !on); inn.scrollTop = 0;
-  if (on) ovlOpen(); else { inn.style.minHeight = ''; if ($('setSheet').classList.contains('show')) play($('stMain'), 'subback', 260); ovlCheck(); }
+// halaman di dalam lembar pengaturan: stPhoto → stCrop, stScan. '' = halaman utama
+let stPage = '';
+function stSub(id){
+  const inn = $('setSheet').querySelector('.in'), was = stPage; if (id === was) return;
+  if (!was) inn.style.minHeight = inn.offsetHeight + 'px';
+  if (inn.contains(document.activeElement)) document.activeElement.blur();
+  if (id === 'stScan') gemPaint();
+  if (id === 'stPhoto') { $('stAv2').innerHTML = av(ME, 96); const d = $('phDel'); d.classList.remove('arm'); d.querySelector('.m').textContent = 'Hapus foto'; }
+  stPage = id; $('stMain').classList.toggle('hide', !!id); ['stScan', 'stPhoto', 'stCrop'].forEach(k => $(k).classList.toggle('hide', k !== id)); inn.scrollTop = 0;
+  const back = !id || was === 'stCrop'; if (back) play($(id || 'stMain'), 'subback', 260); if (!id) inn.style.minHeight = '';
+  if (back) ovlCheck(); else ovlOpen();
 }
-$('stGem').onclick = () => stSub(true); $('stBack').onclick = () => stSub(false);
+const stBack = () => stSub(stPage === 'stCrop' ? 'stPhoto' : '');
+$('stGem').onclick = () => stSub('stScan'); $('phOpen').onclick = () => stSub('stPhoto'); document.querySelectorAll('.stback').forEach(b => b.onclick = stBack);
 $('gemChange').onclick = () => gemPaint(true);
 $('stGemIn').oninput = () => gemErr(''); $('stGemIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('stGemOk').click(); } };
 $('stPaste').onclick = async () => {
@@ -168,7 +175,7 @@ $('stReload').onclick = async () => {
 function savePhoto(url, btn){
   const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   API.run
-    .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); closeSheet(); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
+    .withSuccessHandler(r => { btn.disabled = false; btn.innerHTML = h; setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); openSettings(); snack(url ? 'Foto disimpan' : 'Foto dihapus'); })
     .withFailureHandler(e => { btn.disabled = false; btn.innerHTML = h; snack(errMsg(e)); })
     .setPhoto(url);
 }
@@ -180,7 +187,6 @@ function syncPhotos(ver){
   if (!lost && JSON.stringify(ver) === store.get('hl_photover')) return pushMyFace(ver);
   API.run.withSuccessHandler(r => { setPhotos(r.photos); store.set('hl_photover', JSON.stringify(r.ver)); rememberFaces(r.photos, r.ver); pushMyFace(r.ver); }).withFailureHandler(() => {}).getPhotos();
 }
-$('phOpen').onclick = () => $('phOpen').setAttribute('aria-expanded', !$('phBox').classList.toggle('hide'));
 ['phCam','phPick'].forEach(id => $(id).onclick = () => $($(id).dataset.src).click());
 $('phCamIn').onchange = $('phFile').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f);

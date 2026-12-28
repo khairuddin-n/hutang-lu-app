@@ -9,7 +9,7 @@ function openCrop(file){
   };
   img.onerror = () => snack('Gambar tidak bisa dibuka');
   img.src = URL.createObjectURL(file);
-  closeSheet(); showSheet('cropSheet');
+  stSub('stCrop');
 }
 function paintCrop(){
   CR.x = Math.min(0, Math.max(CR.V - CR.w * CR.s, CR.x));
@@ -38,7 +38,7 @@ cb.onpointermove = e => {
 };
 cb.onpointerup = cb.onpointercancel = e => PT.delete(e.pointerId);
 cb.onwheel = e => { e.preventDefault(); const r = cb.getBoundingClientRect(); zoomTo(CR.z * (e.deltaY < 0 ? 1.1 : .9), e.clientX - r.left, e.clientY - r.top); };
-$('cropCancel').onclick = () => { closeSheet(); openSettings(); };
+$('cropCancel').onclick = () => stBack();
 $('cropOk').onclick = () => {
   if (!CR.w) return;
   const S = 144, c = document.createElement('canvas'); c.width = c.height = S;
@@ -47,7 +47,10 @@ $('cropOk').onclick = () => {
   let q = .85, u; do { u = c.toDataURL('image/jpeg', q); q -= .08; } while (u.length > 11500 && q > .2);
   savePhoto(u, $('cropOk'));
 };
-$('phDel').onclick = () => savePhoto('', $('phDel'));
+$('phDel').onclick = () => {
+  const d = $('phDel'), t = d.querySelector('.m'); if (!d.classList.contains('arm')) { d.classList.add('arm'); t.textContent = 'Yakin hapus?'; return; }
+  d.classList.remove('arm'); t.textContent = 'Hapus foto'; savePhoto('', d);
+};
 
 function paintEye(){
   $('eyeBtn').innerHTML = `<span class="ms" aria-hidden="true">${HIDE ? 'visibility_off' : 'visibility'}</span>`;
