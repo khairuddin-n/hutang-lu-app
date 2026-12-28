@@ -58,19 +58,19 @@ const PP = () => ME === 'B' ? ['B', 'A'] : ['A', 'B'];   // yang membuka app dul
 
 // grafik batang bertumpuk per orang (harian untuk bulan, bulanan untuk Semua):
 // garis bantu dengan skala, garis rata-rata, hari kosong bertitik, ketuk batang untuk rinciannya
-const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v || 1))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+const ticks = (v, span = v) => { let p = Math.pow(10, Math.floor(Math.log10(v || 1)) - 1), st = p; for (const m of [1, 2, 5, 10, 20, 50]) { st = m * p; if (span / st <= 4) break; } const o = []; for (let k = 1; k * st <= v; k++) o.push(k * st); return o; };   // angka bulat, tidak pernah melebihi data
 const shortRp = n => n >= 1e6 ? (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : n >= 1e3 ? Math.round(n / 1e3) + ' rb' : '0';
 function barChart(s){
   const W = 326, L = 0, R = 34, H = 150, n = s.bars.length, cw = (W - L - R) / n;
-  const top = niceMax(Math.max(...s.bars.map(b => b.del + b.dim), 1)), pp = PP(), val = (b, p) => p === 'A' ? b.dim : b.del;
+  const max = Math.max(...s.bars.map(b => b.del + b.dim), 1), top = max * 1.02, pp = PP(), val = (b, p) => p === 'A' ? b.dim : b.del;
   const y = v => H - v / top * H, bw = Math.min(cw * .72, 22);
   const today = new Date(), tKey = s.all ? S_NOW() : (s.ym === S_NOW() ? String(today.getDate()).padStart(2, '0') : '');
   const tick = s.all ? (n > 18 ? 3 : n > 9 ? 2 : 1) : 7;
   const yrAt = i => s.all && / \d\d$/.test(s.bars[i] ? s.bars[i].label : '');
   const lab = (b, i) => s.all ? (yrAt(i) || ((i % tick === 0 || i === n - 1) && !yrAt(i - 1) && !yrAt(i + 1)))
                               : (i === 0 || (i + 1) % tick === 1 && i > 0 || i === n - 1) && !(i === n - 2);
-  const grid = [0, .5, 1].map(f => `<line x1="0" x2="${W - R + 4}" y1="${y(top * f).toFixed(1)}" y2="${y(top * f).toFixed(1)}" style="stroke:var(--line)" stroke-width="${f ? .6 : 1}" ${f ? 'stroke-dasharray="1 4" opacity=".8"' : ''}/>
-    <text x="${W}" y="${(y(top * f) + 4).toFixed(1)}" text-anchor="end">${f ? shortRp(top * f) : '0'}</text>`).join('');
+  const grid = [0, ...ticks(max)].map(v => `<line x1="0" x2="${W - R + 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width="${v ? .6 : 1}" ${v ? 'stroke-dasharray="1 4" opacity=".8"' : ''}/>
+    <text x="${W}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v ? shortRp(v) : '0'}</text>`).join('');
   const avgY = y(s.avg);
   return `<svg class="sch" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Grafik ${s.all ? 'per bulan' : 'harian'}">
     ${grid}
@@ -97,15 +97,18 @@ function bindBars(s){
     det.innerHTML = `<b>${esc(when)}</b>` + (b.del + b.dim ? PP().map(p => `<span class="pp">${av(p, 18)}${fmt(p === 'A' ? b.dim : b.del)}</span>`).join('') : '<span class="t2">tidak ada transaksi</span>');
   });
 }
-// Perjalanan saldo: garis "lunas" selalu tepat di tengah. Di atas = A berutang ke B, di bawah = B berutang ke A,
+// Perjalanan saldo: tinggi tiap sisi garis "lunas" ikut datanya. Di atas = A berutang ke B, di bawah = B berutang ke A,
 // masing-masing ditulis dengan nama orangnya. Garis & area berwarna orang yang sedang berutang. Geser jari untuk membaca tanggal.
 const PW = 326, PR = 34, PH = 140;
 function pathGeo(s){
-  const P = s.path, n = P.length, w = PW - PR, top = niceMax(Math.max(...P.map(p => Math.abs(p.v)), 1)), mid = PH / 2;
-  return { P, n, w, top, mid, x: i => n > 1 ? i / (n - 1) * w : w / 2, y: v => mid - v / top * mid };
+  const P = s.path, n = P.length, w = PW - PR, up = Math.max(...P.map(p => p.v), 0), dn = Math.max(...P.map(p => -p.v), 0),
+      pad = 20, min = 10, room = PH - pad * 2, k0 = room / (up + dn || 1), hi = Math.min(room - min, Math.max(min, up * k0)), k = Math.min(up ? hi / up : 1e9, dn ? (room - hi) / dn : 1e9), mid = pad + hi;   // tinggi tiap sisi ikut datanya; pad = tempat nama
+  return { P, n, w, up, dn, mid, x: i => n > 1 ? i / (n - 1) * w : w / 2, y: v => mid - v * k };
 }
 function pathChart(s){
-  const { P, n, w, top, mid, x, y } = pathGeo(s);
+  const { P, n, w, up, dn, mid, x, y } = pathGeo(s);
+    const grid = ticks(Math.max(up, dn, 1), up + dn).flatMap(v => [v <= up ? v : 0, v <= dn ? -v : 0]).filter(v => v && Math.abs(y(v) - mid) > 13)
+      .map(v => `<line x1="0" x2="${w + 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${shortRp(Math.abs(v))}</text>`).join('');
   // potong garis di titik lunas supaya tiap potongan punya satu warna (orang yang berutang)
   const pts = [];
   P.forEach((p, i) => {
@@ -122,10 +125,9 @@ function pathChart(s){
   const col = k => k === 'A' ? 'dim' : k === 'B' ? 'del' : 'on2';
   const d = q => q.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   return `<svg class="sch psvg" viewBox="0 0 ${PW} ${PH + 8}" role="img" aria-label="Perjalanan saldo">
-    <line x1="0" x2="${w + 4}" y1="0" y2="0" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="4" text-anchor="end">${shortRp(top)}</text>
-    <line x1="0" x2="${w + 4}" y1="${PH}" y2="${PH}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="1 4"/><text x="${PW}" y="${PH + 4}" text-anchor="end">${shortRp(top)}</text>
-    <text x="4" y="14" class="plab" style="fill:var(--dim)">${esc(NAME('A'))} utang ↑</text>
-    <text x="4" y="${PH - 6}" class="plab" style="fill:var(--del)">${esc(NAME('B'))} utang ↓</text>
+      ${grid}
+    <text x="4" y="11" class="plab" style="fill:var(--dim)">${esc(NAME('A'))} utang ↑</text>
+    <text x="4" y="${PH - 3}" class="plab" style="fill:var(--del)">${esc(NAME('B'))} utang ↓</text>
     ${segs.map(g => `<path d="${d(g.pts)} L${g.pts[g.pts.length - 1][0].toFixed(1)},${mid} L${g.pts[0][0].toFixed(1)},${mid} Z" style="fill:var(--${col(g.who)})" opacity=".12"/>`).join('')}
     <line x1="0" x2="${w + 4}" y1="${mid}" y2="${mid}" style="stroke:var(--on2)" stroke-width="1"/><text x="${PW}" y="${mid + 4}" text-anchor="end" style="fill:var(--on);font-weight:600">lunas</text>
     ${segs.map(g => `<path d="${d(g.pts)}" fill="none" style="stroke:var(--${col(g.who)})" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
